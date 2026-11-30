@@ -27,9 +27,10 @@ it('seeds the NG Delmas Gongskiet from the 2027 poster', function () {
     expect($event)->not->toBeNull()
         ->and($event->title)->toBe('NG Gemeente Delmas Gongskiet')
         ->and($event->starts_at->toDateString())->toBe('2027-01-30')
-        ->and($event->status)->toBe(EventStatus::EntriesOpen)
+        ->and($event->status)->toBe(EventStatus::Full)
         ->and($event->level)->toBe(EventLevel::Club)
         ->and($event->capacity)->toBe(60)
+        ->and($event->entries_taken)->toBe(60)
         ->and($event->entry_fee_cents)->toBe(75000)
         ->and($event->banner_path)->toBe('event-banners/ng-delmas-gongskiet-2027.png')
         ->and($event->entry_url)->toContain('/media/event-entry-forms/ng-delmas-gongskiet-2027-entry-form.png')
@@ -46,8 +47,8 @@ it('seeds the NG Delmas Gongskiet from the 2027 poster', function () {
         ->assertSee('/media/event-banners/ng-delmas-gongskiet-2027.png', false)
         ->assertSee('Plaas Witklipbank')
         ->assertSee('william@gunshopdelmas.co.za')
-        ->assertSee('60 teams')
-        ->assertSee('/media/event-entry-forms/ng-delmas-gongskiet-2027-entry-form.png', false);
+        ->assertSee('Entries are closed — this match is full')
+        ->assertDontSee('Enter here');
 });
 
 it('forwards a Delmas gongskiet enquiry to the organiser', function () {

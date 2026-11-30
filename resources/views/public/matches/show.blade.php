@@ -270,6 +270,7 @@
 
                         @php
                             $isPast = $event->hasPassed();
+                            $isFull = $event->status === \App\Enums\EventStatus::Full;
                             $hasExternalEntry = filled($event->entry_url);
                             $hasPlatformEntry = $event->openForPlatformEntries();
                             $hasTeamEntry = $event->openForTeamEntries();
@@ -289,8 +290,11 @@
 
                         {{-- Before the match, Enter is the primary action.
                              After the date, we stop shouting "Enter here"
-                             so the personal log takes the lead below. --}}
-                        @if (! $isPast && $hasExternalEntry && ! $hasTeamEntry)
+                             so the personal log takes the lead below. A
+                             Full status also suppresses the CTA so a
+                             live entry form does not contradict the pill
+                             at the top of the page. --}}
+                        @if (! $isPast && ! $isFull && $hasExternalEntry && ! $hasTeamEntry)
                             <div class="match-entry-cta">
                                 <a
                                     class="btn"
@@ -304,6 +308,12 @@
                                     See <a href="{{ route('terms') }}">Terms of Use</a>.
                                 </p>
                             </div>
+                        @endif
+
+                        @if (! $isPast && $isFull)
+                            <p class="match-entry-note" style="margin-top:12px">
+                                Entries are closed — this match is full. Ask the organiser about a waiting list.
+                            </p>
                         @endif
 
                         @if (! $isPast && $hasPlatformEntry)
@@ -397,7 +407,7 @@
                         @else
                             <div class="dope-grid">
                                 @foreach ($relatedEvents as $related)
-                                    <x-event-card :event="$related" />
+                                    <x-event-card :event="$related" :show-save="false" />
                                 @endforeach
                             </div>
                         @endif
@@ -428,7 +438,7 @@
                         @else
                             <div class="dope-grid">
                                 @foreach ($upcomingByHost as $next)
-                                    <x-event-card :event="$next" />
+                                    <x-event-card :event="$next" :show-save="false" />
                                 @endforeach
                             </div>
                         @endif
