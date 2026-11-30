@@ -17,6 +17,7 @@ use App\Support\AdPlacements;
 use App\Support\MailSettings;
 use App\Support\Turnstile;
 use App\Support\TurnstileSettings;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -117,6 +118,30 @@ it('rejects honeypot and too-fast enquiry submissions', function () {
         ->assertSessionHasErrors('body');
 
     expect(Enquiry::query()->count())->toBe(0);
+});
+
+it('rejects enquiry posts when turnstile verification fails', function () {
+    config()->set('services.turnstile.site_key', 'site-test');
+    config()->set('services.turnstile.secret_key', 'secret-test');
+    Http::fake([
+        'challenges.cloudflare.com/*' => Http::response(['success' => false], 200),
+    ]);
+    Mail::fake();
+
+    $this->from(route('contact'))
+        ->post(route('enquiries.store'), [
+            'name' => 'Alex',
+            'email' => 'alex@example.test',
+            'body' => 'Please tell me how to list our club.',
+            'type' => 'general',
+            'company_website' => '',
+            'form_loaded_at' => time() - 10,
+            'cf-turnstile-response' => 'bad-token',
+        ])
+        ->assertSessionHasErrors('cf-turnstile-response');
+
+    expect(Enquiry::query()->count())->toBe(0);
+    Mail::assertNothingQueued();
 });
 
 it('rate limits enquiry posts per IP', function () {

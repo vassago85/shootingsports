@@ -6,10 +6,13 @@ use App\Enums\EnquiryStatus;
 use App\Enums\EnquiryType;
 use App\Models\Enquiry;
 use App\Models\User;
+use App\Support\Turnstile;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -56,6 +59,19 @@ class Register extends Component
 
     public bool $wants_md = false;
 
+    /**
+     * Honeypot. Humans never see this field; a bot filling anything
+     * other than an empty string is rejected before validation.
+     */
+    public string $companyWebsite = '';
+
+    /**
+     * Cloudflare Turnstile token set by the widget's JS callback.
+     * Verified server-side on submit; a missing or failed token is
+     * rejected when Turnstile is configured in production.
+     */
+    public string $turnstileResponse = '';
+
     public function mount(): void
     {
         if (request()->boolean('director')) {
@@ -101,6 +117,30 @@ class Register extends Component
 
     public function register(): void
     {
+        // Honeypot. The field is visually hidden; humans never fill it.
+        if ($this->companyWebsite !== '') {
+            $this->addError('email', 'Unable to create this account.');
+
+            return;
+        }
+
+        // Per-(email, ip) throttle. Matches the Login component's key
+        // shape so one person's own retries don't bleed into another
+        // account's bucket on the same NAT.
+        if (RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+            $seconds = RateLimiter::availableIn($this->throttleKey());
+
+            $this->addError('email', __('Too many signup attempts. Try again in :seconds seconds.', ['seconds' => $seconds]));
+
+            return;
+        }
+
+        if (! Turnstile::verify($this->turnstileResponse, request()->ip())) {
+            $this->addError('turnstileResponse', 'Please complete the security check and try again.');
+
+            return;
+        }
+
         $rules = [
             'name' => 'required|string|max:120',
             'email' => 'required|string|email|max:255|unique:users,email',
@@ -117,6 +157,8 @@ class Register extends Component
         }
 
         $this->validate($rules);
+
+        RateLimiter::hit($this->throttleKey());
 
         $user = User::create([
             'name' => trim($this->name),
@@ -191,5 +233,10 @@ class Register extends Component
                 'title' => 'Create your account',
                 'robots' => 'noindex, nofollow',
             ]);
+    }
+
+    protected function throttleKey(): string
+    {
+        return 'register:'.Str::transliterate(Str::lower($this->email).'|'.request()->ip());
     }
 }

@@ -10,6 +10,12 @@
         <section class="block">
             <div class="wrap" style="max-width:560px">
                 <form wire:submit="register" class="enquiry-form" novalidate>
+                    {{-- Honeypot: hidden from humans, bots often fill it. --}}
+                    <div class="hp" aria-hidden="true">
+                        <label for="register_company_website">Company website</label>
+                        <input type="text" id="register_company_website" wire:model="companyWebsite" tabindex="-1" autocomplete="off">
+                    </div>
+
                     {{-- Basics first: name, email and password are all
                          a shooter needs. Anything beyond that is a
                          role choice on the step below. --}}
@@ -96,6 +102,22 @@
                             <a href="{{ route('upgrade') }}" style="text-decoration:underline">Upgrade</a>.
                         </p>
                     @endif
+
+                    @if ($turnstileSiteKey = \App\Support\Turnstile::siteKey())
+                        <div
+                            class="cf-turnstile"
+                            data-sitekey="{{ $turnstileSiteKey }}"
+                            data-callback="registerTurnstile"
+                            wire:ignore
+                        ></div>
+                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                        <script>
+                            function registerTurnstile(token) {
+                                @this.set('turnstileResponse', token)
+                            }
+                        </script>
+                    @endif
+                    @error('turnstileResponse') <p class="err">{{ $message }}</p> @enderror
 
                     <button type="submit" class="btn" style="margin-top:6px" wire:loading.attr="disabled" wire:target="register">
                         <span wire:loading.remove wire:target="register">Create account</span>

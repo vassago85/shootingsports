@@ -34,6 +34,9 @@
                                 <h3>{{ $product['name'] }}</h3>
                                 <p>{{ $product['summary'] }}</p>
                                 <p class="rate-card-audience">{{ $product['audience'] }}</p>
+                                @if (! empty($product['term_summary']))
+                                    <p class="rate-card-term"><b>Term:</b> {{ $product['term_summary'] }}</p>
+                                @endif
                                 <a class="btn ghost" href="#enquire?product={{ $product['key'] }}" onclick="document.getElementById('advertise-product').value='{{ $product['key'] }}'; document.getElementById('advertise-product').dispatchEvent(new Event('change'));">Enquire</a>
                             </div>
                         </article>
@@ -91,6 +94,16 @@
                     </label>
 
                     <label class="field">
+                        <span>Term (for the discipline and Cat B placements)</span>
+                        <select name="term" id="advertise-term">
+                            <option value="">Not applicable / discuss</option>
+                            @foreach (config('advertising.term_options') as $key => $term)
+                                <option value="{{ $key }}">{{ $term['label'] }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+
+                    <label class="field">
                         <span>Your name</span>
                         <input type="text" name="name" value="{{ old('name') }}" required maxlength="120">
                     </label>
@@ -110,6 +123,15 @@
                         <span>What are you trying to achieve?</span>
                         <textarea name="body" rows="6" required minlength="10" maxlength="5000">{{ old('body') }}</textarea>
                     </label>
+
+                    @if ($turnstileSiteKey = \App\Support\Turnstile::siteKey())
+                        <div
+                            class="cf-turnstile"
+                            data-sitekey="{{ $turnstileSiteKey }}"
+                        ></div>
+                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                    @endif
+
                     <button type="submit" class="btn">Send enquiry</button>
                 </form>
             </div>

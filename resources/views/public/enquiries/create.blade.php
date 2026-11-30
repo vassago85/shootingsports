@@ -53,6 +53,15 @@
                         <span>Message</span>
                         <textarea name="body" rows="6" required minlength="10" maxlength="5000">{{ old('body') }}</textarea>
                     </label>
+
+                    @if ($turnstileSiteKey = \App\Support\Turnstile::siteKey())
+                        <div
+                            class="cf-turnstile"
+                            data-sitekey="{{ $turnstileSiteKey }}"
+                        ></div>
+                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                    @endif
+
                     <button type="submit" class="btn">Send enquiry</button>
                 </form>
             </div>

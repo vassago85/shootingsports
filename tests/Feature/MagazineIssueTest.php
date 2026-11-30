@@ -7,6 +7,7 @@ use App\Models\MagazineRead;
 use App\Models\Organisation;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
@@ -142,6 +143,34 @@ it('does not email a download link when the issue turns downloads off', function
     ])->assertNotFound();
 
     Mail::assertNothingQueued();
+});
+
+it('rate limits the download-link endpoint per IP at the route level', function () {
+    Storage::fake('media');
+    Storage::disk('media')->put('magazines/pdf/issue.pdf', '%PDF-1.4');
+    Mail::fake();
+
+    // The endpoint also has an in-controller limiter on
+    // magazine-download:{ip} at 5/min — clear it so the test isolates
+    // the route-level throttle:10,1 we added (the 11th request should
+    // be rejected by the middleware with a 429 regardless of email).
+    RateLimiter::clear('magazine-download:127.0.0.1');
+    RateLimiter::clear(sha1('127.0.0.1'));
+
+    $issue = MagazineIssue::factory()->published()->create([
+        'pdf_path' => 'magazines/pdf/issue.pdf',
+        'pdf_download_enabled' => true,
+    ]);
+
+    for ($i = 0; $i < 10; $i++) {
+        $this->post(route('magazines.download-link', $issue->slug), [
+            'email' => 'reader+'.$i.'@example.com',
+        ])->assertRedirect();
+    }
+
+    $this->post(route('magazines.download-link', $issue->slug), [
+        'email' => 'reader+over@example.com',
+    ])->assertStatus(429);
 });
 
 it('asks for a valid email before sending a download link', function () {

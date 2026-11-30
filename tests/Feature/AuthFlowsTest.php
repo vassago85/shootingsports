@@ -12,10 +12,19 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 
 beforeEach(function () {
     $this->withoutVite();
+    // Reset the per-(email, ip) register throttle so tests that share
+    // an email across rapid retries don't leak into each other. The
+    // key shape matches Register::throttleKey().
+    RateLimiter::clear('register:sam@example.test|127.0.0.1');
+    RateLimiter::clear('register:spam@example.test|127.0.0.1');
+    config()->set('services.turnstile.site_key', null);
+    config()->set('services.turnstile.secret_key', null);
 });
 
 // ---- Page render ---------------------------------------------------
@@ -414,4 +423,60 @@ it('back-fill migration would have promoted anyone with an event-managing member
             ->where('user_id', $user->id)
             ->exists()
     )->toBeTrue();
+});
+
+// ---- Spam protection on /register ----------------------------------
+
+it('rejects a signup that fills the honeypot and creates no user', function () {
+    Event::fake([Registered::class]);
+
+    Livewire::test(Register::class)
+        ->set('name', 'Spam Bot')
+        ->set('email', 'spam@example.test')
+        ->set('password', 'longenoughpassword')
+        ->set('password_confirmation', 'longenoughpassword')
+        ->set('companyWebsite', 'https://spam.test')
+        ->call('register')
+        ->assertHasErrors('email');
+
+    expect(User::query()->where('email', 'spam@example.test')->exists())->toBeFalse();
+    Event::assertNotDispatched(Registered::class);
+});
+
+it('rejects a signup when turnstile verification fails', function () {
+    config()->set('services.turnstile.site_key', 'site-test');
+    config()->set('services.turnstile.secret_key', 'secret-test');
+    Http::fake([
+        'challenges.cloudflare.com/*' => Http::response(['success' => false], 200),
+    ]);
+    Event::fake([Registered::class]);
+
+    Livewire::test(Register::class)
+        ->set('name', 'Sam Shooter')
+        ->set('email', 'sam@example.test')
+        ->set('password', 'longenoughpassword')
+        ->set('password_confirmation', 'longenoughpassword')
+        ->set('turnstileResponse', 'bad-token')
+        ->call('register')
+        ->assertHasErrors('turnstileResponse');
+
+    expect(User::query()->where('email', 'sam@example.test')->exists())->toBeFalse();
+    Event::assertNotDispatched(Registered::class);
+});
+
+it('throttles after five failed signup attempts for the same email + ip', function () {
+    // Pre-fill the bucket so the sixth attempt is the one that trips.
+    for ($i = 0; $i < 5; $i++) {
+        RateLimiter::hit('register:spam@example.test|127.0.0.1');
+    }
+
+    Livewire::test(Register::class)
+        ->set('name', 'Spam Again')
+        ->set('email', 'spam@example.test')
+        ->set('password', 'longenoughpassword')
+        ->set('password_confirmation', 'longenoughpassword')
+        ->call('register')
+        ->assertHasErrors('email');
+
+    expect(User::query()->where('email', 'spam@example.test')->exists())->toBeFalse();
 });

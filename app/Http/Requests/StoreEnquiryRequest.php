@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Turnstile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Validator;
 
 class StoreEnquiryRequest extends FormRequest
 {
@@ -19,6 +21,7 @@ class StoreEnquiryRequest extends FormRequest
     public function rules(): array
     {
         $productKeys = array_keys(config('advertising.products', []));
+        $termKeys = array_keys(config('advertising.term_options', []));
 
         return [
             'name' => ['required', 'string', 'max:120'],
@@ -37,11 +40,37 @@ class StoreEnquiryRequest extends FormRequest
             'product' => $productKeys === []
                 ? ['nullable']
                 : ['nullable', 'string', Rule::in($productKeys)],
+            // Term chosen on the rate card. Only relevant for products
+            // that carry one (discipline + Cat B ads). An unknown term
+            // is rejected so a form that drifts out of sync fails loud.
+            'term' => $termKeys === []
+                ? ['nullable']
+                : ['nullable', 'string', Rule::in($termKeys)],
             // Honeypot — must stay empty.
             'company_website' => ['nullable', 'max:0'],
             // Time trap — form rendered_at must be at least 3 seconds ago.
             'form_loaded_at' => ['required', 'integer'],
+            'cf-turnstile-response' => [Turnstile::isConfigured() ? 'required' : 'nullable', 'string'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            if (! Turnstile::verify(
+                $this->input('cf-turnstile-response'),
+                $this->ip(),
+            )) {
+                $validator->errors()->add(
+                    'cf-turnstile-response',
+                    'Please complete the security check and try again.',
+                );
+            }
+        });
     }
 
     protected function prepareForValidation(): void
