@@ -17,7 +17,7 @@ use App\Models\Venue;
 use Illuminate\Database\Seeder;
 
 /**
- * Royal Flush Steel Challenge 2026 series at Legends Adventure Farm.
+ * Royal Flush 2026 gong series at Legends Adventure Farm.
  *
  * Idempotent — safe to re-run. Keyed on slugs so re-seeding only
  * patches the fields we set (does not clobber `logo_path`, claims or
@@ -25,6 +25,10 @@ use Illuminate\Database\Seeder;
  * `firstOrCreate` so a manually curated listing is left alone; the
  * matches use `updateOrCreate` so date / status corrections flow
  * through on each deploy.
+ *
+ * The series is a bolt-action rifle gong shoot. Re-seeding replaces
+ * the earlier Steel Challenge sport tag, and replaces the series
+ * description only when it is still that Steel Challenge sentence.
  *
  * Season scoring is best 3 match scores plus the final match ×2
  * towards the overall season total; captured in the series
@@ -34,7 +38,7 @@ class RoyalFlushSteelChallenge2026Seeder extends Seeder
 {
     public function run(): void
     {
-        $discipline = Discipline::query()->where('slug', 'steel-challenge')->first();
+        $discipline = Discipline::query()->where('slug', 'gong-shooting')->firstOrFail();
 
         $series = Organisation::query()->firstOrCreate(
             ['slug' => 'royal-flush-steel-challenge'],
@@ -45,7 +49,7 @@ class RoyalFlushSteelChallenge2026Seeder extends Seeder
                 'province' => Province::Gauteng,
                 'town' => 'Rayton',
                 'facebook_url' => 'https://www.facebook.com/share/183JfPu4ma/',
-                'description' => 'Monthly Steel Challenge series hosted at Legends Adventure Farm, Rayton. Season scoring: your best three match scores plus the final match counted twice contribute to the overall season total.',
+                'description' => self::seriesDescription(),
                 'visitors_welcome' => true,
                 'status' => ListingStatus::Published,
                 'verification_state' => VerificationState::Unconfirmed,
@@ -53,16 +57,17 @@ class RoyalFlushSteelChallenge2026Seeder extends Seeder
             ],
         );
 
-        // Patch the social link + description on existing rows (does
-        // not change claims, logos, or other admin-managed fields).
+        // Patch the social link on existing rows. Replace the description
+        // only when it is still the old Steel Challenge sentence, so a
+        // later Desk edit is left alone.
         $series->forceFill([
             'facebook_url' => $series->facebook_url ?: 'https://www.facebook.com/share/183JfPu4ma/',
-            'description' => $series->description ?: 'Monthly Steel Challenge series hosted at Legends Adventure Farm, Rayton. Season scoring: your best three match scores plus the final match counted twice contribute to the overall season total.',
+            'description' => $series->description === self::retiredSteelDescription() || blank($series->description)
+                ? self::seriesDescription()
+                : $series->description,
         ])->save();
 
-        if ($discipline !== null) {
-            $series->syncDisciplines([$discipline->id], $discipline->id);
-        }
+        $series->syncDisciplines([$discipline->id], $discipline->id);
 
         $venue = Venue::query()->firstOrCreate(
             ['slug' => 'legends-adventure-farm'],
@@ -71,12 +76,18 @@ class RoyalFlushSteelChallenge2026Seeder extends Seeder
                 'province' => Province::Gauteng,
                 'town' => 'Rayton',
                 'access' => VenueAccess::GuestByArrangement,
-                'notes' => 'Steel Challenge bays used by the Royal Flush monthly series.',
+                'notes' => 'Gong range used by the Royal Flush monthly series.',
                 'status' => ListingStatus::Published,
                 'verification_state' => VerificationState::Unconfirmed,
                 'source' => ListingSource::Staff,
             ],
         );
+
+        if ($venue->notes === 'Steel Challenge bays used by the Royal Flush monthly series.') {
+            $venue->forceFill([
+                'notes' => 'Gong range used by the Royal Flush monthly series.',
+            ])->save();
+        }
 
         foreach ($this->matches() as $match) {
             $isFinal = $match['final'] ?? false;
@@ -94,16 +105,14 @@ class RoyalFlushSteelChallenge2026Seeder extends Seeder
                     'status' => EventStatus::Confirmed,
                     'confirmed_at' => now(),
                     'description' => $isFinal
-                        ? 'Final leg of the 2026 Royal Flush Steel Challenge season. Score counts double towards the overall season total.'
-                        : 'Monthly leg of the 2026 Royal Flush Steel Challenge season at Legends Adventure Farm.',
+                        ? 'Final leg of the 2026 Royal Flush gong shoot. Score counts double towards the overall season total.'
+                        : 'Monthly leg of the 2026 Royal Flush gong shoot at Legends Adventure Farm.',
                     'source' => ListingSource::Staff,
                     'last_verified_at' => now(),
                 ],
             );
 
-            if ($discipline !== null) {
-                $event->syncDisciplines([$discipline->id], $discipline->id);
-            }
+            $event->syncDisciplines([$discipline->id], $discipline->id);
         }
     }
 
@@ -125,5 +134,15 @@ class RoyalFlushSteelChallenge2026Seeder extends Seeder
             ['slug' => 'royal-flush-steel-challenge-2026-10-03', 'title' => 'Royal Flush Steel Challenge — Match 10', 'starts_at' => '2026-10-03 08:00:00'],
             ['slug' => 'royal-flush-steel-challenge-2026-11-28', 'title' => 'Royal Flush Steel Challenge — Final', 'starts_at' => '2026-11-28 08:00:00', 'final' => true],
         ];
+    }
+
+    private static function seriesDescription(): string
+    {
+        return 'Monthly bolt-action gong shoot at Legends Adventure Farm, Rayton. Season scoring: your best three match scores plus the final match counted twice contribute to the overall season total.';
+    }
+
+    private static function retiredSteelDescription(): string
+    {
+        return 'Monthly Steel Challenge series hosted at Legends Adventure Farm, Rayton. Season scoring: your best three match scores plus the final match counted twice contribute to the overall season total.';
     }
 }
