@@ -29,10 +29,10 @@
                     </div>
                     <div class="disc-grid">
                         @foreach ($active as $discipline)
-                            @php $familyPhoto = $discipline->family->cardPhoto(); @endphp
-                            <a @class(['disc', 'has-photo' => filled($familyPhoto)]) href="{{ route('disciplines.show', $discipline->slug) }}">
-                                @if (filled($familyPhoto))
-                                    <span class="disc-photo" style="--hero-image: url('{{ asset($familyPhoto) }}')" aria-hidden="true"></span>
+                            @php $tilePhoto = $discipline->tilePhoto(); @endphp
+                            <a @class(['disc', 'has-photo' => filled($tilePhoto), 'is-mark' => $discipline->tilePhotoIsMark()]) href="{{ route('disciplines.show', $discipline->slug) }}">
+                                @if (filled($tilePhoto))
+                                    <span class="disc-photo" style="--hero-image: url('{{ asset($tilePhoto) }}')" aria-hidden="true"></span>
                                 @endif
                                 <span class="fam">{{ $discipline->family->getLabel() }}</span>
                                 <span class="nm">{{ $discipline->name }}</span>
@@ -55,10 +55,10 @@
                         <summary>Show all {{ $total }} disciplines →</summary>
                         <div class="disc-grid" style="margin-top:1px">
                             @foreach ($reference as $discipline)
-                            @php $familyPhoto = $discipline->family->cardPhoto(); @endphp
-                            <a @class(['disc', 'is-quiet', 'has-photo' => filled($familyPhoto)]) href="{{ route('disciplines.show', $discipline->slug) }}">
-                                @if (filled($familyPhoto))
-                                    <span class="disc-photo" style="--hero-image: url('{{ asset($familyPhoto) }}')" aria-hidden="true"></span>
+                            @php $tilePhoto = $discipline->tilePhoto(); @endphp
+                            <a @class(['disc', 'is-quiet', 'has-photo' => filled($tilePhoto), 'is-mark' => $discipline->tilePhotoIsMark()]) href="{{ route('disciplines.show', $discipline->slug) }}">
+                                @if (filled($tilePhoto))
+                                    <span class="disc-photo" style="--hero-image: url('{{ asset($tilePhoto) }}')" aria-hidden="true"></span>
                                 @endif
                                 <span class="fam">{{ $discipline->family->getLabel() }}</span>
                                 <span class="nm">{{ $discipline->name }}</span>

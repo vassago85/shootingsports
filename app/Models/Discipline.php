@@ -45,6 +45,26 @@ class Discipline extends Model
         return Storage::disk('media')->url($this->image_path);
     }
 
+    /**
+     * Picture on a sports-directory tile. Most sports share the
+     * family photo. NRL Hunter carries its mark, and gong shoot
+     * and multigun carry their own picture.
+     */
+    public function tilePhoto(): ?string
+    {
+        return match ($this->slug) {
+            'nrl-hunter' => 'images/disciplines/nrl-hunter.png',
+            'gong-shooting' => 'images/disciplines/gong-shooting.jpg',
+            'multigun' => 'images/disciplines/multigun.jpg',
+            default => $this->family->cardPhoto(),
+        };
+    }
+
+    public function tilePhotoIsMark(): bool
+    {
+        return $this->slug === 'nrl-hunter';
+    }
+
     public function scopeWithoutLongerDescription(Builder $query): Builder
     {
         return $query

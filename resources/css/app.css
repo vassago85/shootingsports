@@ -3454,6 +3454,15 @@ html[lang] body.ss-public .disc-photo {
     height: 108px;
     background: #0e3328 var(--hero-image) center 40%/cover no-repeat;
 }
+html[lang] body.ss-public .disc.has-photo.is-mark {
+    background-image: none;
+    background-color: #10251f;
+}
+html[lang] body.ss-public .disc.has-photo.is-mark .disc-photo {
+    background-color: #fff;
+    background-size: contain;
+    background-position: center;
+}
 html[lang] body.ss-public .disc.has-photo .fam,
 html[lang] body.ss-public .disc.has-photo .nm,
 html[lang] body.ss-public .disc.has-photo .ct { padding-left: 16px; padding-right: 16px; }

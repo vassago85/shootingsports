@@ -35,6 +35,19 @@ it('publishes a backing image for the Action / Defensive discipline', function (
         ->assertSee('discipline-images/action-defensive.jpg', false);
 });
 
+it('shows the NRL Hunter mark, the gong, and the multigun wall on the sports directory', function () {
+    Storage::fake('media');
+
+    $this->seed(DisciplineSeeder::class);
+
+    $this->get(route('disciplines.index'))
+        ->assertOk()
+        ->assertSee('images/disciplines/nrl-hunter.png', false)
+        ->assertSee('is-mark', false)
+        ->assertSee('images/disciplines/gong-shooting.jpg', false)
+        ->assertSee('images/disciplines/multigun.jpg', false);
+});
+
 it('publishes a backing image for the gong shoot discipline', function () {
     Storage::fake('media');
 
