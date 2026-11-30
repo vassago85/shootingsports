@@ -66,13 +66,7 @@
                 @elseif (auth()->check())
                     <a class="btn ghost on-dark" href="{{ route('suppliers.start') }}">List your business</a>
                 @endif
-                @if (auth()->user()?->is_staff || auth()->user()?->is_match_director)
-                    <a class="btn lime" href="{{ url('/desk/events/create') }}">List an event</a>
-                @elseif (auth()->check())
-                    <a class="btn lime" href="{{ route('events.submit') }}">List an event</a>
-                @else
-                    <a class="btn lime" href="{{ route('register', ['director' => 1]) }}">List an event</a>
-                @endif
+                <a class="btn lime" href="{{ \App\Support\ListEventDestination::url(auth()->user()) }}">List an event</a>
             </div>
             <button class="hamburger" id="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">Menu</button>
         </div>

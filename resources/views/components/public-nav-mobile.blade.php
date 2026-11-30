@@ -17,9 +17,11 @@
                 <a href="{{ route('calendar.month') }}" class="mobile-hub-item {{ request()->routeIs('calendar.month') ? 'on' : '' }}">Month</a>
                 <a href="{{ route('map') }}" class="mobile-hub-item {{ request()->routeIs('map') ? 'on' : '' }}">Match map</a>
             </div>
-            @unless (auth()->user()?->is_staff || auth()->user()?->is_match_director)
-                <a href="{{ route('events.submit') }}" class="{{ request()->routeIs('events.submit') ? 'on' : '' }}">List an event</a>
-            @endunless
+            @php
+                $listEventUrl = \App\Support\ListEventDestination::url(auth()->user());
+                $listEventActive = request()->routeIs('events.list', 'events.submit');
+            @endphp
+            <a href="{{ $listEventUrl }}" class="{{ $listEventActive ? 'on' : '' }}">List an event</a>
         @elseif (empty($item['children']))
             <a
                 href="{{ route($item['route']) }}"

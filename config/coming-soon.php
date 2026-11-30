@@ -100,6 +100,7 @@ return [
         'coming-soon/interest',
         'coming-soon/confirm/*',
         'privacy',
+        'events/list',
         'login',
         'register',
         'forgot-password',

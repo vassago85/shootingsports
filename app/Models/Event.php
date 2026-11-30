@@ -41,6 +41,7 @@ use Illuminate\Support\Facades\Storage;
     'banner_media_id', 'banner_path', 'description', 'created_by',
     'source', 'last_verified_at', 'import_notes', 'needs_review',
     'last_material_change_at',
+    'platform_fee_paid_at', 'platform_fee_reference', 'platform_fee_amount_cents',
 ])]
 class Event extends Model
 {
@@ -74,6 +75,9 @@ class Event extends Model
             'last_verified_at' => 'immutable_datetime',
             'needs_review' => 'boolean',
             'last_material_change_at' => 'immutable_datetime',
+            'match_alerts_sent_at' => 'immutable_datetime',
+            'platform_fee_paid_at' => 'immutable_datetime',
+            'platform_fee_amount_cents' => 'integer',
         ];
     }
 
@@ -101,7 +105,7 @@ class Event extends Model
     {
         return $this->accepts_platform_entries
             && $this->status === EventStatus::EntriesOpen
-            && (bool) $this->hostOrganisation?->allowsClubFeature('on_site_entries');
+            && $this->onSiteEntriesUnlocked();
     }
 
     public function usesOnSiteEntries(): bool
@@ -118,7 +122,26 @@ class Event extends Model
             && $this->team_size > 0
             && $this->status === EventStatus::EntriesOpen
             && ! $this->hasPassed()
-            && (bool) $this->hostOrganisation?->allowsClubFeature('on_site_entries');
+            && $this->onSiteEntriesUnlocked();
+    }
+
+    /**
+     * On-site registration (Paystack + platform + team entries) is
+     * unlocked either by the host club's recurring Club subscription
+     * or by this event's once-off platform fee having been paid.
+     */
+    public function onSiteEntriesUnlocked(): bool
+    {
+        if ((bool) $this->hostOrganisation?->allowsClubFeature('on_site_entries')) {
+            return true;
+        }
+
+        return $this->hasPlatformFeePaid();
+    }
+
+    public function hasPlatformFeePaid(): bool
+    {
+        return $this->platform_fee_paid_at !== null;
     }
 
     /**
@@ -293,6 +316,12 @@ class Event extends Model
      * `starts_at`. Cancelled and Completed statuses count as past so
      * the detail page can demote Enter after the fact regardless of
      * date drift on the way to Completion.
+     *
+     * Date-only events (`all_day`) count as running until the end of
+     * their published local day in `config('app.timezone')`. Without
+     * that, a Saturday match would be treated as finished from the
+     * stroke of midnight on Saturday morning — long before the first
+     * shooter has set foot on the range.
      */
     public function hasPassed(): bool
     {
@@ -302,7 +331,15 @@ class Event extends Model
 
         $end = $this->ends_at ?? $this->starts_at;
 
-        return $end !== null && $end->isPast();
+        if ($end === null) {
+            return false;
+        }
+
+        if ($this->all_day) {
+            $end = $end->timezone((string) config('app.timezone'))->endOfDay();
+        }
+
+        return $end->isPast();
     }
 
     public function confirm(): void

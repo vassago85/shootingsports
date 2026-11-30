@@ -137,7 +137,7 @@ it('match page links the venue and exposes Directions', function () {
     $response = $this->get(route('events.show', $event->slug))->assertOk();
 
     $response->assertSee('match-layout-media', false)
-        ->assertSee('Match info', false)
+        ->assertSee('match-map', false)
         ->assertSee('maps.google.com/maps?q=', false)
         ->assertDontSee('openstreetmap.org', false)
         ->assertDontSee('is-facts-only', false)
@@ -148,6 +148,11 @@ it('match page links the venue and exposes Directions', function () {
         ->assertSee('Test Rifle Club', false)
         ->assertSee('Test Range', false)
         ->assertDontSee('Host club');
+
+    // Venue, Discipline and Level each render in one fact block only.
+    $html = $response->getContent();
+    expect(substr_count($html, '>Venue</dt>'))->toBe(1)
+        ->and(substr_count($html, '>Level</dt>'))->toBe(1);
 });
 
 it('keeps the match description column when the event has a write-up', function () {
@@ -156,9 +161,13 @@ it('keeps the match description column when the event has a write-up', function 
         'description' => 'Bring ear protection and a zeroed rifle.',
     ]);
 
-    $this->get(route('events.show', $event->slug))
+    $html = $this->get(route('events.show', $event->slug))
         ->assertOk()
         ->assertSee('match-layout-media', false)
         ->assertDontSee('is-facts-only', false)
-        ->assertSee('Bring ear protection and a zeroed rifle.');
+        ->assertSee('Bring ear protection and a zeroed rifle.')
+        ->getContent();
+
+    // Discipline is now in the fact block only, not on the left too.
+    expect(substr_count($html, '>Discipline</dt>'))->toBeLessThanOrEqual(1);
 });

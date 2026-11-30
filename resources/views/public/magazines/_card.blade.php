@@ -32,7 +32,7 @@
         @if ($continuePage)
             <p class="magazine-continue">Continue reading</p>
         @endif
-        <p>
+        <p class="magazine-card__action">
             <a class="btn" href="{{ route('magazines.show', $issue->slug) }}">{{ $readLabel }}</a>
         </p>
     </div>

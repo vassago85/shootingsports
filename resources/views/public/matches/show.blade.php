@@ -92,19 +92,12 @@
                     // Short copy with nowhere to put a map stacks into one column.
                     // A venue address or coordinates keeps the two-column layout.
                     $stackLayout = $descriptionIsShort && ! $hasCoordinates && ! $hasAddress;
+                    // $relatedDiscipline feeds the "Other X coming up"
+                    // section further down — leave it in place.
                     $relatedDiscipline = $event->primaryDiscipline() ?? $event->disciplines->first();
-                    $distance = \App\Support\EventSpecRows::distance($event);
-                    $showMatchInfo = ! $stackLayout && (
-                        $allVenues->isNotEmpty()
-                        || filled($relatedDiscipline?->name)
-                        || filled($distance)
-                        || $event->level !== null
-                        || filled($event->listedHost())
-                    );
-                    $showMedia = $showMatchInfo
-                        || filled($bannerUrl)
-                        || filled($event->description)
-                        || $event->openForTeamEntries();
+                    // Only block the media column when the right-hand
+                    // facts are the entire page — a stacked layout with
+                    // no description, poster, map, or team-entry form.
                     $mapSrc = null;
 
                     if ($hasCoordinates) {
@@ -112,6 +105,13 @@
                         $lng = (float) $venue->lng;
                         $mapSrc = 'https://maps.google.com/maps?q='.rawurlencode($lat.','.$lng).'&z=14&output=embed';
                     }
+
+                    $showMapBlock = ! $stackLayout && $mapSrc !== null;
+                    $showMedia = $showMapBlock
+                        || filled($bannerUrl)
+                        || filled($event->description)
+                        || $event->openForTeamEntries();
+                    $organiserName = $event->listedHost();
                 @endphp
                 <div @class([
                     'match-layout',
@@ -128,74 +128,15 @@
                             @if ($event->description)
                                 <div class="prose">{!! nl2br(e($event->description)) !!}</div>
                             @endif
-                            @if ($showMatchInfo)
-                                <section class="match-info">
-                                    <h2>Match info</h2>
-                                    @if ($mapSrc)
-                                        <div class="match-map">
-                                            <iframe
-                                                title="Map of {{ $venue->name }}"
-                                                src="{{ $mapSrc }}"
-                                                loading="lazy"
-                                                referrerpolicy="no-referrer-when-downgrade"
-                                            ></iframe>
-                                        </div>
-                                    @endif
-                                    <dl>
-                                        @if ($allVenues->isNotEmpty())
-                                            <div>
-                                                <dt>{{ $isMultiVenue ? 'Venues' : 'Venue' }}</dt>
-                                                <dd>
-                                                    @foreach ($allVenues as $listedVenue)
-                                                        <span class="match-info-place">
-                                                            <a href="{{ route('ranges.show', $listedVenue->slug) }}">{{ $listedVenue->name }}</a>
-                                                            @if (filled($listedVenue->address))
-                                                                <span>{{ $listedVenue->address }}</span>
-                                                            @endif
-                                                            @php
-                                                                $where = collect([$listedVenue->town, $listedVenue->province?->getLabel()])->filter()->implode(' · ');
-                                                            @endphp
-                                                            @if ($where !== '')
-                                                                <span>{{ $where }}</span>
-                                                            @endif
-                                                            <a href="{{ $listedVenue->directionsUrl() }}" rel="noopener noreferrer" target="_blank">Directions</a>
-                                                        </span>
-                                                    @endforeach
-                                                </dd>
-                                            </div>
-                                        @endif
-                                        @if (filled($relatedDiscipline?->name))
-                                            <div>
-                                                <dt>Discipline</dt>
-                                                <dd>{{ $relatedDiscipline->name }}</dd>
-                                            </div>
-                                        @endif
-                                        @if (filled($distance))
-                                            <div>
-                                                <dt>Distance</dt>
-                                                <dd>{{ $distance }}</dd>
-                                            </div>
-                                        @endif
-                                        @if ($event->level)
-                                            <div>
-                                                <dt>Level</dt>
-                                                <dd>{{ $event->level->getLabel() }}</dd>
-                                            </div>
-                                        @endif
-                                        @if ($organiser = $event->listedHost())
-                                            <div>
-                                                <dt>Organiser</dt>
-                                                <dd>
-                                                    @if ($hostUrl)
-                                                        <a href="{{ $hostUrl }}">{{ $organiser }}</a>
-                                                    @else
-                                                        {{ $organiser }}
-                                                    @endif
-                                                </dd>
-                                            </div>
-                                        @endif
-                                    </dl>
-                                </section>
+                            @if ($showMapBlock)
+                                <div class="match-map" aria-label="Map of {{ $venue->name }}">
+                                    <iframe
+                                        title="Map of {{ $venue->name }}"
+                                        src="{{ $mapSrc }}"
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade"
+                                    ></iframe>
+                                </div>
                             @endif
                             @if ($event->openForTeamEntries())
                                 <livewire:submit-team-entry :event="$event" :key="'team-entry-'.$event->id" />
@@ -223,6 +164,9 @@
                                                             <b>{{ $ev->pivot->day_label }}:</b>
                                                         @endif
                                                         <a href="{{ route('ranges.show', $ev->slug) }}">{{ $ev->name }}</a>
+                                                        @if (filled($ev->address))
+                                                            <span class="match-fact-sub">{{ $ev->address }}</span>
+                                                        @endif
                                                         · <a href="{{ $ev->directionsUrl() }}" rel="noopener noreferrer" target="_blank">Directions</a>
                                                     </li>
                                                 @endforeach
@@ -234,6 +178,9 @@
                                         <dt>Venue</dt>
                                         <dd>
                                             <a href="{{ $rangeUrl }}">{{ $value }}</a>
+                                            @if ($venue && filled($venue->address))
+                                                <span class="match-fact-sub">{{ $venue->address }}</span>
+                                            @endif
                                             @if ($venue)
                                                 · <a href="{{ $venue->directionsUrl() }}" rel="noopener noreferrer" target="_blank">Directions</a>
                                             @endif
@@ -245,6 +192,18 @@
                             @endforeach
                             @if ($event->level)
                                 <div class="r"><dt>Level</dt><dd>{{ $event->level->getLabel() }}</dd></div>
+                            @endif
+                            @if (filled($organiserName))
+                                <div class="r">
+                                    <dt>Organiser</dt>
+                                    <dd>
+                                        @if ($hostUrl)
+                                            <a href="{{ $hostUrl }}">{{ $organiserName }}</a>
+                                        @else
+                                            {{ $organiserName }}
+                                        @endif
+                                    </dd>
+                                </div>
                             @endif
                         </dl>
 
@@ -321,15 +280,23 @@
                         @endif
 
                         {{-- Secondary actions. Save + I shot this + Share.
-                             After the match, the personal log promotes. --}}
+                             "I shot this" is an attendance log, so it only
+                             appears once the match has actually ended —
+                             dates that haven't happened yet have nothing
+                             to log. hasPassed() already handles timed,
+                             date-only and Cancelled / Completed events. --}}
                         <div class="match-secondary">
                             <a class="btn ghost" href="{{ route('ical.event', $event) }}">Add to calendar</a>
                             @auth
                                 <livewire:save-to-calendar :event="$event" variant="button" :key="'save-match-'.$event->id" />
-                                <livewire:log-attendance :event="$event" :key="'log-match-'.$event->id" />
+                                @if ($isPast)
+                                    <livewire:log-attendance :event="$event" :key="'log-match-'.$event->id" />
+                                @endif
                             @else
                                 <x-auth-gate action="save" label="Save to my Shooting Sports account" />
-                                <x-auth-gate action="log" label="I shot this" />
+                                @if ($isPast)
+                                    <x-auth-gate action="log" label="I shot this" />
+                                @endif
                             @endauth
                             <button
                                 type="button"

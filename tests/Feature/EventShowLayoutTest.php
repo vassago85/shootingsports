@@ -41,7 +41,7 @@ it('stacks a short description when the venue has no address or map', function (
 
     expect($html)->toContain('is-stacked')
         ->and($html)->toContain('One line.')
-        ->and($html)->not->toContain('Match info')
+        ->and($html)->not->toContain('match-map')
         ->and($html)->not->toContain('openstreetmap.org')
         ->and($html)->not->toContain('coming up');
 });
@@ -74,7 +74,7 @@ it('keeps a short description beside the map when the venue has coordinates', fu
 
     expect($html)->toContain('match-layout-media')
         ->and($html)->not->toContain('is-stacked')
-        ->and($html)->toContain('Match info')
+        ->and($html)->toContain('match-map')
         ->and($html)->toContain('Off the R318')
         ->and($html)->toContain('1 000–3 200 m')
         ->and($html)->toContain('maps.google.com/maps?q=')
@@ -83,7 +83,11 @@ it('keeps a short description beside the map when the venue has coordinates', fu
         ->and($html)->toContain('Related one mile')
         ->and($html)->toContain('View match')
         ->and($html)->toContain(route('calendar', ['discipline' => $discipline->slug]))
-        ->and($html)->not->toContain('dope-grid');
+        ->and($html)->not->toContain('dope-grid')
+        // Venue, Discipline and Level are each in the facts block once.
+        ->and(substr_count($html, '>Venue</dt>'))->toBe(1)
+        ->and(substr_count($html, '>Discipline</dt>'))->toBe(1)
+        ->and(substr_count($html, '>Level</dt>'))->toBe(1);
 
     expect(strpos($html, 'match-layout'))->toBeLessThan(strpos($html, 'match-sponsor'))
         ->and(strpos($html, 'match-sponsor'))->toBeLessThan(strpos($html, 'match-related'));
@@ -111,10 +115,11 @@ it('uses the card grid when four related events follow a long description', func
     $html = $this->get(route('events.show', $event->slug))->assertOk()->getContent();
 
     expect($html)->not->toContain('is-stacked')
-        ->and($html)->toContain('Match info')
         ->and($html)->toContain('dope-grid')
         ->and($html)->toContain('Related match 1')
         ->and($html)->toContain('View all PR22 events')
         ->and($html)->not->toContain('match-mini')
-        ->and($html)->not->toContain('openstreetmap.org');
+        ->and($html)->not->toContain('openstreetmap.org')
+        // No map (venue_id is null) and no duplicated fact rows.
+        ->and($html)->not->toContain('match-map');
 });

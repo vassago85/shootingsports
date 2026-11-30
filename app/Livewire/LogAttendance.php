@@ -64,6 +64,13 @@ class LogAttendance extends Component
             return;
         }
 
+        // Attendance is a record of what happened. Refuse to open the
+        // form for an event that has not ended yet — same rule the
+        // match page uses to decide whether to render the button.
+        if (! $this->eventHasPassed()) {
+            return;
+        }
+
         // Hit the cap? Do not open the form — dispatch the upgrade
         // prompt instead, same UX as FollowButton.
         $user = auth()->user();
@@ -92,10 +99,16 @@ class LogAttendance extends Component
             return;
         }
 
-        $this->validate();
-
         /** @var Event $event */
         $event = Event::query()->findOrFail($this->eventId);
+
+        if (! $event->hasPassed()) {
+            $this->open = false;
+
+            return;
+        }
+
+        $this->validate();
 
         try {
             AttendedEvent::create([
@@ -146,5 +159,12 @@ class LogAttendance extends Component
     public function render()
     {
         return view('livewire.log-attendance');
+    }
+
+    private function eventHasPassed(): bool
+    {
+        $event = Event::query()->find($this->eventId);
+
+        return $event instanceof Event && $event->hasPassed();
     }
 }

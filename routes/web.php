@@ -30,6 +30,7 @@ use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\PlacementClickController;
 use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\ReportCorrectionController;
+use App\Http\Controllers\RevenueCatWebhookController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShooterCalendarController;
@@ -183,6 +184,10 @@ Route::post('/magazines/{issue}/progress', [MagazineIssueController::class, 'pro
 // Bare /matches and /events are not listing surfaces — /calendar is.
 Route::redirect('/matches', '/calendar', 301);
 Route::redirect('/events', '/calendar', 301);
+// Public explainer for "List an event". Lives in front of the auth
+// group so a guest clicking the header CTA sees the pitch and both
+// signup + sign-in options instead of hitting a generic login page.
+Route::view('/events/list', 'public.events.list')->name('events.list');
 // Director event intake. Registered before /events/{event} so
 // "submit" is not captured as an event slug. The event is a draft
 // until staff approve it from /admin.
@@ -369,6 +374,12 @@ Route::post('/upgrade/cancel', [PaystackController::class, 'cancel'])
     ->name('upgrade.cancel');
 Route::get('/paystack/callback', [PaystackController::class, 'callback'])->name('paystack.callback');
 Route::post('/paystack/webhook', [PaystackController::class, 'webhook'])->name('paystack.webhook');
+
+// RevenueCat webhook for mobile in-app purchases (iOS StoreKit + Google
+// Play Billing). Authorization header carries the shared secret; see
+// RevenueCatWebhookController for the full auth + idempotency flow.
+Route::post('/webhooks/revenuecat', RevenueCatWebhookController::class)
+    ->name('revenuecat.webhook');
 
 // Personal attendance log. Lives under /me/log so it sits next to
 // the shooter home at /me. All routes are auth-gated; the export

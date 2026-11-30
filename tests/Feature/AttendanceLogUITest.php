@@ -28,7 +28,14 @@ it('the log renders for a signed-in user with no entries', function () {
 
 it('the I shot this button logs an event via LogAttendance', function () {
     $user = User::factory()->create(['plan' => Plan::Free]);
-    $event = Event::factory()->create();
+    // The log is a record of a match that has already happened. The
+    // default factory builds a future event, so pin the starts_at to
+    // the past so openForm() does not refuse.
+    $event = Event::factory()->create([
+        'starts_at' => now()->subWeek(),
+        'ends_at' => now()->subWeek()->addHours(6),
+        'all_day' => false,
+    ]);
 
     Livewire::actingAs($user)
         ->test(LogAttendance::class, ['event' => $event])
@@ -51,11 +58,57 @@ it('the I shot this button logs an event via LogAttendance', function () {
         ->and($entry->event_date->toDateString())->toBe($event->starts_at->toDateString());
 });
 
+it('refuses to open the log form for a match that has not happened yet', function () {
+    $user = User::factory()->create(['plan' => Plan::Free]);
+    $event = Event::factory()->create([
+        'starts_at' => now()->addWeek(),
+        'ends_at' => now()->addWeek()->addHours(6),
+        'all_day' => false,
+    ]);
+
+    Livewire::actingAs($user)
+        ->test(LogAttendance::class, ['event' => $event])
+        ->call('openForm')
+        ->assertSet('open', false)
+        ->call('save')
+        ->assertSet('logged', false);
+
+    expect(AttendedEvent::query()->count())->toBe(0);
+});
+
+it('hides the I shot this button on an upcoming match page', function () {
+    $event = Event::factory()->create([
+        'starts_at' => now()->addWeek(),
+        'ends_at' => now()->addWeek()->addHours(6),
+        'all_day' => false,
+    ]);
+
+    $this->get(route('events.show', $event->slug))
+        ->assertOk()
+        ->assertDontSee('I shot this');
+});
+
+it('shows the I shot this gate on a completed match page', function () {
+    $event = Event::factory()->create([
+        'starts_at' => now()->subWeek(),
+        'ends_at' => now()->subWeek()->addHours(6),
+        'all_day' => false,
+    ]);
+
+    $this->get(route('events.show', $event->slug))
+        ->assertOk()
+        ->assertSee('I shot this');
+});
+
 it('a Free user at 3/3 gets the upgrade prompt instead of the form', function () {
     $user = User::factory()->create(['plan' => Plan::Free]);
     AttendedEvent::factory()->count(3)->create(['user_id' => $user->id]);
 
-    $event = Event::factory()->create();
+    $event = Event::factory()->create([
+        'starts_at' => now()->subWeek(),
+        'ends_at' => now()->subWeek()->addHours(6),
+        'all_day' => false,
+    ]);
 
     Livewire::actingAs($user)
         ->test(LogAttendance::class, ['event' => $event])
