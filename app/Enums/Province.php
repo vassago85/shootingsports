@@ -41,6 +41,48 @@ enum Province: string implements HasLabel
         return self::tryFrom(str_replace('-', '_', $slug));
     }
 
+    /**
+     * Accept any shape a public URL or imported row might carry: the
+     * canonical url slug (`gauteng`), the enum value (`north_west`),
+     * the label (`KwaZulu-Natal`, `Western Cape`), or the two-letter
+     * code (`GP`, `WC`), all case-insensitive. Punctuation differences
+     * (spaces, hyphens, underscores) are normalised.
+     *
+     * Returns null when the string points at no real province. Callers
+     * should treat that as an invalid filter, not as "no filter".
+     */
+    public static function resolve(?string $value): ?self
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $normalised = mb_strtolower($trimmed);
+        $compact = preg_replace('/[\s\-_]+/u', '_', $normalised) ?? '';
+
+        $byValue = self::tryFrom($compact);
+
+        if ($byValue instanceof self) {
+            return $byValue;
+        }
+
+        foreach (self::cases() as $province) {
+            $labelNormalised = preg_replace('/[\s\-_]+/u', '_', mb_strtolower($province->getLabel())) ?? '';
+
+            if ($labelNormalised === $compact) {
+                return $province;
+            }
+        }
+
+        return self::fromCode($trimmed);
+    }
+
     public function code(): string
     {
         return match ($this) {

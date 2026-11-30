@@ -61,9 +61,74 @@ class CalendarFilter extends Component
     #[Url]
     public ?string $to = null;
 
+    #[Url]
+    public ?string $fee_min = null;
+
+    #[Url]
+    public ?string $fee_max = null;
+
     public ?int $limit = null;
 
     public bool $showMore = false;
+
+    /**
+     * True when the URL carries a `province` token that does not
+     * resolve to a known province. The view uses this to show an
+     * invalid-filter notice and the query returns no events —
+     * instead of silently broadening the result set.
+     */
+    public bool $provinceInvalid = false;
+
+    public function mount(): void
+    {
+        $this->normaliseProvince();
+    }
+
+    public function updatedProvince(): void
+    {
+        $this->normaliseProvince();
+    }
+
+    /**
+     * Resolve each token in the (comma-separated) province string to
+     * its canonical url slug. `?province=Gauteng`, `?province=GP`, and
+     * `?province=Western-Cape` all land on the enum. Unknown tokens
+     * flip `$provinceInvalid` so the state is honest in the URL, the
+     * chip, the select and the result list.
+     */
+    private function normaliseProvince(): void
+    {
+        $this->provinceInvalid = false;
+
+        if (! filled($this->province)) {
+            $this->province = null;
+
+            return;
+        }
+
+        $tokens = preg_split('/\s*,\s*/', (string) $this->province) ?: [];
+        $canonical = [];
+
+        foreach ($tokens as $token) {
+            if ($token === '') {
+                continue;
+            }
+
+            $resolved = Province::resolve($token);
+
+            if ($resolved === null) {
+                $this->provinceInvalid = true;
+
+                continue;
+            }
+
+            $canonical[] = $resolved->urlSlug();
+        }
+
+        $canonical = array_values(array_unique($canonical));
+
+        $this->province = $canonical === [] ? null : implode(',', $canonical);
+    }
 
     public function setFamily(string $family): void
     {
@@ -186,6 +251,8 @@ class CalendarFilter extends Component
         $this->lng = null;
         $this->from = null;
         $this->to = null;
+        $this->fee_min = null;
+        $this->fee_max = null;
         // `kind` was previously not cleared, so the Training filter
         // survived a "Clear all" click. Reset it here so the button
         // does what it says on every filter without exception.
@@ -195,6 +262,12 @@ class CalendarFilter extends Component
     public function clearKind(): void
     {
         $this->kind = null;
+    }
+
+    public function clearFee(): void
+    {
+        $this->fee_min = null;
+        $this->fee_max = null;
     }
 
     /**
@@ -215,6 +288,8 @@ class CalendarFilter extends Component
             || filled($this->lat)
             || filled($this->from)
             || filled($this->to)
+            || filled($this->fee_min)
+            || filled($this->fee_max)
             || filled($this->kind);
     }
 
@@ -268,6 +343,8 @@ class CalendarFilter extends Component
                     'lng' => $this->lng,
                     'from' => $this->from,
                     'to' => $this->to,
+                    'fee_min' => $this->fee_min,
+                    'fee_max' => $this->fee_max,
                 ], static fn ($v): bool => $v !== null && $v !== false && $v !== ''),
             ]);
 
@@ -306,6 +383,12 @@ class CalendarFilter extends Component
 
     public function render()
     {
+        // Normalise on every render so URL navigation, Livewire action
+        // calls, and the saved-search reload all land on canonical
+        // province slugs before the query, the select and the chip
+        // read the value.
+        $this->normaliseProvince();
+
         $query = new PublicEventQuery(
             family: $this->family,
             disciplineSlug: $this->discipline,
@@ -321,9 +404,19 @@ class CalendarFilter extends Component
             confirmedOnly: $this->confirmed,
             kind: $this->kind,
             limit: $this->limit,
+            feeMinCents: PublicEventQuery::randToCents($this->fee_min),
+            feeMaxCents: PublicEventQuery::randToCents($this->fee_max),
         );
 
-        $events = $query->get();
+        // When every province token was invalid we would otherwise
+        // return the full upcoming list, which is the "silent
+        // broadening" failure mode the audit flagged. Return no
+        // events and let the view show the invalid-filter notice.
+        if ($this->provinceInvalid && ! filled($this->province)) {
+            $events = new Collection;
+        } else {
+            $events = $query->get();
+        }
 
         return view('livewire.calendar-filter', [
             'events' => $events,
@@ -332,7 +425,8 @@ class CalendarFilter extends Component
             'provinces' => Province::cases(),
             'selectedProvinces' => $this->selectedProvinceSlugs(),
             'activeDisciplineLabel' => $this->activeDisciplineLabel(),
-            'hasActiveFilters' => $this->hasActiveFilters(),
+            'hasActiveFilters' => $this->hasActiveFilters() || $this->provinceInvalid,
+            'provinceInvalid' => $this->provinceInvalid,
             'resultCount' => $events->count(),
             'unpinnedSkipped' => $query->unpinnedSkipped,
             'radii' => [50, 100, 150, 250, 400],
