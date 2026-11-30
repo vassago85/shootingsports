@@ -40,6 +40,8 @@ class PublicEventQuery
         public ?int $venueId = null,
         public array $disciplineIds = [],
         public ?int $limit = null,
+        public ?int $feeMinCents = null,
+        public ?int $feeMaxCents = null,
         /** @var list<int>|null */
         public ?array $eventIds = null,
     ) {
@@ -70,6 +72,7 @@ class PublicEventQuery
         'family',
         'confirmed',
         'kind',
+        'fee',
     ];
 
     public static function fromRequest(Request $request): self
@@ -95,6 +98,8 @@ class PublicEventQuery
             kind: EventKind::tryFrom($request->string('kind')->toString())?->value,
             organisationId: self::publishedOrganisationId($request),
             venueId: self::publishedVenueId($request),
+            feeMinCents: self::randToCents($request->input('fee_min')),
+            feeMaxCents: self::randToCents($request->input('fee_max')),
             eventIds: self::shooterEventIds($request),
         );
     }
@@ -185,6 +190,19 @@ class PublicEventQuery
             $query->whereHas('flags', fn (Builder $q) => $q->where('slug', 'new-shooter-friendly'));
         }
 
+        if ($this->feeMinCents !== null || $this->feeMaxCents !== null) {
+            // An unknown fee cannot satisfy a range, so those rows drop out.
+            $query->whereNotNull('entry_fee_cents');
+
+            if ($this->feeMinCents !== null) {
+                $query->where('entry_fee_cents', '>=', $this->feeMinCents);
+            }
+
+            if ($this->feeMaxCents !== null) {
+                $query->where('entry_fee_cents', '<=', $this->feeMaxCents);
+            }
+        }
+
         $kind = EventKind::tryFrom((string) $this->kind);
 
         if ($kind instanceof EventKind) {
@@ -271,6 +289,7 @@ class PublicEventQuery
             'family' => filled($this->family) && $this->family !== 'all',
             'confirmed' => $this->confirmedOnly,
             'kind' => filled($this->kind),
+            'fee' => $this->feeMinCents !== null || $this->feeMaxCents !== null,
             default => false,
         };
     }
@@ -290,6 +309,7 @@ class PublicEventQuery
             'family' => $clone->family = null,
             'confirmed' => $clone->confirmedOnly = false,
             'kind' => $clone->kind = null,
+            'fee' => $clone->clearFee(),
             default => null,
         };
 
@@ -307,6 +327,31 @@ class PublicEventQuery
     {
         $this->disciplineSlug = null;
         $this->disciplineIds = [];
+    }
+
+    private function clearFee(): void
+    {
+        $this->feeMinCents = null;
+        $this->feeMaxCents = null;
+    }
+
+    /**
+     * Whole rands from a calendar or API query string, as cents.
+     * Empty and non-numeric values mean "no fee bound".
+     */
+    public static function randToCents(mixed $value): ?int
+    {
+        if ($value === null || $value === '' || ! is_numeric($value)) {
+            return null;
+        }
+
+        $rands = (float) $value;
+
+        if ($rands < 0) {
+            return null;
+        }
+
+        return (int) round($rands * 100);
     }
 
     /**

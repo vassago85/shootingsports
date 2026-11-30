@@ -11,6 +11,7 @@ enum PlacementSlot: string implements HasLabel
     case InFeedNative = 'in_feed_native';
     case DisciplineTakeover = 'discipline_takeover';
     case Mailer = 'mailer';
+    case CatB = 'cat_b';
 
     public function getLabel(): string
     {
@@ -20,6 +21,7 @@ enum PlacementSlot: string implements HasLabel
             self::InFeedNative => 'In-feed native',
             self::DisciplineTakeover => 'Discipline takeover',
             self::Mailer => 'Mailer',
+            self::CatB => 'Cat B placement',
         };
     }
 }

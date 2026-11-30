@@ -49,7 +49,10 @@ it('shows the short description, services, and logo on a supplier profile', func
         ->assertDontSee('secret@tuneup.example');
 });
 
-it('hides a stored picture until the listing is enhanced', function () {
+it('shows a stored picture on a Free listing (regular free tier gets a logo)', function () {
+    // Dirk's commercial model lifts the logo to the Regular free tier
+    // so every listed supplier can show one. The initials placeholder
+    // only shows when there is no uploaded file.
     $provider = Provider::factory()->create([
         'slug' => 'free-with-file',
         'name' => 'Free With File',
@@ -64,9 +67,7 @@ it('hides a stored picture until the listing is enhanced', function () {
 
     $this->get(route('suppliers.show', $provider->slug))
         ->assertOk()
-        ->assertDontSee('provider-logos/hidden.png', false)
-        ->assertSee('FW')
-        ->assertSee('Business logo');
+        ->assertSee('provider-logos/hidden.png', false);
 });
 
 it('shows the short description on the category listing', function () {
@@ -211,7 +212,10 @@ it('lets an enhanced listing owner update the logo and short description', funct
     Storage::disk('media')->assertExists($provider->logo_path);
 });
 
-it('refuses a picture on a free listing', function () {
+it('accepts a picture on a free listing (the logo is part of every tier)', function () {
+    // Dirk's commercial model: Regular (free) industry listings
+    // show a logo, address, email and phone. Shop photos and specials
+    // stay on the Featured tier.
     Storage::fake('media');
     $owner = User::factory()->create();
     $provider = Provider::factory()->create([
@@ -224,12 +228,12 @@ it('refuses a picture on a free listing', function () {
 
     Livewire::actingAs($owner)
         ->test(EditListing::class, ['provider' => $provider])
-        ->assertSee('A picture on your listing is part of an enhanced listing')
         ->set('logo', UploadedFile::fake()->image('logo.png'))
         ->call('save')
-        ->assertHasErrors(['logo']);
+        ->assertHasNoErrors('logo');
 
-    expect($provider->refresh()->logo_path)->toBeNull();
+    expect($provider->refresh()->logo_path)->not->toBeNull()
+        ->and($provider->logo_path)->toStartWith('provider-logos/');
 });
 
 it('lets the owner update contact details and extra services without changing the public address', function () {

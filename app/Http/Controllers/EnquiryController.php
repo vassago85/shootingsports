@@ -37,10 +37,10 @@ class EnquiryController extends Controller
         $commitments = config('advertising.commitments', []);
         $industryOpen = Provider::isDirectoryPopulated();
 
-        // Bundle A #1: don't sell "Enhanced supplier listing — move
-        // above free listings" while the Industry directory is empty.
-        // Keep the product in config for when we seed; drop it from
-        // the public rate card + enquiry dropdown until then.
+        // Bundle A #1: don't sell "Premium dealer listing — above free
+        // listings" while the Industry directory is empty. Keep the
+        // product in config for when we seed; drop it from the public
+        // rate card + enquiry dropdown until then.
         if (! $industryOpen) {
             $products = array_filter(
                 $products,
@@ -109,13 +109,23 @@ class EnquiryController extends Controller
 
         $type = $request->validated('type');
         $product = $request->validated('product');
+        $term = $request->validated('term');
 
         // Merge whatever context the form supplied. Advertise carries a
-        // product key (from the rate card select); other paths get an
-        // empty context, kept as null so the column is nullable-clean.
+        // product key (from the rate card select) and, for products
+        // with a minimum term (discipline sponsor / Cat B), a term
+        // key. Other paths get an empty context, kept as null so the
+        // column is nullable-clean.
         $context = null;
-        if ($type === 'advertise' && filled($product)) {
-            $context = ['product' => $product];
+        if ($type === 'advertise') {
+            $contextValues = array_filter([
+                'product' => filled($product) ? $product : null,
+                'term' => filled($term) ? $term : null,
+            ], static fn ($value): bool => $value !== null);
+
+            if ($contextValues !== []) {
+                $context = $contextValues;
+            }
         }
 
         $enquiry = Enquiry::query()->create([
