@@ -6,7 +6,7 @@
 <x-layouts.public :title="$pageTitle" robots="noindex, nofollow">
     <main id="main" class="dir-page">
         <div class="wrap">
-            <x-dir-hero page="search" kicker="Search" title="Search Shooting Sports">
+            <x-dir-hero page="search" kicker="Search" title="Search Shooting Sports" alt="Hands typing a search on a laptop" position="center 42%">
                 Find clubs, ranges, upcoming matches, suppliers and sports in one place.
             </x-dir-hero>
 

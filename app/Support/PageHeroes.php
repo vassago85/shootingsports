@@ -23,6 +23,7 @@ class PageHeroes
             'ranges' => 'Ranges',
             'sports' => 'Sports',
             'industry' => 'Industry',
+            'search' => 'Search',
         ];
     }
 
@@ -84,6 +85,7 @@ class PageHeroes
             'clubs' => 'images/pages/clubs.jpg',
             'matches', 'calendar', 'sports' => 'images/pages/sports.jpg',
             'industry' => 'images/pages/industry.jpg',
+            'search' => 'images/pages/search.jpg',
             default => null,
         };
 

@@ -26,7 +26,8 @@ it('uses the built-in range photo on the ranges directory', function () {
         ->and(PageHeroes::fallbackUrl('calendar'))->toContain('images/pages/sports.jpg')
         ->and(PageHeroes::fallbackUrl('clubs'))->toContain('images/pages/clubs.jpg')
         ->and(PageHeroes::fallbackUrl('sports'))->toContain('images/pages/sports.jpg')
-        ->and(PageHeroes::fallbackUrl('industry'))->toContain('images/pages/industry.jpg');
+        ->and(PageHeroes::fallbackUrl('industry'))->toContain('images/pages/industry.jpg')
+        ->and(PageHeroes::fallbackUrl('search'))->toContain('images/pages/search.jpg');
 });
 
 it('uses an uploaded picture on the public page', function () {

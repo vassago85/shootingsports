@@ -45,6 +45,8 @@ it('renders the search page with an input and prompt when no query is given', fu
     $this->get(route('search'))
         ->assertOk()
         ->assertSee('Search Shooting Sports')
+        ->assertSee('images/pages/search.jpg', false)
+        ->assertSee('Hands typing a search on a laptop', false)
         ->assertSee('name="q"', false)
         ->assertSee('Type a name, place or sport');
 });
