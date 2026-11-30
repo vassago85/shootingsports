@@ -78,10 +78,14 @@ it('CalendarFilter clearAll resets every filter to default', function () {
         ->set('province', 'gauteng')
         ->set('from', '2026-01-01')
         ->set('to', '2026-12-31')
+        ->set('weekend', true)
+        ->set('kind', 'training')
         ->call('clearAll')
         ->assertSet('family', 'all')
         ->assertSet('novice', false)
         ->assertSet('confirmed', false)
+        ->assertSet('weekend', false)
+        ->assertSet('kind', null)
         ->assertSet('discipline', null)
         ->assertSet('province', null)
         ->assertSet('from', null)
@@ -113,11 +117,11 @@ it('CalendarFilter renders plural "N matches" when count > 1', function () {
         ->assertSee('3 matches');
 });
 
-it('CalendarFilter shows Clear filters button only when a filter is active', function () {
+it('CalendarFilter shows Clear all only when a filter is active', function () {
     Livewire::test(CalendarFilter::class)
-        ->assertDontSee('Clear filters')
+        ->assertDontSee('Clear all')
         ->set('family', 'rifle')
-        ->assertSee('Clear filters');
+        ->assertSee('Clear all');
 });
 
 // ---- Bundle 3 -----------------------------------------------------

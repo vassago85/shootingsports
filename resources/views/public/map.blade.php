@@ -7,9 +7,17 @@
     <main id="main">
         <div class="wrap dir-page">
             <x-dir-hero page="matches" kicker="Matches" title="Map">
-                {{ $totalMatches }} upcoming {{ $totalMatches === 1 ? 'match' : 'matches' }} with a linked range.
+                The list counts {{ $listCount }} matching {{ $listCount === 1 ? 'match' : 'matches' }}.
+                @php
+                    $pinnedTotal = (int) ($totalMatches ?? 0) + (int) ($unpinnedVenueEvents ?? 0);
+                @endphp
+                {{ $pinnedTotal }} upcoming {{ $pinnedTotal === 1 ? 'match' : 'matches' }} with a linked range,
+                of which {{ $totalMatches }} {{ $totalMatches === 1 ? 'is' : 'are' }} drawn here with a map pin.
+                @if (($unpinnedVenueEvents ?? 0) > 0)
+                    {{ $unpinnedVenueEvents }} {{ $unpinnedVenueEvents === 1 ? 'match is' : 'matches are' }} at a range that still needs a pin.
+                @endif
                 @if (($unlinkedMatches ?? 0) > 0)
-                    {{ $unlinkedMatches }} upcoming {{ $unlinkedMatches === 1 ? 'match has' : 'matches have' }} no linked range, so {{ $unlinkedMatches === 1 ? 'it is' : 'they are' }} not on this map.
+                    {{ $unlinkedMatches }} upcoming {{ $unlinkedMatches === 1 ? 'match has' : 'matches have' }} no linked range, so {{ $unlinkedMatches === 1 ? 'it stays' : 'they stay' }} off the map.
                 @endif
                 Select a pin to see what is shot there.
             </x-dir-hero>
@@ -27,9 +35,9 @@
                             </small>
                         </h2>
                         <div class="view-toggle" role="group" aria-label="Matches view">
-                            <a href="{{ route('calendar') }}" aria-pressed="false">List</a>
-                            <a href="{{ route('calendar.month') }}" aria-pressed="false">Month</a>
-                            <a href="{{ route('map') }}" aria-pressed="true">Map</a>
+                            <a href="{{ $listUrl }}" aria-pressed="false">List</a>
+                            <a href="{{ $monthUrl }}" aria-pressed="false">Month</a>
+                            <a href="{{ $mapUrl }}" aria-pressed="true">Map</a>
                         </div>
                     </div>
                 </div>
@@ -41,16 +49,16 @@
                       href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
                       crossorigin="">
 
-                <div class="filters map-province-filters mb-toolbar-chips" role="group" aria-label="Zoom map to a province">
-                    <button type="button" class="mb-chip is-default" data-province="" aria-pressed="{{ $selectedProvince ? 'false' : 'true' }}">All provinces</button>
+                <div class="filters map-province-filters mb-toolbar-chips" role="group" aria-label="Filter the map by province">
+                    <a class="mb-chip is-default" href="{{ $provinceUrls[''] }}" data-province="" aria-pressed="{{ $selectedProvince ? 'false' : 'true' }}">All provinces</a>
                     @foreach ($provinces as $province)
-                        <button
-                            type="button"
+                        <a
                             class="mb-chip"
+                            href="{{ $provinceUrls[$province->urlSlug()] }}"
                             data-province="{{ $province->urlSlug() }}"
                             aria-pressed="{{ $selectedProvince === $province->urlSlug() ? 'true' : 'false' }}"
                             title="{{ $province->getLabel() }}"
-                        >{{ $province->getLabel() }}</button>
+                        >{{ $province->getLabel() }}</a>
                     @endforeach
                 </div>
 
@@ -98,6 +106,36 @@
                                     <a href="{{ $row['url'] }}">
                                         <span class="prov">{{ $row['label'] }}</span>
                                         <span class="ct">{{ $row['count'] }} {{ $row['count'] === 1 ? 'match' : 'matches' }} · {{ $row['town'] }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                {{-- Matches with no linked range at all. The map does
+                     not show them (no lat/lng to anchor to), so this
+                     list keeps them discoverable. The dashboard "Fix
+                     these" queue mirrors the same count for staff. --}}
+                @if (count($unlinkedEvents) > 0)
+                    <div class="map-unpinned" style="margin-top:28px">
+                        <p class="label">Upcoming matches with no linked range</p>
+                        <ul class="map-legend">
+                            @foreach ($unlinkedEvents as $row)
+                                @php
+                                    $starts = $row['starts_at'] ? \Illuminate\Support\Carbon::parse($row['starts_at']) : null;
+                                    $ends = $row['ends_at'] ? \Illuminate\Support\Carbon::parse($row['ends_at']) : null;
+                                @endphp
+                                <li class="is-quiet">
+                                    <a href="{{ $row['url'] }}">
+                                        <span class="prov">{{ $row['title'] }}</span>
+                                        <span class="ct">
+                                            @if ($starts)
+                                                {{ \App\Support\EventDate::dayOfMonth($starts, $ends) }} {{ \App\Support\EventDate::monthWithYear($starts, $ends) }}
+                                            @else
+                                                Date to be confirmed
+                                            @endif
+                                        </span>
                                     </a>
                                 </li>
                             @endforeach

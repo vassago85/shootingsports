@@ -1,5 +1,5 @@
 @php
-    $moreFiltersOpen = filled($near ?? null) || filled($lat ?? null) || filled($radius ?? null) || filled($from ?? null) || filled($to ?? null) || filled($province ?? null) || $confirmed;
+    $moreFiltersOpen = filled($near ?? null) || filled($lat ?? null) || filled($radius ?? null) || filled($from ?? null) || filled($to ?? null) || filled($province ?? null) || $confirmed || filled($fee_min ?? null) || filled($fee_max ?? null);
 @endphp
 
 <div x-data="{ moreOpen: {{ $moreFiltersOpen ? 'true' : 'false' }} }">
@@ -15,9 +15,6 @@
                         <span class="result-count-suffix">· filtered</span>
                     @endif
                 </small>
-                @if ($hasActiveFilters)
-                    <button type="button" class="btn-clear-filters mb-toolbar-clear" wire:click="clearAll">Clear all</button>
-                @endif
             </h2>
             <div class="view-toggle" role="group" aria-label="Matches view">
                 <a href="{{ $this->listUrl() }}" aria-pressed="false">List</a>
@@ -25,35 +22,40 @@
                 <a href="{{ $this->mapUrl() }}" aria-pressed="false">Map</a>
             </div>
 
-            {{-- Same When / Sport / Where / More filters priority as
-                 the list view so the two Events surfaces feel like
-                 one place. Month doesn't need a "This weekend" chip
-                 (the month grid already renders every weekend). --}}
             <div class="mb-toolbar-chips filters" role="group" aria-label="Primary match filters">
-                <span class="mb-chip-label" aria-hidden="true">Sport</span>
-                <label class="mb-chip-select">
-                    <span class="sr-only">Sport family</span>
-                    <select wire:model.live="family" aria-label="Sport family">
-                        <option value="all">All sports</option>
-                        @foreach ($families as $item)
-                            <option value="{{ $item->value }}">{{ $item->getLabel() }}</option>
-                        @endforeach
-                    </select>
-                </label>
+                <span class="mb-chip-field">
+                    <span class="mb-chip-label" id="month-when-label">When</span>
+                    <button type="button" class="mb-chip" wire:click="toggleWeekend" aria-pressed="{{ $weekend ? 'true' : 'false' }}" aria-describedby="month-when-label">This weekend</button>
+                </span>
 
-                <span class="mb-chip-label" aria-hidden="true">Where</span>
-                <label class="mb-chip-select">
-                    <span class="sr-only">Province</span>
-                    <select
-                        aria-label="Province"
-                        wire:change="setProvinceOnly($event.target.value)"
-                    >
-                        <option value="">Any province</option>
-                        @foreach ($provinces as $item)
-                            <option value="{{ $item->urlSlug() }}" @if (in_array($item->urlSlug(), $selectedProvinces, true)) selected @endif>{{ $item->getLabel() }}</option>
-                        @endforeach
-                    </select>
-                </label>
+                <span class="mb-chip-field">
+                    <span class="mb-chip-label" id="month-sport-label">Sport</span>
+                    <label class="mb-chip-select">
+                        <span class="sr-only">Sport family</span>
+                        <select wire:model.live="family" aria-labelledby="month-sport-label">
+                            <option value="all">All sports</option>
+                            @foreach ($families as $item)
+                                <option value="{{ $item->value }}">{{ $item->getLabel() }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </span>
+
+                <span class="mb-chip-field">
+                    <span class="mb-chip-label" id="month-where-label">Where</span>
+                    <label class="mb-chip-select">
+                        <span class="sr-only">Province</span>
+                        <select
+                            aria-labelledby="month-where-label"
+                            wire:change="setProvinceOnly($event.target.value)"
+                        >
+                            <option value="">Any province</option>
+                            @foreach ($provinces as $item)
+                                <option value="{{ $item->urlSlug() }}" @if (in_array($item->urlSlug(), $selectedProvinces, true)) selected @endif>{{ $item->getLabel() }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </span>
 
                 <button
                     type="button"
@@ -86,6 +88,13 @@
                         <span aria-hidden="true">×</span>
                     </button>
                 @endif
+                @if ($weekend)
+                    <button type="button" class="chip-active" wire:click="clearWeekend">
+                        <span>This weekend{{ $weekendLabel ? ' · '.$weekendLabel : '' }}</span>
+                        <span aria-hidden="true">×</span>
+                        <span class="sr-only">Clear this weekend filter</span>
+                    </button>
+                @endif
                 @if (filled($activeDisciplineLabel))
                     <button type="button" class="chip-active" wire:click="clearDiscipline">
                         <span>{{ $activeDisciplineLabel }}</span>
@@ -105,6 +114,20 @@
                         <span aria-hidden="true">×</span>
                     </button>
                 @endif
+                @if (filled($fee_min) || filled($fee_max))
+                    <button type="button" class="chip-active" wire:click="clearFee">
+                        <span>
+                            @if (filled($fee_min) && filled($fee_max))
+                                R{{ $fee_min }}–R{{ $fee_max }}
+                            @elseif (filled($fee_max))
+                                Up to R{{ $fee_max }}
+                            @else
+                                From R{{ $fee_min }}
+                            @endif
+                        </span>
+                        <span aria-hidden="true">×</span>
+                    </button>
+                @endif
                 @if (filled($near) || filled($lat) || filled($radius))
                     <button type="button" class="chip-active" wire:click="clearDistance">
                         <span>
@@ -119,8 +142,10 @@
                         <span aria-hidden="true">×</span>
                     </button>
                 @endif
-                <button type="button" class="btn-clear-filters" wire:click="clearAll">Clear all</button>
             </div>
+        @endif
+        @if ($hasActiveFilters)
+            <button type="button" class="btn-clear-filters mb-toolbar-clear" wire:click="clearAll">Clear all</button>
         @endif
     </div>
 
@@ -153,6 +178,15 @@
             <span>To</span>
             <input type="date" wire:model.live="to">
         </label>
+        <label class="field">
+            <span>Entry fee from (R)</span>
+            <input type="number" min="0" step="1" inputmode="numeric" wire:model.live.debounce.400ms="fee_min" placeholder="Any">
+        </label>
+        <label class="field">
+            <span>Entry fee up to (R)</span>
+            <input type="number" min="0" step="1" inputmode="numeric" wire:model.live.debounce.400ms="fee_max" placeholder="Any">
+        </label>
+        <p>Matches with no fee listed stay hidden while a fee is set.</p>
 
         <div class="mb-more-toggles" x-data="calendarNearGeo()">
             <button type="button" @click="locate" :disabled="locating">
@@ -162,24 +196,12 @@
             <button type="button" wire:click="toggleNovice" aria-pressed="{{ $novice ? 'true' : 'false' }}">New-shooter friendly</button>
         </div>
 
-        <div class="mb-more-toggles filters" role="group" aria-label="Filter matches by province">
-            <button type="button" class="mb-chip is-default" wire:click="clearProvinces" aria-pressed="{{ $selectedProvinces === [] ? 'true' : 'false' }}">All provinces</button>
-            @foreach ($provinces as $item)
-                <button
-                    type="button"
-                    class="mb-chip"
-                    wire:click="toggleProvince('{{ $item->urlSlug() }}')"
-                    aria-pressed="{{ in_array($item->urlSlug(), $selectedProvinces, true) ? 'true' : 'false' }}"
-                    title="{{ $item->getLabel() }}"
-                >{{ $item->getLabel() }}</button>
-            @endforeach
-        </div>
     </div>
 
     <div class="month-nav">
-        <button type="button" class="btn ghost" wire:click="previousMonth" aria-label="Previous month">←</button>
         <h2 class="month-nav-label">{{ $monthLabel }}</h2>
         <div class="month-nav-actions">
+            <button type="button" class="btn ghost" wire:click="previousMonth" aria-label="Previous month">←</button>
             <button type="button" class="btn ghost" wire:click="goToday">Today</button>
             <button type="button" class="btn ghost" wire:click="nextMonth" aria-label="Next month">→</button>
         </div>
@@ -204,7 +226,11 @@
                         $dayEvents = $day['events'];
                         $shown = $dayEvents->take(3);
                         $more = $dayEvents->count() - $shown->count();
+                        $dayCount = $dayEvents->count();
                     @endphp
+                    @if ($day['inMonth'] && $dayCount > 0)
+                        <a class="month-cal-agenda" href="{{ route('calendar', array_filter(['from' => $day['key'], 'to' => $day['key'], 'province' => $province, 'discipline' => $discipline, 'weekend' => $weekend ? '1' : null])) }}">{{ $dayCount }} {{ $dayCount === 1 ? 'event' : 'events' }}</a>
+                    @endif
                     <ul class="month-cal-chips">
                         @foreach ($shown as $event)
                             <li wire:key="month-{{ $day['key'] }}-{{ $event->id }}">

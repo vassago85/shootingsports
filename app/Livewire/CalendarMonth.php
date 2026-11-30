@@ -11,6 +11,7 @@ use App\Models\Event;
 use App\Models\SavedSearch;
 use App\Models\User;
 use App\Queries\PublicEventQuery;
+use App\Support\ThisWeekend;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
@@ -28,6 +29,12 @@ class CalendarMonth extends Component
 
     #[Url]
     public bool $confirmed = false;
+
+    #[Url]
+    public bool $weekend = false;
+
+    #[Url]
+    public ?string $kind = null;
 
     #[Url]
     public ?string $discipline = null;
@@ -54,15 +61,21 @@ class CalendarMonth extends Component
     public ?string $to = null;
 
     #[Url]
+    public ?string $fee_min = null;
+
+    #[Url]
+    public ?string $fee_max = null;
+
+    #[Url]
     public ?string $month = null;
 
     public function mount(): void
     {
-        if (! filled($this->month) || ! preg_match('/^\d{4}-\d{2}$/', (string) $this->month)) {
-            $this->month = filled($this->from)
-                ? Carbon::parse($this->from)->format('Y-m')
-                : now()->format('Y-m');
+        if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $this->month) === 1) {
+            return;
         }
+
+        $this->month = $this->defaultMonth();
     }
 
     public function previousMonth(): void
@@ -144,6 +157,27 @@ class CalendarMonth extends Component
         $this->to = null;
     }
 
+    public function clearWeekend(): void
+    {
+        $this->weekend = false;
+    }
+
+    public function toggleWeekend(): void
+    {
+        $this->weekend = ! $this->weekend;
+
+        if ($this->weekend) {
+            $this->from = null;
+            $this->to = null;
+            $this->month = $this->defaultMonth();
+        }
+    }
+
+    public function clearKind(): void
+    {
+        $this->kind = null;
+    }
+
     public function clearDistance(): void
     {
         $this->near = null;
@@ -165,6 +199,16 @@ class CalendarMonth extends Component
         $this->lng = null;
         $this->from = null;
         $this->to = null;
+        $this->fee_min = null;
+        $this->fee_max = null;
+        $this->weekend = false;
+        $this->kind = null;
+    }
+
+    public function clearFee(): void
+    {
+        $this->fee_min = null;
+        $this->fee_max = null;
     }
 
     public function hasActiveFilters(): bool
@@ -172,13 +216,17 @@ class CalendarMonth extends Component
         return $this->family !== 'all'
             || $this->novice
             || $this->confirmed
+            || $this->weekend
+            || filled($this->kind)
             || filled($this->discipline)
             || filled($this->province)
             || filled($this->radius)
             || filled($this->near)
             || filled($this->lat)
             || filled($this->from)
-            || filled($this->to);
+            || filled($this->to)
+            || filled($this->fee_min)
+            || filled($this->fee_max);
     }
 
     public function activeDisciplineLabel(): ?string
@@ -220,6 +268,8 @@ class CalendarMonth extends Component
                     'lng' => $this->lng,
                     'from' => $this->from,
                     'to' => $this->to,
+                    'fee_min' => $this->fee_min,
+                    'fee_max' => $this->fee_max,
                 ], static fn ($v): bool => $v !== null && $v !== false && $v !== ''),
             ]);
 
@@ -260,11 +310,7 @@ class CalendarMonth extends Component
         $monthStart = Carbon::createFromFormat('Y-m', (string) $this->month)->startOfMonth();
         $monthEnd = $monthStart->copy()->endOfMonth();
 
-        $from = $this->safeDate($this->from);
-        $to = $this->safeDate($this->to);
-
-        $windowFrom = $from && $from->gt($monthStart) ? $from : $monthStart->copy();
-        $windowTo = $to && $to->lt($monthEnd) ? $to : $monthEnd->copy();
+        [$windowFrom, $windowTo] = $this->visibleWindow($monthStart, $monthEnd);
 
         $query = new PublicEventQuery(
             family: $this->family,
@@ -278,6 +324,9 @@ class CalendarMonth extends Component
             to: $windowTo,
             novice: $this->novice,
             confirmedOnly: $this->confirmed,
+            kind: $this->kind,
+            feeMinCents: PublicEventQuery::randToCents($this->fee_min),
+            feeMaxCents: PublicEventQuery::randToCents($this->fee_max),
         );
 
         $events = $query->get();
@@ -339,7 +388,78 @@ class CalendarMonth extends Component
             'hasActiveFilters' => $this->hasActiveFilters(),
             'resultCount' => $events->count(),
             'radii' => [50, 100, 150, 250, 400],
+            'weekendLabel' => $this->weekend ? ThisWeekend::label() : null,
         ]);
+    }
+
+    /**
+     * Month that contains the first match for the current filters.
+     * A weekend that starts next month must not open the empty current month.
+     */
+    private function defaultMonth(): string
+    {
+        $tz = 'Africa/Johannesburg';
+
+        if ($this->weekend || filled($this->from) || filled($this->province) || filled($this->discipline) || filled($this->kind) || $this->family !== 'all') {
+            $first = $this->filterQuery()->builder()->first();
+
+            if ($first?->starts_at !== null) {
+                return $first->starts_at->timezone($tz)->format('Y-m');
+            }
+        }
+
+        if ($this->weekend) {
+            return ThisWeekend::from()->timezone($tz)->format('Y-m');
+        }
+
+        if (filled($this->from)) {
+            return Carbon::parse($this->from, $tz)->timezone($tz)->format('Y-m');
+        }
+
+        return now()->timezone($tz)->format('Y-m');
+    }
+
+    private function filterQuery(): PublicEventQuery
+    {
+        return new PublicEventQuery(
+            family: $this->family,
+            disciplineSlug: $this->discipline,
+            provinceSlug: $this->province,
+            radiusKm: $this->radius ? (int) $this->radius : null,
+            nearLat: filled($this->lat) ? (float) $this->lat : null,
+            nearLng: filled($this->lng) ? (float) $this->lng : null,
+            near: $this->near,
+            weekend: $this->weekend,
+            novice: $this->novice,
+            confirmedOnly: $this->confirmed,
+            kind: $this->kind,
+            feeMinCents: PublicEventQuery::randToCents($this->fee_min),
+            feeMaxCents: PublicEventQuery::randToCents($this->fee_max),
+        );
+    }
+
+    /**
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    private function visibleWindow(Carbon $monthStart, Carbon $monthEnd): array
+    {
+        $from = $this->safeDate($this->from);
+        $to = $this->safeDate($this->to);
+
+        if ($this->weekend) {
+            [$from, $to] = ThisWeekend::range();
+            $from = $from->timezone('Africa/Johannesburg');
+            $to = $to->timezone('Africa/Johannesburg');
+        }
+
+        $windowFrom = $from instanceof Carbon && $from->gt($monthStart) ? $from : $monthStart->copy();
+        $windowTo = $to instanceof Carbon && $to->lt($monthEnd) ? $to : $monthEnd->copy();
+
+        if ($windowTo->lt($windowFrom)) {
+            return [$monthEnd->copy()->addDay()->startOfDay(), $monthStart->copy()->subDay()->endOfDay()];
+        }
+
+        return [$windowFrom, $windowTo];
     }
 
     private function safeDate(?string $value): ?Carbon

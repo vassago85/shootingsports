@@ -1,6 +1,6 @@
 @php
     $isTeaser = (bool) $showMore;
-    $moreFiltersOpen = filled($near ?? null) || filled($lat ?? null) || filled($radius ?? null) || filled($from ?? null) || filled($to ?? null);
+    $moreFiltersOpen = filled($near ?? null) || filled($lat ?? null) || filled($radius ?? null) || filled($from ?? null) || filled($to ?? null) || filled($fee_min ?? null) || filled($fee_max ?? null);
 @endphp
 
 <div
@@ -27,9 +27,6 @@
                             <span class="result-count-suffix">· filtered</span>
                         @endif
                     </small>
-                    @if ($hasActiveFilters)
-                        <button type="button" class="btn-clear-filters mb-toolbar-clear" wire:click="clearAll">Clear all</button>
-                    @endif
                 </h2>
                 <div class="view-toggle" role="group" aria-label="Matches view">
                     <a href="{{ $this->listUrl() }}" aria-pressed="true">List</a>
@@ -46,33 +43,39 @@
                     default view stays legible on a phone.
                 --}}
                 <div class="mb-toolbar-chips filters" role="group" aria-label="Primary match filters">
-                    <span class="mb-chip-label" aria-hidden="true">When</span>
-                    <button type="button" class="mb-chip" wire:click="toggleWeekend" aria-pressed="{{ $weekend ? 'true' : 'false' }}">This weekend</button>
+                    <span class="mb-chip-field">
+                        <span class="mb-chip-label" id="list-when-label">When</span>
+                        <button type="button" class="mb-chip" wire:click="toggleWeekend" aria-pressed="{{ $weekend ? 'true' : 'false' }}" aria-describedby="list-when-label">This weekend</button>
+                    </span>
 
-                    <span class="mb-chip-label" aria-hidden="true">Sport</span>
-                    <label class="mb-chip-select">
-                        <span class="sr-only">Sport family</span>
-                        <select wire:model.live="family" aria-label="Sport family">
-                            <option value="all">All sports</option>
-                            @foreach ($families as $item)
-                                <option value="{{ $item->value }}">{{ $item->getLabel() }}</option>
-                            @endforeach
-                        </select>
-                    </label>
+                    <span class="mb-chip-field">
+                        <span class="mb-chip-label" id="list-sport-label">Sport</span>
+                        <label class="mb-chip-select">
+                            <span class="sr-only">Sport family</span>
+                            <select wire:model.live="family" aria-labelledby="list-sport-label">
+                                <option value="all">All sports</option>
+                                @foreach ($families as $item)
+                                    <option value="{{ $item->value }}">{{ $item->getLabel() }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                    </span>
 
-                    <span class="mb-chip-label" aria-hidden="true">Where</span>
-                    <label class="mb-chip-select">
-                        <span class="sr-only">Province</span>
-                        <select
-                            aria-label="Province"
-                            wire:change="setProvinceOnly($event.target.value)"
-                        >
+                    <span class="mb-chip-field">
+                        <span class="mb-chip-label" id="list-where-label">Where</span>
+                        <label class="mb-chip-select">
+                            <span class="sr-only">Filter matches by province</span>
+                            <select
+                                aria-labelledby="list-where-label"
+                                wire:change="setProvinceOnly($event.target.value)"
+                            >
                             <option value="">Any province</option>
                             @foreach ($provinces as $item)
                                 <option value="{{ $item->urlSlug() }}" @if (in_array($item->urlSlug(), $selectedProvinces, true)) selected @endif>{{ $item->getLabel() }}</option>
                             @endforeach
                         </select>
                     </label>
+                    </span>
 
                     <button
                         type="button"
@@ -149,6 +152,21 @@
                             <span class="sr-only">. Clear date range filter</span>
                         </button>
                     @endif
+                    @if (filled($fee_min) || filled($fee_max))
+                        <button type="button" class="chip-active" wire:click="clearFee">
+                            <span>
+                                @if (filled($fee_min) && filled($fee_max))
+                                    R{{ $fee_min }}–R{{ $fee_max }}
+                                @elseif (filled($fee_max))
+                                    Up to R{{ $fee_max }}
+                                @else
+                                    From R{{ $fee_min }}
+                                @endif
+                            </span>
+                            <span aria-hidden="true">×</span>
+                            <span class="sr-only">. Clear entry fee filter</span>
+                        </button>
+                    @endif
                     @if (filled($near) || filled($lat) || filled($radius))
                         <button type="button" class="chip-active" wire:click="clearDistance">
                             <span>
@@ -164,10 +182,12 @@
                             <span class="sr-only">. Clear distance filter</span>
                         </button>
                     @endif
-                    <button type="button" class="btn-clear-filters" wire:click="clearAll">Clear all</button>
-                </div>
-            @endif
-        </div>
+            </div>
+        @endif
+        @if ($hasActiveFilters)
+            <button type="button" class="btn-clear-filters mb-toolbar-clear" wire:click="clearAll">Clear all</button>
+        @endif
+    </div>
 
         {{-- Advanced filters panel (progressive disclosure).
              Every control here still writes to the same Livewire property. --}}
@@ -200,6 +220,15 @@
                 <span>To</span>
                 <input type="date" wire:model.live="to">
             </label>
+            <label class="field">
+                <span>Entry fee from (R)</span>
+                <input type="number" min="0" step="1" inputmode="numeric" wire:model.live.debounce.400ms="fee_min" placeholder="Any">
+            </label>
+            <label class="field">
+                <span>Entry fee up to (R)</span>
+                <input type="number" min="0" step="1" inputmode="numeric" wire:model.live.debounce.400ms="fee_max" placeholder="Any">
+            </label>
+            <p>Matches with no fee listed stay hidden while a fee is set.</p>
 
             <div class="mb-more-toggles" x-data="calendarNearGeo()">
                 <button type="button" @click="locate" :disabled="locating">
@@ -207,7 +236,7 @@
                 </button>
                 <button type="button" wire:click="toggleConfirmed" aria-pressed="{{ $confirmed ? 'true' : 'false' }}">Confirmed dates only</button>
                 <button type="button" wire:click="setKind('training')" aria-pressed="{{ $kind === 'training' ? 'true' : 'false' }}">Training only</button>
-                <button type="button" wire:click="clearKind" aria-pressed="{{ $kind === null || $kind === '' ? 'true' : 'false' }}">All event types</button>
+                <button type="button" class="is-choice" wire:click="clearKind" aria-pressed="{{ $kind === null || $kind === '' ? 'true' : 'false' }}">All event types</button>
                 <button type="button" wire:click="toggleNovice" aria-pressed="{{ $novice ? 'true' : 'false' }}">New-shooter friendly</button>
                 @auth
                     <button
@@ -221,18 +250,6 @@
                 @endauth
             </div>
 
-            <div class="mb-more-toggles filters" role="group" aria-label="Filter matches by province">
-                <button type="button" class="mb-chip is-default" wire:click="clearProvinces" aria-pressed="{{ $selectedProvinces === [] ? 'true' : 'false' }}">All provinces</button>
-                @foreach ($provinces as $item)
-                    <button
-                        type="button"
-                        class="mb-chip"
-                        wire:click="toggleProvince('{{ $item->urlSlug() }}')"
-                        aria-pressed="{{ in_array($item->urlSlug(), $selectedProvinces, true) ? 'true' : 'false' }}"
-                        title="{{ $item->getLabel() }}"
-                    >{{ $item->getLabel() }}</button>
-                @endforeach
-            </div>
         </div>
 
         @if (($unpinnedSkipped ?? 0) > 0)
@@ -253,14 +270,15 @@
     @if ($events->isEmpty())
         <div class="mb-empty">
             <h3>No matches found</h3>
-            @if ($weekend)
+            @if ($provinceInvalid)
+                <p class="empty">That province filter did not match a South African province. Clear the filter or pick one of the nine provinces.</p>
+            @elseif ($weekend)
                 <p class="empty">Nothing listed for this weekend ({{ $weekendLabel }}). Planned dates still appear when clubs publish them. Try next month or clear the filter.</p>
             @else
                 <p class="empty">No matches in this window. Planned dates still appear on the calendar. They render as provisional.</p>
             @endif
-            @if ($hasActiveFilters)
+            @if ($hasActiveFilters && ($weekend || filled($from) || filled($to)))
                 <div class="mb-empty-actions empty-actions">
-                    <button type="button" class="btn ghost" wire:click="clearAll">Clear filters</button>
                     @if ($weekend)
                         <button type="button" class="btn ghost" wire:click="toggleWeekend">Show all upcoming</button>
                     @elseif (filled($from) || filled($to))

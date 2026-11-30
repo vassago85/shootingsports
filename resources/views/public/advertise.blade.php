@@ -97,7 +97,7 @@
                         <span>Term (for the discipline and Cat B placements)</span>
                         <select name="term" id="advertise-term">
                             <option value="">Not applicable / discuss</option>
-                            @foreach (config('advertising.term_options') as $key => $term)
+                            @foreach (config('advertising.term_options', []) as $key => $term)
                                 <option value="{{ $key }}">{{ $term['label'] }}</option>
                             @endforeach
                         </select>

@@ -23,8 +23,8 @@
                 </div>
                 <div class="hero-rail">
                     <div class="rail-head">
-                        <h3>{{ $railLabel }}</h3>
-                        <span class="label">Nationwide</span>
+                        <h2>{{ $railLabel }}</h2>
+                        <a class="label" href="{{ route('calendar') }}">Full calendar</a>
                     </div>
                     @forelse ($rail as $event)
                         <a class="rail-item" href="{{ route('events.show', $event->slug) }}">
@@ -61,6 +61,28 @@
                 <div><span>Clubs</span><b>{{ $stats['directory'] }}</b></div>
             </div>
         </div>
+
+        <section class="block home-follow">
+            <div class="wrap">
+                <div class="sec-head">
+                    <h2>Find a club or range</h2>
+                </div>
+                @php
+                    $clubsPhoto = \App\Support\PageHeroes::url('clubs');
+                    $rangesPhoto = \App\Support\PageHeroes::url('ranges');
+                @endphp
+                <div class="home-choices">
+                    <a @class(['has-photo' => filled($clubsPhoto)]) href="{{ route('clubs.index') }}" @if (filled($clubsPhoto)) style="--hero-image: url('{{ $clubsPhoto }}')" @endif>
+                        <span class="label">Clubs and series</span>
+                        <strong>Find people shooting the same sports.</strong>
+                    </a>
+                    <a @class(['has-photo' => filled($rangesPhoto)]) href="{{ route('ranges.index') }}" @if (filled($rangesPhoto)) style="--hero-image: url('{{ $rangesPhoto }}')" @endif>
+                        <span class="label">Ranges</span>
+                        <strong>Find a range near you.</strong>
+                    </a>
+                </div>
+            </div>
+        </section>
 
         <section class="block home-divisions" id="divisions" style="padding-top:36px">
             <div class="wrap">
@@ -106,6 +128,7 @@
             </section>
         @endif
 
+        @if ($upcoming->isNotEmpty())
         <section class="block home-follow">
             <div class="wrap">
                 <div class="home-headrow">
@@ -142,28 +165,7 @@
                 </div>
             </div>
         </section>
-
-        <section class="block home-follow">
-            <div class="wrap">
-                <div class="sec-head">
-                    <h2>Find a club or range</h2>
-                </div>
-                @php
-                    $clubsPhoto = \App\Support\PageHeroes::url('clubs');
-                    $rangesPhoto = \App\Support\PageHeroes::url('ranges');
-                @endphp
-                <div class="home-choices">
-                    <a @class(['has-photo' => filled($clubsPhoto)]) href="{{ route('clubs.index') }}" @if (filled($clubsPhoto)) style="--hero-image: url('{{ $clubsPhoto }}')" @endif>
-                        <span class="label">Clubs and series</span>
-                        <strong>Find people shooting the same sports.</strong>
-                    </a>
-                    <a @class(['has-photo' => filled($rangesPhoto)]) href="{{ route('ranges.index') }}" @if (filled($rangesPhoto)) style="--hero-image: url('{{ $rangesPhoto }}')" @endif>
-                        <span class="label">Ranges</span>
-                        <strong>Find a range near you.</strong>
-                    </a>
-                </div>
-            </div>
-        </section>
+        @endif
 
         <section class="block home-follow">
             <div class="wrap">

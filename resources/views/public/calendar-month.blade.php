@@ -17,6 +17,8 @@
                     :family="$family"
                     :novice="$novice"
                     :confirmed="$confirmed"
+                    :weekend="$weekend"
+                    :kind="$kind"
                     :discipline="$discipline"
                     :province="$province"
                     :radius="$radius"

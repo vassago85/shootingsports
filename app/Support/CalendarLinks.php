@@ -6,6 +6,7 @@ use App\Enums\DisciplineFamily;
 use App\Enums\Division;
 use App\Enums\EventKind;
 use App\Enums\Province;
+use Illuminate\Http\Request;
 
 /**
  * Shareable calendar, month and map query strings.
@@ -54,6 +55,8 @@ final class CalendarLinks
             'kind' => self::kind(self::read($component, 'kind')),
             'from' => self::date(self::read($component, 'from')),
             'to' => self::date(self::read($component, 'to')),
+            'fee_min' => self::rands(self::read($component, 'fee_min')),
+            'fee_max' => self::rands(self::read($component, 'fee_max')),
             'month' => $includeMonth ? self::month(self::read($component, 'month')) : null,
         ], fn (mixed $value): bool => is_string($value) && $value !== '');
 
@@ -168,6 +171,21 @@ final class CalendarLinks
         return $near;
     }
 
+    private static function rands(mixed $value): ?string
+    {
+        if (! is_numeric($value)) {
+            return null;
+        }
+
+        $rands = (float) $value;
+
+        if ($rands < 0 || $rands > 100000) {
+            return null;
+        }
+
+        return (string) (int) round($rands);
+    }
+
     private static function date(mixed $value): ?string
     {
         if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
@@ -192,8 +210,42 @@ final class CalendarLinks
         return $value;
     }
 
+    /**
+     * Validated public filter state from a request.
+     *
+     * `weekend=1` and `weekend=true` both count. Livewire, the month
+     * grid and the map read this same object so a view switch cannot
+     * drop a filter the list accepted.
+     */
+    public static function fromRequest(Request $request): \stdClass
+    {
+        $state = new \stdClass;
+        $state->family = $request->string('family')->toString();
+        $state->novice = $request->boolean('novice');
+        $state->confirmed = $request->boolean('confirmed');
+        $state->weekend = $request->boolean('weekend');
+        $state->discipline = $request->string('discipline')->toString();
+        $state->province = $request->string('province')->toString();
+        $state->radius = $request->string('radius')->toString();
+        $state->near = $request->string('near')->toString();
+        $state->lat = $request->string('lat')->toString();
+        $state->lng = $request->string('lng')->toString();
+        $state->kind = $request->string('kind')->toString();
+        $state->from = $request->string('from')->toString();
+        $state->to = $request->string('to')->toString();
+        $state->fee_min = $request->string('fee_min')->toString();
+        $state->fee_max = $request->string('fee_max')->toString();
+        $state->month = $request->string('month')->toString();
+
+        return $state;
+    }
+
     private static function flag(mixed $value): bool
     {
-        return $value === true || $value === 1 || $value === '1';
+        if (is_string($value)) {
+            return in_array(strtolower($value), ['1', 'true', 'on', 'yes'], true);
+        }
+
+        return $value === true || $value === 1;
     }
 }

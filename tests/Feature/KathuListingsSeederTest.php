@@ -9,6 +9,9 @@ use App\Models\Venue;
 use Database\Seeders\KathuListingsSeeder;
 
 it('lists the Kathu club, its range, and the other Boomsticks shops', function () {
+    // Freeze the clock before the 21 Nov 2026 demo day so the event page
+    // still shows "Enter here" and the match is queryable as upcoming.
+    $this->travelTo('2026-11-20 09:00:00');
     $this->seed(KathuListingsSeeder::class);
     $this->seed(KathuListingsSeeder::class);
 

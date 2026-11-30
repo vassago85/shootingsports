@@ -7,9 +7,20 @@
     $items = \App\Support\PublicNav::items();
 @endphp
 <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
+    <a href="{{ route('search') }}" class="{{ request()->routeIs('search') ? 'on' : '' }}">Search</a>
     @foreach ($items as $item)
         @php $active = \App\Support\PublicNav::isActive($item); @endphp
-        @if (empty($item['children']))
+        @if (($item['label'] ?? '') === 'Events')
+            <div class="mobile-hub">
+                <span class="mobile-hub-label">Events</span>
+                <a href="{{ route('calendar') }}" class="mobile-hub-item {{ request()->routeIs('calendar') ? 'on' : '' }}">List</a>
+                <a href="{{ route('calendar.month') }}" class="mobile-hub-item {{ request()->routeIs('calendar.month') ? 'on' : '' }}">Month</a>
+                <a href="{{ route('map') }}" class="mobile-hub-item {{ request()->routeIs('map') ? 'on' : '' }}">Match map</a>
+            </div>
+            @unless (auth()->user()?->is_staff || auth()->user()?->is_match_director)
+                <a href="{{ route('events.submit') }}" class="{{ request()->routeIs('events.submit') ? 'on' : '' }}">List an event</a>
+            @endunless
+        @elseif (empty($item['children']))
             <a
                 href="{{ route($item['route']) }}"
                 class="{{ $active ? 'on' : '' }}"
@@ -19,6 +30,7 @@
             <div class="mobile-hub">
                 <span class="mobile-hub-label">{{ $item['label'] }}</span>
                 @foreach ($item['children'] as $child)
+                    @continue(($child['route'] ?? '') === 'map')
                     @php $childActive = \App\Support\PublicNav::isActive($child); @endphp
                     <a
                         href="{{ route($child['route']) }}"
@@ -30,8 +42,6 @@
         @endif
     @endforeach
 
-    <a href="{{ route('search') }}" class="{{ request()->routeIs('search') ? 'on' : '' }}">Search</a>
-    <a href="{{ route('calendar.month') }}" class="{{ request()->routeIs('calendar.month') ? 'on' : '' }}">Calendar</a>
     <a href="{{ route('feed') }}" class="{{ request()->routeIs('feed') ? 'on' : '' }}">Activity</a>
     <a href="{{ route('claim') }}">For clubs</a>
 
@@ -47,9 +57,6 @@
         @if (auth()->user()?->is_staff)
             <a href="{{ url('/admin') }}">Admin</a>
         @endif
-        @unless (auth()->user()->is_staff || auth()->user()->is_match_director)
-            <a href="{{ route('events.submit') }}">Submit an event</a>
-        @endunless
         @if (auth()->user()?->isSupplier())
             <a href="{{ route('suppliers.onboard') }}">My business</a>
         @else

@@ -65,7 +65,12 @@ it('a match show page renders for guests', function () {
 });
 
 it('the /advertise rate card renders for guests', function () {
-    $this->get(route('advertise'))->assertOk();
+    $this->get(route('advertise'))
+        ->assertOk()
+        ->assertSee('Advertise on the register')
+        ->assertSee('Ask about a space')
+        ->assertSee('action="'.route('enquiries.store').'"', false)
+        ->assertSee('name="type" value="advertise"', false);
 });
 
 it('the home page renders for guests without opening the upgrade prompt', function () {

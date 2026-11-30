@@ -542,7 +542,8 @@ section.block { padding: 72px 0; }
     margin: 0; font-family: var(--f-display); font-size: 22px;
     font-weight: 600; letter-spacing: .02em;
 }
-.month-nav-actions { display: flex; gap: 8px; align-items: center; }
+.month-nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+.month-cal-agenda { display: none; }
 .month-cal {
     border: 1px solid var(--rule); background: var(--surface);
     margin-bottom: 24px;
@@ -593,9 +594,24 @@ section.block { padding: 72px 0; }
     text-transform: uppercase; padding: 2px 0;
 }
 @media (max-width: 720px) {
-    .month-cal-day { min-height: 72px; padding: 4px; }
-    .month-cal-chips .chip-town { display: none; }
-    .month-cal-chips a { font-size: 11px; padding: 2px 4px; }
+    html[lang] body.ss-public main#main:has(.match-board) {
+        display: flex;
+        flex-direction: column;
+    }
+    html[lang] body.ss-public main#main:has(.match-board) > .match-board { order: 1; }
+    html[lang] body.ss-public main#main:has(.match-board) > .dir-page,
+    html[lang] body.ss-public main#main:has(.match-board) > .wrap { order: 2; }
+    .month-cal-day { min-height: 64px; padding: 4px; }
+    .month-cal-chips { display: none; }
+    .month-cal-agenda {
+        display: block;
+        margin-top: 4px;
+        color: #10251f;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.3;
+        text-decoration: underline;
+    }
 }
 
 /* UX audit cool-factor: /map surface. The map itself is a fixed
@@ -739,6 +755,13 @@ section.block { padding: 72px 0; }
     padding: 8px 0 2px;
     border-bottom: none;
     border-top: 1px solid var(--mb-rule);
+}
+.mb-chip-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    max-width: 100%;
 }
 .mb-toolbar-chips {
     display: flex; flex-wrap: wrap; gap: 8px;
@@ -3569,10 +3592,20 @@ html[lang] body.ss-public .match-board .filters a {
 }
 html[lang] body.ss-public .mb-chip[aria-pressed="true"],
 html[lang] body.ss-public .match-board .filters button[aria-pressed="true"],
-html[lang] body.ss-public .match-board .filters a.on {
+html[lang] body.ss-public .match-board .filters a.on,
+html[lang] body.ss-public .mb-more-toggles button[aria-pressed="true"],
+html[lang] body.ss-public .mb-more-toggles button.is-choice[aria-pressed="true"] {
     background: #245d3f;
     border-color: #245d3f;
     color: #f4f7f2;
+}
+html[lang] body.ss-public .mb-chip:focus-visible,
+html[lang] body.ss-public .mb-chip-select select:focus-visible,
+html[lang] body.ss-public .mb-more-toggles button:focus-visible,
+html[lang] body.ss-public .view-toggle a:focus-visible,
+html[lang] body.ss-public .month-nav-actions button:focus-visible {
+    outline: 2px solid #10251f;
+    outline-offset: 3px;
 }
 html[lang] body.ss-public .mb-more {
     background: #fff;

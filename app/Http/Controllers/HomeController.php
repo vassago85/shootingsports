@@ -24,7 +24,7 @@ class HomeController extends Controller
         $weekend = $this->railEventsBetween($weekendFrom, $weekendTo);
 
         if ($weekend->isNotEmpty()) {
-            $rail = $weekend;
+            $rail = $weekend->take(3);
             $railLabel = 'This weekend';
         } else {
             // Sunday evening the current window is today only. Show the
@@ -33,14 +33,14 @@ class HomeController extends Controller
             $nextWeekend = $this->railEventsBetween($nextFrom, $nextTo);
 
             if ($nextWeekend->isNotEmpty()) {
-                $rail = $nextWeekend;
+                $rail = $nextWeekend->take(3);
                 $railLabel = 'Next weekend';
             } else {
                 $rail = Event::query()
                     ->upcoming()
                     ->with(['hostOrganisation.parent', 'venue', 'disciplines'])
                     ->orderBy('starts_at')
-                    ->limit(4)
+                    ->limit(3)
                     ->get();
                 $railLabel = 'Next up';
             }
@@ -51,6 +51,7 @@ class HomeController extends Controller
             ->upcoming()
             ->with(['hostOrganisation.parent', 'venue', 'disciplines'])
             ->where('starts_at', '<=', $thirtyDayEnd)
+            ->when($rail->isNotEmpty(), fn ($query) => $query->whereNotIn('id', $rail->modelKeys()))
             ->orderBy('starts_at')
             ->limit(10)
             ->get();

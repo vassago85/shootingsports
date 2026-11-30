@@ -14,6 +14,10 @@ use Database\Seeders\DisciplineSeeder;
 use Database\Seeders\FalseBaySportsShootingClubSeeder;
 
 it('lists False Bay Sports Shooting Club, its quarry range, and the published calendar', function () {
+    // Freeze the clock before the earliest seeded event (WTR Cowboys on
+    // 21 Nov 2026) so the IPSC Boland Level 2 shoot on 28 Nov still
+    // appears on the public club page as an upcoming match.
+    $this->travelTo('2026-11-20 09:00:00');
     $this->seed(DisciplineSeeder::class);
     $this->seed(FalseBaySportsShootingClubSeeder::class);
     $this->seed(FalseBaySportsShootingClubSeeder::class);
