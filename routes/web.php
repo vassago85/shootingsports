@@ -29,7 +29,6 @@ use App\Http\Controllers\OrganisationController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\PlacementClickController;
 use App\Http\Controllers\ProviderController;
-use App\Http\Controllers\ProviderSpecialsController;
 use App\Http\Controllers\ReportCorrectionController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SearchController;
@@ -44,7 +43,6 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\ClubPlanCheckout;
-use App\Livewire\EventPlatformFeeCheckout;
 use App\Livewire\FindYourDiscipline;
 use App\Livewire\Listings\SubmitClaim;
 use App\Livewire\MagazineLibrary;
@@ -52,7 +50,6 @@ use App\Livewire\Matches\SubmitMatch;
 use App\Livewire\MyMembershipDetails;
 use App\Livewire\MyMemberships;
 use App\Livewire\Settings\DedicatedStatus;
-use App\Livewire\Settings\FirearmEnquiryLog;
 use App\Livewire\Settings\NotificationPreferences;
 use App\Livewire\Suppliers\ClaimListing as SupplierClaimListing;
 use App\Livewire\Suppliers\CreateListing as SupplierCreateListing;
@@ -148,8 +145,6 @@ Route::post('/corrections', ReportCorrectionController::class)
     ->name('corrections.store');
 
 Route::get('/suppliers', [ProviderController::class, 'index'])->name('suppliers.index');
-Route::get('/suppliers/specials', [ProviderSpecialsController::class, 'index'])
-    ->name('suppliers.specials');
 Route::get('/suppliers/{category}/{province}', [ProviderController::class, 'category'])
     ->where(['category' => $categoryPattern, 'province' => $provincePattern])
     ->name('suppliers.province');
@@ -369,9 +364,6 @@ Route::get('/upgrade', Upgrade::class)->middleware('auth')->name('upgrade');
 Route::get('/clubs/{organisation:slug}/subscribe', ClubPlanCheckout::class)
     ->middleware('auth')
     ->name('club-plan.show');
-Route::get('/events/{event:slug}/platform-fee', EventPlatformFeeCheckout::class)
-    ->middleware('auth')
-    ->name('event-platform-fee.show');
 Route::post('/upgrade/cancel', [PaystackController::class, 'cancel'])
     ->middleware('auth')
     ->name('upgrade.cancel');
@@ -426,9 +418,6 @@ Route::get('/me/settings', NotificationPreferences::class)
 Route::get('/me/settings/dedicated-status', DedicatedStatus::class)
     ->middleware('auth')
     ->name('settings.dedicated-status');
-Route::get('/me/firearm-enquiries', FirearmEnquiryLog::class)
-    ->middleware('auth')
-    ->name('me.firearm-enquiries');
 Route::redirect('/settings/notifications', '/me/settings', 301);
 // The old /me/settings/notifications URL (which some drafts of the
 // spec and a few external emails referenced) 301s to the real page.
