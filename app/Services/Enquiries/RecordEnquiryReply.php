@@ -27,7 +27,15 @@ class RecordEnquiryReply
             'status' => EnquiryStatus::Replied,
         ])->save();
 
-        Mail::to($enquiry->email)->queue(new EnquiryReplyMail($enquiry, $reply));
+        $message = Mail::to($enquiry->email);
+        $organiser = EnquiryListingContact::address($enquiry);
+        $enquirer = trim((string) $enquiry->email);
+
+        if (is_string($organiser) && $enquirer !== '' && strcasecmp($organiser, $enquirer) !== 0) {
+            $message->cc($organiser);
+        }
+
+        $message->queue(new EnquiryReplyMail($enquiry, $reply));
 
         return $reply;
     }

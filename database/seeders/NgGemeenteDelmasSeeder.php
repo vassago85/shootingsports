@@ -74,7 +74,8 @@ class NgGemeenteDelmasSeeder extends Seeder
                 'entry_fee_cents' => 75000,
                 'round_count' => 32,
                 'stage_count' => 8,
-                'entry_url' => null,
+                'entry_url' => $this->storeEntryForm(),
+                'contact_email' => 'william@gunshopdelmas.co.za',
                 'description' => 'Saturday 30 January 2027 at Plaas Witklipbank, Delmas. Four-person teams, entries limited to 60 teams. Eight lanes, four gongs per lane, 32 shots minimum, 200–450 m. R750 per shooter (R3 000 per team) including coffee, rusks, lunch and dinner. Power gong R100 per chance. Prize money on the poster: teams R40 000 / R30 000 / R20 000, individuals R5 000 / R3 000, first lady R5 000. Entries close 4 December 2026. Email the entry form and proof of payment to william@gunshopdelmas.co.za — no place is held until both arrive. EFT to NG Moedergemeente Delmas, reference team name and gongskiet.',
                 'banner_path' => $this->storeBanner(),
                 'source' => ListingSource::Staff,
@@ -98,5 +99,24 @@ class NgGemeenteDelmasSeeder extends Seeder
         Storage::disk('media')->put($path, file_get_contents($source));
 
         return $path;
+    }
+
+    /**
+     * The organiser takes entries on a printable form emailed back with
+     * proof of payment, so "Enter here" opens the form itself.
+     */
+    private function storeEntryForm(): ?string
+    {
+        $filename = 'ng-delmas-gongskiet-2027-entry-form.png';
+        $source = database_path('seeders/data/'.$filename);
+
+        if (! is_file($source)) {
+            return Event::query()->where('slug', 'ng-delmas-gongskiet-2027')->value('entry_url');
+        }
+
+        $path = 'event-entry-forms/'.$filename;
+        Storage::disk('media')->put($path, file_get_contents($source));
+
+        return Storage::disk('media')->url($path);
     }
 }

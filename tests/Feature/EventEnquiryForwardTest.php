@@ -6,6 +6,7 @@ use App\Filament\Resources\Enquiries\Pages\EditEnquiry;
 use App\Mail\EnquiryFollowUpMail;
 use App\Mail\EnquiryForwardedMail;
 use App\Mail\EnquiryReceivedMail;
+use App\Mail\EnquiryReplyMail;
 use App\Models\Enquiry;
 use App\Models\Event;
 use App\Models\Organisation;
@@ -147,6 +148,31 @@ it('skips the enquirer cc when the organiser is the same address', function () {
     Mail::assertQueued(EnquiryForwardedMail::class, function (EnquiryForwardedMail $mail): bool {
         return $mail->hasTo('mark@example.test')
             && $mail->envelope()->cc === [];
+    });
+});
+
+it('copies a staff reply to the event organiser', function () {
+    Mail::fake();
+
+    $staff = User::factory()->staff()->create();
+    $event = Event::factory()->create([
+        'contact_email' => 'organiser@club.test',
+    ]);
+    $enquiry = Enquiry::query()->create([
+        'type' => EnquiryType::Listing,
+        'name' => 'Mark Kalell',
+        'email' => 'mark@example.test',
+        'body' => 'Can you send me a link for the entry please.',
+        'about_type' => 'event',
+        'about_id' => $event->id,
+        'status' => EnquiryStatus::Read,
+    ]);
+
+    app(RecordEnquiryReply::class)->fromStaff($enquiry, $staff, 'The organiser has the entry form.');
+
+    Mail::assertQueued(EnquiryReplyMail::class, function (EnquiryReplyMail $mail): bool {
+        return $mail->hasTo('mark@example.test')
+            && $mail->hasCc('organiser@club.test');
     });
 });
 
