@@ -26,6 +26,10 @@ class EditListing extends Component
 
     /** @var list<string> */
     #[Validate('array')]
+    public array $primary_services = [];
+
+    /** @var list<string> */
+    #[Validate('array')]
     public array $services = [];
 
     #[Validate('nullable|email|max:255')]
@@ -55,8 +59,12 @@ class EditListing extends Component
         $this->email = (string) $provider->email;
         $this->phone = (string) $provider->phone;
         $this->website_url = (string) $provider->website_url;
-        $this->services = collect((array) $provider->services)
+        $this->primary_services = collect((array) $provider->primary_services)
             ->filter(fn (mixed $value): bool => is_string($value) && $value !== '' && $value !== $provider->category?->value)
+            ->values()
+            ->all();
+        $this->services = collect((array) $provider->services)
+            ->filter(fn (mixed $value): bool => is_string($value) && $value !== '' && $value !== $provider->category?->value && ! in_array($value, $this->primary_services, true))
             ->values()
             ->all();
         $this->tagline = (string) $provider->tagline;
@@ -69,6 +77,8 @@ class EditListing extends Component
 
         $this->validate([
             'name' => 'required|string|max:160',
+            'primary_services' => 'array',
+            'primary_services.*' => ['string', 'in:'.implode(',', array_map(fn ($c) => $c->value, ProviderCategory::publicCases()))],
             'services' => 'array',
             'services.*' => ['string', 'in:'.implode(',', array_map(fn ($c) => $c->value, ProviderCategory::publicCases()))],
             'email' => 'nullable|email|max:255',
@@ -82,13 +92,19 @@ class EditListing extends Component
         ]);
 
         $category = $this->provider->category?->value;
-        $services = collect($this->services)
+        $primaryServices = collect($this->primary_services)
             ->filter(fn (mixed $value): bool => is_string($value) && $value !== '' && $value !== $category)
+            ->unique()
+            ->values()
+            ->all();
+        $services = collect($this->services)
+            ->filter(fn (mixed $value): bool => is_string($value) && $value !== '' && $value !== $category && ! in_array($value, $primaryServices, true))
             ->unique()
             ->values()
             ->all();
 
         $this->provider->name = trim($this->name);
+        $this->provider->primary_services = $primaryServices !== [] ? $primaryServices : null;
         $this->provider->services = $services !== [] ? $services : null;
         $this->provider->email = filled($this->email) ? strtolower(trim($this->email)) : null;
         $this->provider->phone = filled($this->phone) ? trim($this->phone) : null;

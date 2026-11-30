@@ -101,10 +101,19 @@ class ProviderResource extends Resource
                     }),
                 Select::make('category')
                     ->options(ProviderCategory::class)
-                    ->required(),
+                    ->required()
+                    ->helperText('Headline category — used for the URL, breadcrumb, and SEO title.'),
+                CheckboxList::make('primary_services')
+                    ->label('Additional primary categories')
+                    ->helperText('Other categories this supplier should appear under as a Primary listing (not just a secondary mention).')
+                    ->options(collect(ProviderCategory::cases())
+                        ->mapWithKeys(fn (ProviderCategory $c): array => [$c->value => $c->getLabel()])
+                        ->all())
+                    ->columns(2)
+                    ->columnSpanFull(),
                 CheckboxList::make('services')
-                    ->label('Additional services')
-                    ->helperText('Other categories this supplier offers beyond the primary one.')
+                    ->label('Secondary services')
+                    ->helperText('Other categories this supplier offers as a secondary mention only.')
                     ->options(collect(ProviderCategory::cases())
                         ->mapWithKeys(fn (ProviderCategory $c): array => [$c->value => $c->getLabel()])
                         ->all())

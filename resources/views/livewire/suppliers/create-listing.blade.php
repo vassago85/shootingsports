@@ -32,7 +32,26 @@
 
                     @if (! empty($serviceOptions))
                         <fieldset class="field" style="border:none;padding:0;margin:0">
-                            <legend style="font-family:'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--slate);font-size:14px;margin-bottom:6px">Additional services (optional)</legend>
+                            <legend style="font-family:'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--slate);font-size:14px;margin-bottom:6px">Also primary in (optional)</legend>
+                            <small style="color:var(--slate);font-size:12px;display:block;margin-bottom:6px">
+                                Tick any other category your business headlines in — you will appear as a Primary listing on each.
+                            </small>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 14px">
+                                @foreach ($serviceOptions as $value => $label)
+                                    <label style="display:flex;align-items:center;gap:8px;font-family:inherit;font-size:14px;color:inherit">
+                                        <input type="checkbox" wire:model="primary_services" value="{{ $value }}" style="width:auto">
+                                        <span>{{ $label }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            @error('primary_services') <span class="err">{{ $message }}</span> @enderror
+                        </fieldset>
+
+                        <fieldset class="field" style="border:none;padding:0;margin:0">
+                            <legend style="font-family:'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--slate);font-size:14px;margin-bottom:6px">Also offer (secondary, optional)</legend>
+                            <small style="color:var(--slate);font-size:12px;display:block;margin-bottom:6px">
+                                Side services you still want on your profile — shown as Secondary listings on those category pages.
+                            </small>
                             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 14px">
                                 @foreach ($serviceOptions as $value => $label)
                                     <label style="display:flex;align-items:center;gap:8px;font-family:inherit;font-size:14px;color:inherit">

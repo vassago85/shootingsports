@@ -32,7 +32,7 @@ use Illuminate\Support\Str;
 
 #[ObservedBy([IndexNowObserver::class])]
 #[Fillable([
-    'slug', 'name', 'category', 'services', 'province', 'town', 'metro', 'lat', 'lng',
+    'slug', 'name', 'category', 'primary_services', 'services', 'province', 'town', 'metro', 'lat', 'lng',
     'email', 'phone', 'website_url', 'logo_path', 'tagline', 'description', 'tier', 'status',
     'verification_state', 'last_verified_at', 'verification_token',
     'claimed_by', 'source',
@@ -46,6 +46,7 @@ class Provider extends Model
     {
         return [
             'category' => ProviderCategory::class,
+            'primary_services' => 'array',
             'services' => 'array',
             'province' => Province::class,
             'metro' => GautengMetro::class,
@@ -60,36 +61,60 @@ class Provider extends Model
     }
 
     /**
-     * Extra services this supplier offers beyond the primary `category`.
+     * Every Primary role this supplier fills.
      *
-     * Returns a de-duplicated collection of ProviderCategory enums,
-     * excluding the primary category so callers can render the primary
-     * separately (as a headline) without repeating it in the services
-     * list. Unknown / stale enum values in the DB are silently dropped.
+     * The scalar `category` is the canonical headline (slug, SEO
+     * title, breadcrumb), and `primary_services` is an optional JSON
+     * list of other categories the business also considers Primary.
+     * Both render as Primary on the category pages.
      *
      * @return Collection<int, ProviderCategory>
      */
-    public function serviceCategories(): Collection
+    public function primaryCategories(): Collection
     {
-        $values = collect((array) $this->services)
+        $values = collect((array) $this->primary_services)
             ->map(fn ($value): ?ProviderCategory => is_string($value) ? ProviderCategory::tryFrom($value) : null)
             ->filter()
             ->unique();
 
         if ($this->category !== null) {
             $values = $values->reject(fn (ProviderCategory $c): bool => $c === $this->category);
+            $values = collect([$this->category])->merge($values);
         }
 
-        return $values->values();
+        return $values->unique()->values();
     }
 
     /**
-     * Whether this listing should appear on a category page: as the
-     * primary category, or as one of the extra services.
+     * Extra services this supplier offers beyond its Primary roles.
+     *
+     * Returns a de-duplicated collection of ProviderCategory enums,
+     * excluding every Primary role so callers can render the Primary
+     * roles separately (as headlines) without repeating them in the
+     * Secondary services list. Unknown / stale enum values in the DB
+     * are silently dropped.
+     *
+     * @return Collection<int, ProviderCategory>
+     */
+    public function serviceCategories(): Collection
+    {
+        $primary = $this->primaryCategories();
+
+        return collect((array) $this->services)
+            ->map(fn ($value): ?ProviderCategory => is_string($value) ? ProviderCategory::tryFrom($value) : null)
+            ->filter()
+            ->unique()
+            ->reject(fn (ProviderCategory $c): bool => $primary->contains(fn (ProviderCategory $p): bool => $p === $c))
+            ->values();
+    }
+
+    /**
+     * Whether this listing should appear on a category page: as a
+     * Primary role or as a Secondary service.
      */
     public function offers(ProviderCategory $category): bool
     {
-        if ($this->category === $category) {
+        if ($this->primaryCategories()->contains(fn (ProviderCategory $c): bool => $c === $category)) {
             return true;
         }
 
@@ -99,32 +124,44 @@ class Provider extends Model
     }
 
     /**
-     * Published listings whose primary category or extra services match.
+     * Whether `$category` is one of this supplier's Primary roles.
+     */
+    public function isPrimary(ProviderCategory $category): bool
+    {
+        return $this->primaryCategories()->contains(fn (ProviderCategory $c): bool => $c === $category);
+    }
+
+    /**
+     * Published listings whose primary category, extra primary roles,
+     * or secondary services match.
      */
     public function scopeOffering($query, ProviderCategory $category)
     {
         return $query->where(function ($query) use ($category): void {
             $query->where('category', $category)
+                ->orWhereJsonContains('primary_services', $category->value)
                 ->orWhereJsonContains('services', $category->value);
         });
     }
 
     /**
-     * A public picture is part of the paid enhanced listing.
+     * Every listed supplier can show a logo on the public directory
+     * (the plan treats logo + address + email + phone as the baseline
+     * free-tier contact set). Shop photos and specials stay on the
+     * Featured tier — see canPublishSpecials().
      */
     public function allowsPublicLogo(): bool
     {
-        return $this->tier === ProviderTier::Featured;
+        return true;
     }
 
     /**
-     * Public URL of the uploaded logo, or null when none is set
-     * or the listing is not on the enhanced tier.
+     * Public URL of the uploaded logo, or null when no file is set.
      * Files live on the "media" disk, same as organisation logos.
      */
     public function logoUrl(): ?string
     {
-        if (! $this->allowsPublicLogo() || ! filled($this->logo_path)) {
+        if (! filled($this->logo_path)) {
             return null;
         }
 
@@ -187,9 +224,8 @@ class Provider extends Model
      */
     public function offeredCategories(): Collection
     {
-        return collect([$this->category])
+        return $this->primaryCategories()
             ->merge($this->serviceCategories())
-            ->filter()
             ->unique()
             ->values();
     }
@@ -202,6 +238,40 @@ class Provider extends Model
     public function placements(): HasMany
     {
         return $this->hasMany(Placement::class);
+    }
+
+    /**
+     * Industry specials this listing has published (or drafted).
+     * Public pages should scope with ProviderSpecial::scopeForCarousel.
+     *
+     * @return HasMany<ProviderSpecial, $this>
+     */
+    public function specials(): HasMany
+    {
+        return $this->hasMany(ProviderSpecial::class);
+    }
+
+    /**
+     * Shop photos for the Featured-tier gallery. Free listings keep
+     * just the single `logo_path`.
+     *
+     * @return HasMany<ProviderPhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ProviderPhoto::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** True when this listing is allowed to publish specials. */
+    public function canPublishSpecials(): bool
+    {
+        return $this->tier === ProviderTier::Featured;
+    }
+
+    /** True when this listing is allowed a shop-photo gallery. */
+    public function canShowShopPhotos(): bool
+    {
+        return $this->tier === ProviderTier::Featured;
     }
 
     public function sponsoredEvents(): BelongsToMany

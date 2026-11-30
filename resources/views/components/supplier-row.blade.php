@@ -12,8 +12,8 @@
             <span class="dir-blurb">{{ $summary }}</span>
         @endif
         <span>{{ collect([$provider->town, $provider->province?->getLabel()])->filter()->implode(' · ') }}</span>
-        @if ($secondary && $provider->category)
-            <span class="dir-role">Primary · {{ $provider->category->getLabel() }}</span>
+        @if ($secondary && $provider->primaryCategories()->isNotEmpty())
+            <span class="dir-role">Primary · {{ $provider->primaryCategories()->map(fn ($c) => $c->getLabel())->implode(', ') }}</span>
         @endif
         <x-verification-badge :listing="$provider" />
     </span>

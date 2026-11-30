@@ -44,6 +44,10 @@ class CreateListing extends Component
 
     /** @var list<string> */
     #[Validate('array')]
+    public array $primary_services = [];
+
+    /** @var list<string> */
+    #[Validate('array')]
     public array $services = [];
 
     #[Validate('required|string')]
@@ -98,9 +102,9 @@ class CreateListing extends Component
     }
 
     /**
-     * Options for the "Additional services" checklist. Excludes the
-     * currently-selected primary category so a supplier cannot pick
-     * "Dealer" as both primary and secondary.
+     * Options for the extra-primary and secondary-services checklists.
+     * Excludes the headline `category` so a supplier cannot pick the
+     * same category as both headline and extra primary.
      *
      * @return array<string, string>
      */
@@ -124,6 +128,8 @@ class CreateListing extends Component
         $this->validate([
             'name' => 'required|string|max:160',
             'category' => ['required', 'string', 'in:'.implode(',', array_map(fn ($c) => $c->value, ProviderCategory::publicCases()))],
+            'primary_services' => 'array',
+            'primary_services.*' => ['string', 'in:'.implode(',', array_map(fn ($c) => $c->value, ProviderCategory::publicCases()))],
             'services' => 'array',
             'services.*' => ['string', 'in:'.implode(',', array_map(fn ($c) => $c->value, ProviderCategory::publicCases()))],
             'province' => ['required', 'string', 'in:'.implode(',', array_map(fn ($p) => $p->value, Province::cases()))],
@@ -143,13 +149,19 @@ class CreateListing extends Component
             return;
         }
 
-        $services = collect($this->services)
+        $primaryServices = collect($this->primary_services)
             ->filter(fn ($v): bool => is_string($v) && $v !== '' && $v !== $this->category)
             ->unique()
             ->values()
             ->all();
 
-        $provider = DB::transaction(function () use ($user, $services): Provider {
+        $services = collect($this->services)
+            ->filter(fn ($v): bool => is_string($v) && $v !== '' && $v !== $this->category && ! in_array($v, $primaryServices, true))
+            ->unique()
+            ->values()
+            ->all();
+
+        $provider = DB::transaction(function () use ($user, $primaryServices, $services): Provider {
             User::query()->whereKey($user->id)->lockForUpdate()->first();
 
             $existing = Provider::query()->where('claimed_by', $user->id)->first();
@@ -161,6 +173,7 @@ class CreateListing extends Component
             $provider = new Provider([
                 'name' => trim($this->name),
                 'category' => $this->category,
+                'primary_services' => $primaryServices !== [] ? $primaryServices : null,
                 'services' => $services !== [] ? $services : null,
                 'province' => $this->province,
                 'town' => trim($this->town),

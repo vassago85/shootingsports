@@ -131,10 +131,10 @@ class ProviderController extends Controller
             ->get();
 
         $primaryProviders = $providers
-            ->filter(fn (Provider $provider): bool => $provider->category === $categoryEnum)
+            ->filter(fn (Provider $provider): bool => $provider->isPrimary($categoryEnum))
             ->values();
         $secondaryProviders = $providers
-            ->reject(fn (Provider $provider): bool => $provider->category === $categoryEnum)
+            ->reject(fn (Provider $provider): bool => $provider->isPrimary($categoryEnum))
             ->values();
 
         $crumbs = [
@@ -180,9 +180,17 @@ class ProviderController extends Controller
             ->limit(6)
             ->get();
 
+        // Premium (Featured-tier) suppliers can publish live specials.
+        // The view hides the whole block for anyone else, so no empty
+        // "Specials" heading shows on a Regular free listing.
+        $specials = $provider->canPublishSpecials()
+            ? $provider->specials()->forCarousel()->limit(6)->get()
+            : collect();
+
         return view('public.suppliers.show', [
             'provider' => $provider,
             'sponsoredEvents' => $sponsoredEvents,
+            'specials' => $specials,
             'seo' => Seo::forProvider($provider),
             'jsonLd' => [
                 JsonLd::provider($provider),
