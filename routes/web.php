@@ -32,6 +32,7 @@ use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\ProviderSpecialsController;
 use App\Http\Controllers\ReportCorrectionController;
 use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShooterCalendarController;
 use App\Http\Controllers\ShooterLogController;
 use App\Http\Controllers\SitemapController;
@@ -159,6 +160,7 @@ Route::get('/supplier/{provider:slug}', [ProviderController::class, 'show'])->na
 Route::get('/supplier/{provider:slug}/claim', SupplierClaimListing::class)->name('suppliers.claim');
 
 Route::get('/find', FindYourDiscipline::class)->name('find');
+Route::get('/search', SearchController::class)->name('search');
 Route::get('/feed', FeedController::class)->name('feed');
 
 // Targets magazine flipbook. Index lists published issues; show

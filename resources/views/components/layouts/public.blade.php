@@ -44,7 +44,7 @@
             </a>
             <x-public-nav />
             <div class="nav-cta">
-                <a class="nav-search" href="{{ route('calendar') }}" aria-label="Search">
+                <a class="nav-search" href="{{ route('search') }}" aria-label="Search the site">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"/>
                         <path d="M20 20l-3.5-3.5"/>

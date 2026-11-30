@@ -363,7 +363,7 @@ header.nav {
 
 .hero-rail { max-height: 34rem; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: rgba(107, 125, 58, 0.35) transparent; }
 .rail-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.14); padding-bottom: 8px; margin-bottom: 4px; }
-.rail-head h3 { font-size: 17px; text-transform: uppercase; letter-spacing: .04em; color: #edefed; }
+.rail-head h2, .rail-head h3 { font-size: 17px; text-transform: uppercase; letter-spacing: .04em; color: #edefed; }
 /* Rail rows are the homepage counterpart to `.mb-row` — same date rail
    language, same thin-line list treatment. Hover lifts the title to brass
    and nudges the row so the whole area reads as a click target. */
@@ -2623,6 +2623,7 @@ html[lang] body.ss-public .home-hero .hero-rail {
     backdrop-filter: blur(10px);
 }
 html[lang] body.ss-public .home-hero .rail-head { border-bottom: 0; padding-bottom: 0; margin-bottom: 6px; }
+html[lang] body.ss-public .home-hero .rail-head h2,
 html[lang] body.ss-public .home-hero .rail-head h3 { font-size: 14px; letter-spacing: .12em; }
 html[lang] body.ss-public .home-hero .rail-head .label { color: #c5d4c0; font-size: 11px; letter-spacing: .12em; }
 html[lang] body.ss-public .home-hero .rail-item {
@@ -2751,7 +2752,29 @@ html[lang] body.ss-public .home-divisions .division-choice.has-photo {
     html[lang] body.ss-public .strip.home-stats .strip-in { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
-    html[lang] body.ss-public .home-divisions .division-choices { grid-template-columns: 1fr; }
+    /* On a phone the four division cards stacked at ~210px each push
+       "Coming up" below the fold. Switch to a single-row horizontal
+       scroller with shorter cards so the event list sits higher. */
+    html[lang] body.ss-public .home-divisions .division-choices {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+    html[lang] body.ss-public .home-divisions .division-choice {
+        flex: 0 0 72%;
+        min-height: 128px;
+        scroll-snap-align: start;
+    }
+    html[lang] body.ss-public .home-divisions .division-choice.has-photo {
+        min-height: 128px;
+    }
+    html[lang] body.ss-public .home-divisions .division-choice .nm {
+        font-size: 22px;
+    }
     html[lang] body.ss-public .home-headrow { align-items: flex-start; flex-direction: column; }
 }
 html[lang] body.ss-public .division-hero {
@@ -3064,6 +3087,39 @@ html[lang] body.ss-public .btn.dir-line {
     letter-spacing: 0;
 }
 html[lang] body.ss-public .dir-count { margin: 6px 0 10px; }
+html[lang] body.ss-public .search-group {
+    margin: 24px 0;
+}
+html[lang] body.ss-public .search-group h2 {
+    font-family: var(--f-display, inherit);
+    font-size: 18px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--ink, #10251f);
+    margin: 0 0 10px;
+}
+html[lang] body.ss-public .search-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: #fff;
+    border: 1px solid #dce3de;
+    border-radius: 12px;
+    overflow: hidden;
+}
+html[lang] body.ss-public .search-list > li {
+    padding: 12px 14px;
+    border-top: 1px solid #dce3de;
+}
+html[lang] body.ss-public .search-list > li:first-child { border-top: 0; }
+html[lang] body.ss-public .search-list a { text-decoration: none; color: #10251f; }
+html[lang] body.ss-public .search-list a:hover strong { text-decoration: underline; }
+html[lang] body.ss-public .search-list .meta {
+    margin: 2px 0 0;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    color: var(--slate);
+}
 html[lang] body.ss-public .dir-split {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(280px, .9fr);

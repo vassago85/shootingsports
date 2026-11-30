@@ -30,6 +30,7 @@
         @endif
     @endforeach
 
+    <a href="{{ route('search') }}" class="{{ request()->routeIs('search') ? 'on' : '' }}">Search</a>
     <a href="{{ route('calendar.month') }}" class="{{ request()->routeIs('calendar.month') ? 'on' : '' }}">Calendar</a>
     <a href="{{ route('feed') }}" class="{{ request()->routeIs('feed') ? 'on' : '' }}">Activity</a>
     <a href="{{ route('claim') }}">For clubs</a>
