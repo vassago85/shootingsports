@@ -14,7 +14,11 @@
                 @elseif (! $ready)
                     <p>Pricing is not set yet.</p>
                 @else
-                    <p>{{ $pricing['annual']['display'] }} or {{ $pricing['monthly']['display'] }}.</p>
+                    @if ($annualOffered)
+                        <p>{{ $pricing['annual']['display'] }} or {{ $pricing['monthly']['display'] }}.</p>
+                    @else
+                        <p>{{ $pricing['monthly']['display'] }}. {{ $pricing['monthly']['summary'] }}</p>
+                    @endif
                     <button type="button" wire:click="checkout">Continue to Paystack</button>
                 @endif
                 @if ($organisation->isPaid() && filled($organisation->paystack_subscription_code))

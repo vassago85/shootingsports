@@ -74,15 +74,31 @@ return [
     |
     */
     'pricing' => [
+        /*
+        | Annual is intentionally unpriced. The commercial model
+        | currently sells shooter Pro as a monthly subscription only;
+        | the key is kept so Paystack plan setup and the webhook
+        | handlers do not have to change shape when an annual price is
+        | agreed. UI helpers (see `annualOffered()` below) hide the
+        | annual card while `amount_cents` is null.
+        */
         'annual' => [
-            'amount_cents' => 29900,
-            'display' => 'R299 / year',
-            'summary' => 'Save R49 versus monthly',
+            'amount_cents' => null,
+            'display' => null,
+            'summary' => null,
         ],
         'monthly' => [
-            'amount_cents' => 2900,
-            'display' => 'R29 / month',
+            'amount_cents' => 4500,
+            'display' => 'R45 / month',
             'summary' => 'Cancel any time',
         ],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | UI helpers
+    |--------------------------------------------------------------------------
+    */
+
+    'annual_offered' => false,
 ];

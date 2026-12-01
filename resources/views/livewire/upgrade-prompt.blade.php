@@ -42,7 +42,9 @@
                     </div>
                 @else
                     @if ($proEnabled)
-                        <p class="label">Pro · {{ $pricing['monthly']['display'] ?? '' }} · {{ $pricing['annual']['display'] ?? '' }}</p>
+                        <p class="label">
+                            Pro · {{ $pricing['monthly']['display'] ?? '' }}@if (config('plans.annual_offered') && ! empty($pricing['annual']['display'])) · {{ $pricing['annual']['display'] }}@endif
+                        </p>
                     @else
                         <p class="label">Free limit</p>
                     @endif

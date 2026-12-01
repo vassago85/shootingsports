@@ -26,7 +26,7 @@ use RuntimeException;
  */
 class Upgrade extends Component
 {
-    public string $selected = 'annual';
+    public string $selected = 'monthly';
 
     public function mount(): void
     {
@@ -36,11 +36,37 @@ class Upgrade extends Component
         if (! auth()->user() instanceof User) {
             $this->redirectRoute('login', navigate: false);
         }
+
+        if (! $this->annualOffered()) {
+            $this->selected = 'monthly';
+        }
     }
 
     public function pick(string $cycle): void
     {
-        $this->selected = in_array($cycle, ['annual', 'monthly'], true) ? $cycle : 'annual';
+        if (! in_array($cycle, ['annual', 'monthly'], true)) {
+            return;
+        }
+
+        if ($cycle === 'annual' && ! $this->annualOffered()) {
+            return;
+        }
+
+        $this->selected = $cycle;
+    }
+
+    /**
+     * True when Pro annual has both a public price and a Paystack
+     * plan code. The commercial model currently ships with annual
+     * unpriced, so the /upgrade page hides the annual card.
+     */
+    public function annualOffered(): bool
+    {
+        $amount = config('plans.pricing.annual.amount_cents');
+
+        return (bool) config('plans.annual_offered', false)
+            && is_int($amount) && $amount > 0
+            && filled(config('services.paystack.plan_codes.annual'));
     }
 
     /**
@@ -131,14 +157,13 @@ class Upgrade extends Component
     }
 
     /**
-     * True when Paystack is fully configured. The upgrade UI degrades
-     * to a "not available yet" state (still counts demand via the
-     * existing UpgradePrompt waitlist) when any of these are missing.
+     * True when at least the monthly Paystack plan is configured.
+     * Annual is optional; the UI hides the annual card when it is
+     * unpriced instead of refusing the whole checkout.
      */
     public function paystackReady(): bool
     {
         return filled(config('services.paystack.secret_key'))
-            && filled(config('services.paystack.plan_codes.annual'))
             && filled(config('services.paystack.plan_codes.monthly'));
     }
 
@@ -151,6 +176,7 @@ class Upgrade extends Component
             'user' => $user,
             'pricing' => config('plans.pricing'),
             'ready' => $this->paystackReady(),
+            'annualOffered' => $this->annualOffered(),
             'proEnabled' => (bool) config('plans.pro_enabled'),
             'trialEligible' => StartProTrial::isEligible($user),
             'trialDays' => StartProTrial::TRIAL_DAYS,

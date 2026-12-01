@@ -53,9 +53,10 @@ it('keeps the club plan off the director account', function () {
         ->and(Organisation::query()->paid()->pluck('id')->all())->toBe([$paid->id]);
 });
 
-it('leaves club prices unset until they are filled in', function () {
-    expect(config('club-plans.pricing.annual.amount_cents'))->toBeNull()
-        ->and(config('club-plans.pricing.monthly.amount_cents'))->toBeNull()
+it('ships club pricing with monthly set and annual left as an open option', function () {
+    expect(config('club-plans.pricing.monthly.amount_cents'))->toBe(50000)
+        ->and(config('club-plans.pricing.monthly.display'))->toBe('R500 / month')
+        ->and(config('club-plans.pricing.annual.amount_cents'))->toBeNull()
         ->and(config('club-plans.pricing.annual.display'))->toBeNull()
         ->and(config('services.paystack.club_plan_codes.annual'))->toBeNull()
         ->and(config('services.paystack.club_plan_codes.monthly'))->toBeNull();

@@ -9,6 +9,11 @@ beforeEach(function () {
         'services.paystack.currency' => 'ZAR',
         'plans.pricing.annual.amount_cents' => 29900,
         'plans.pricing.monthly.amount_cents' => 2900,
+        // The commercial model leaves club prices at their own test
+        // values — null here keeps these Pro-focused tests from
+        // exercising the club branch (that path is tested elsewhere).
+        'club-plans.pricing.annual.amount_cents' => null,
+        'club-plans.pricing.monthly.amount_cents' => null,
     ]);
 });
 
@@ -84,4 +89,47 @@ it('reuses existing plans when they already match by name and interval (idempote
     // (Http::assertSentCount also counts the GETs; the list endpoint
     // is called TWICE — once per createPlan call — so total = 2.)
     Http::assertSentCount(2);
+});
+
+it('also creates the club monthly plan when club pricing is set, and skips club annual when it is not', function () {
+    config([
+        'club-plans.pricing.annual.amount_cents' => null,
+        'club-plans.pricing.monthly.amount_cents' => 50000,
+    ]);
+
+    Http::fake([
+        'https://api.paystack.co/plan?perPage=100' => Http::response([
+            'status' => true,
+            'data' => [
+                [
+                    'plan_code' => 'PLN_existing_annual',
+                    'name' => 'Shooting Sports Pro (Annual)',
+                    'interval' => 'annually',
+                    'amount' => 29900,
+                ],
+                [
+                    'plan_code' => 'PLN_existing_monthly',
+                    'name' => 'Shooting Sports Pro (Monthly)',
+                    'interval' => 'monthly',
+                    'amount' => 2900,
+                ],
+            ],
+        ]),
+        'https://api.paystack.co/plan' => Http::response([
+            'status' => true,
+            'data' => [
+                'plan_code' => 'PLN_new_club_monthly',
+                'name' => 'Shooting Sports Club (Monthly)',
+                'interval' => 'monthly',
+                'amount' => 50000,
+            ],
+        ]),
+    ]);
+
+    $this->artisan('paystack:setup-plans')
+        ->expectsOutputToContain('PAYSTACK_PLAN_ANNUAL=PLN_existing_annual')
+        ->expectsOutputToContain('PAYSTACK_PLAN_MONTHLY=PLN_existing_monthly')
+        ->expectsOutputToContain('PAYSTACK_CLUB_PLAN_MONTHLY=PLN_new_club_monthly')
+        ->doesntExpectOutputToContain('PAYSTACK_CLUB_PLAN_ANNUAL=')
+        ->assertExitCode(0);
 });

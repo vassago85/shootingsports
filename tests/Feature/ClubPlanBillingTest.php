@@ -50,6 +50,7 @@ it('starts a club checkout that is not a shooter Pro charge', function () {
     $this->actingAs($secretary);
 
     Livewire::test(ClubPlanCheckout::class, ['organisation' => $club])
+        ->call('pick', 'annual')
         ->call('checkout')
         ->assertRedirect('https://checkout.paystack.com/club');
 

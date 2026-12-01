@@ -21,18 +21,34 @@ it('guests hitting /upgrade are redirected to the login page', function () {
     $this->get('/upgrade')->assertRedirect(route('login'));
 });
 
-it('a free signed-in user sees both pricing cards and can pick annual or monthly', function () {
+it('a free signed-in user sees the monthly pricing card and defaults to monthly', function () {
     $user = User::factory()->create(['plan' => Plan::Free]);
 
     Livewire::actingAs($user)
         ->test(Upgrade::class)
-        ->assertSet('selected', 'annual')
-        ->assertSee('R299 / year')
-        ->assertSee('R29 / month')
+        ->assertSet('selected', 'monthly')
+        ->assertSee('R45 / month')
+        ->assertDontSee('R299 / year')
         ->assertSee('Unlimited saved matches')
         ->assertSee('Dedicated-status tracker')
-        ->call('pick', 'monthly')
-        ->assertSet('selected', 'monthly')
+        ->call('pick', 'annual')
+        ->assertSet('selected', 'monthly'); // annual is hidden, pick('annual') is a no-op
+});
+
+it('offers the annual card once annual is priced and the plan code is set', function () {
+    config([
+        'plans.annual_offered' => true,
+        'plans.pricing.annual.amount_cents' => 29900,
+        'plans.pricing.annual.display' => 'R299 / year',
+        'plans.pricing.annual.summary' => 'Save versus monthly',
+    ]);
+
+    $user = User::factory()->create(['plan' => Plan::Free]);
+
+    Livewire::actingAs($user)
+        ->test(Upgrade::class)
+        ->assertSee('R299 / year')
+        ->assertSee('R45 / month')
         ->call('pick', 'annual')
         ->assertSet('selected', 'annual');
 });
@@ -61,14 +77,14 @@ it('the checkout button initialises a Paystack transaction and redirects out of 
         $body = json_decode($request->body(), true);
 
         return $body['plan'] === 'PLN_monthly'
-            && $body['amount'] === 2900
+            && $body['amount'] === 4500
             && $body['email'] === 'go@example.com'
             && $body['metadata']['user_id'] === $user->id
             && $body['metadata']['cycle'] === 'monthly';
     });
 });
 
-it('renders the waitlist-only variant when Paystack is not configured yet', function () {
+it('renders the waitlist-only variant when the monthly plan code is missing', function () {
     config([
         'services.paystack.plan_codes.annual' => null,
         'services.paystack.plan_codes.monthly' => null,

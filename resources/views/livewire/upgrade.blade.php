@@ -115,16 +115,18 @@
                         </div>
                     @else
                         <div class="pricing-grid" style="margin-top:22px">
-                            <button
-                                type="button"
-                                wire:click="pick('annual')"
-                                class="pricing-card {{ $selected === 'annual' ? 'is-selected' : '' }}"
-                                aria-pressed="{{ $selected === 'annual' ? 'true' : 'false' }}"
-                            >
-                                <p class="pricing-label">Annual</p>
-                                <p class="pricing-amount">{{ $pricing['annual']['display'] }}</p>
-                                <p class="pricing-summary">{{ $pricing['annual']['summary'] }}</p>
-                            </button>
+                            @if ($annualOffered)
+                                <button
+                                    type="button"
+                                    wire:click="pick('annual')"
+                                    class="pricing-card {{ $selected === 'annual' ? 'is-selected' : '' }}"
+                                    aria-pressed="{{ $selected === 'annual' ? 'true' : 'false' }}"
+                                >
+                                    <p class="pricing-label">Annual</p>
+                                    <p class="pricing-amount">{{ $pricing['annual']['display'] }}</p>
+                                    <p class="pricing-summary">{{ $pricing['annual']['summary'] }}</p>
+                                </button>
+                            @endif
 
                             <button
                                 type="button"

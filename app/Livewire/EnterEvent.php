@@ -6,6 +6,7 @@ use App\Enums\EntryCollection;
 use App\Enums\EntryPaymentStatus;
 use App\Enums\EntryStatus;
 use App\Enums\EventStatus;
+use App\Enums\PaystackFeeBearer;
 use App\Models\Event;
 use App\Models\EventEntry;
 use App\Models\User;
@@ -121,6 +122,21 @@ class EnterEvent extends Component
             return null;
         }
 
+        // Match fees settle to the organiser, never the platform.
+        // Fail closed if the host club has no approved Paystack
+        // subaccount so no money lands in the platform account by
+        // accident.
+        $event->loadMissing('hostOrganisation.payoutAccount');
+        $organisation = $event->hostOrganisation;
+        $payoutAccount = $organisation?->payoutAccount;
+        $subaccountCode = $payoutAccount?->paystack_subaccount_code;
+
+        if (! $organisation || ! $payoutAccount?->acceptsOnlinePayments() || blank($subaccountCode)) {
+            $this->addError('division', 'The organiser has not finished setting up online payments. Pay the club directly or come back later.');
+
+            return null;
+        }
+
         $reference = 'entry-'.$event->id.'-'.$user->id.'-'.Str::lower(Str::random(8));
 
         EventEntry::query()->updateOrCreate(
@@ -135,15 +151,22 @@ class EnterEvent extends Component
             ],
         );
 
-        $init = $paystack->initializeOneOffTransaction(
+        // Split the full amount to the organiser. The platform cut is
+        // zero — Paystack still takes its own processing fee off the
+        // top, borne by the subaccount (the organiser).
+        $init = $paystack->initializeSplitTransaction(
             email: $user->email,
             amountCents: $amount,
+            subaccountCode: (string) $subaccountCode,
+            transactionChargeCents: 0,
+            bearer: PaystackFeeBearer::Subaccount->value,
             callbackUrl: route('paystack.callback'),
             reference: $reference,
             metadata: [
                 'purpose' => 'event_entry',
                 'event_id' => $event->id,
                 'user_id' => $user->id,
+                'organisation_id' => $organisation->id,
             ],
         );
 

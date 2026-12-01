@@ -115,7 +115,10 @@ it('/upgrade shows trial CTA for Free users who have not trialed yet', function 
 
     Livewire::actingAs($user)
         ->test(Upgrade::class)
-        ->assertSet('selected', 'annual')
+        // Dirk's commercial model offers monthly only (R45) — the
+        // annual card is hidden until an annual price is published,
+        // so the default selection is monthly.
+        ->assertSet('selected', 'monthly')
         ->assertSee('Start my 30-day trial')
         ->assertSee('no card required');
 });

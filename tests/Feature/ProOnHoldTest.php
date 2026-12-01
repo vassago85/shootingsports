@@ -40,5 +40,5 @@ it('explains a free limit without a buy button', function () {
         ->assertSee('Pro is on hold')
         ->assertDontSee('Go Pro now')
         ->assertDontSee('Notify me when Pro launches')
-        ->assertDontSee('R29');
+        ->assertDontSee('R45');
 });

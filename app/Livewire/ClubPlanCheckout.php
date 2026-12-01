@@ -20,7 +20,7 @@ class ClubPlanCheckout extends Component
 {
     public Organisation $organisation;
 
-    public string $selected = 'annual';
+    public string $selected = 'monthly';
 
     public function mount(Organisation $organisation): void
     {
@@ -31,11 +31,25 @@ class ClubPlanCheckout extends Component
         abort_unless($this->canSubscribe($user, $organisation), 403);
 
         $this->organisation = $organisation;
+
+        // Fall back to monthly if annual is unpriced. The selection
+        // starts on monthly so there is no state to roll back.
+        if (! $this->cycleAvailable('annual')) {
+            $this->selected = 'monthly';
+        }
     }
 
     public function pick(string $cycle): void
     {
-        $this->selected = in_array($cycle, ['annual', 'monthly'], true) ? $cycle : 'annual';
+        if (! in_array($cycle, ['annual', 'monthly'], true)) {
+            return;
+        }
+
+        if (! $this->cycleAvailable($cycle)) {
+            return;
+        }
+
+        $this->selected = $cycle;
     }
 
     public function checkout(PaystackClient $paystack): void
@@ -47,6 +61,10 @@ class ClubPlanCheckout extends Component
         }
 
         if ($this->organisation->isPaid() || ! $this->canSubscribe($user, $this->organisation)) {
+            return;
+        }
+
+        if (! $this->cycleAvailable($this->selected)) {
             return;
         }
 
@@ -96,19 +114,35 @@ class ClubPlanCheckout extends Component
         return view('livewire.club-plan-checkout', [
             'pricing' => config('club-plans.pricing'),
             'ready' => $this->pricesReady(),
+            'annualOffered' => $this->cycleAvailable('annual'),
         ]);
     }
 
+    /**
+     * True once at least one of the two cycles has a usable rand
+     * price plus the matching Paystack plan code. Monthly on its own
+     * is enough; annual is optional.
+     */
     public function pricesReady(): bool
     {
-        $annual = config('club-plans.pricing.annual.amount_cents');
-        $monthly = config('club-plans.pricing.monthly.amount_cents');
+        if (blank(config('services.paystack.secret_key'))) {
+            return false;
+        }
 
-        return is_int($annual) && $annual >= 100
-            && is_int($monthly) && $monthly >= 100
-            && filled(config('services.paystack.club_plan_codes.annual'))
-            && filled(config('services.paystack.club_plan_codes.monthly'))
-            && filled(config('services.paystack.secret_key'));
+        return $this->cycleAvailable('annual')
+            || $this->cycleAvailable('monthly');
+    }
+
+    public function cycleAvailable(string $cycle): bool
+    {
+        if (! in_array($cycle, ['annual', 'monthly'], true)) {
+            return false;
+        }
+
+        $amount = config('club-plans.pricing.'.$cycle.'.amount_cents');
+        $planCode = config('services.paystack.club_plan_codes.'.$cycle);
+
+        return is_int($amount) && $amount >= 100 && filled($planCode);
     }
 
     private function canSubscribe(User $user, Organisation $organisation): bool

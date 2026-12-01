@@ -44,15 +44,21 @@ return [
     ],
 
     'pricing' => [
+        /*
+        | Annual is not sold today. The key stays so the checkout and
+        | webhook code can handle it without special-casing when an
+        | annual rand amount is finally agreed. UI hides the annual
+        | option while `amount_cents` is null.
+        */
         'annual' => [
-            'amount_cents' => null, // TODO
-            'display' => null, // TODO
-            'summary' => null, // TODO
+            'amount_cents' => null,
+            'display' => null,
+            'summary' => null,
         ],
         'monthly' => [
-            'amount_cents' => null, // TODO
-            'display' => null, // TODO
-            'summary' => null, // TODO
+            'amount_cents' => 50000,
+            'display' => 'R500 / month',
+            'summary' => 'Members, invoices, guest days, reports, on-site entries, embed. Cancel any time.',
         ],
     ],
 ];
