@@ -55,6 +55,7 @@ use App\Livewire\MyMembershipDetails;
 use App\Livewire\MyMemberships;
 use App\Livewire\SavedEvents as SavedEventsPage;
 use App\Livewire\Settings\DedicatedStatus;
+use App\Livewire\Settings\FirearmEnquiryLog;
 use App\Livewire\Settings\NotificationPreferences;
 use App\Livewire\Suppliers\ClaimListing as SupplierClaimListing;
 use App\Livewire\Suppliers\CreateListing as SupplierCreateListing;
@@ -458,6 +459,12 @@ Route::get('/me/settings', NotificationPreferences::class)
 Route::get('/me/settings/dedicated-status', DedicatedStatus::class)
     ->middleware('auth')
     ->name('settings.dedicated-status');
+// Pro-shooter firearm-enquiry notepad with a built-in reminder mail.
+// The page is auth-gated; the Livewire save action enforces the
+// Pro-only rule so Free users can open it read-only but cannot write.
+Route::get('/me/firearm-enquiries', FirearmEnquiryLog::class)
+    ->middleware('auth')
+    ->name('me.firearm-enquiries');
 Route::redirect('/settings/notifications', '/me/settings', 301);
 // The old /me/settings/notifications URL (which some drafts of the
 // spec and a few external emails referenced) 301s to the real page.
