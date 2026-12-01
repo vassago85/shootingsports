@@ -121,6 +121,10 @@
                         <li><a href="{{ route('find') }}">Which sport fits me</a></li>
                         <li><a href="{{ route('suppliers.index') }}">Industry</a></li>
                         <li><a href="{{ route('feed') }}">Activity</a></li>
+                        {{-- Single discoverable entry point into the mobile-first web app.
+                             The /app/ bundle is the Expo web export served out of public/app.
+                             Keep this link in the footer so the main header stays calm. --}}
+                        <li><a href="{{ url('/app/') }}">Open the app</a></li>
                     </ul>
                 </div>
                 <div>

@@ -149,6 +149,26 @@ function groupByMonth(events: EventCard[]): Array<{ title: string; data: EventCa
   return Array.from(groups.entries()).map(([title, data]) => ({ title, data }));
 }
 
+function parseFamily(raw: unknown): FamilyValue | null {
+  if (typeof raw !== 'string' || raw === '') {
+    return null;
+  }
+  const match = FAMILIES.find((f) => f.value === raw);
+  return match ? match.value : null;
+}
+
+function parseDateRange(raw: unknown): DateRange | null {
+  if (typeof raw !== 'string' || raw === '') {
+    return null;
+  }
+  const match = DATE_RANGES.find((r) => r.value === raw);
+  return match ? match.value : null;
+}
+
+function parseBoolean(raw: unknown): boolean {
+  return raw === '1' || raw === 'true';
+}
+
 export default function CalendarScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{
@@ -156,13 +176,37 @@ export default function CalendarScreen() {
     venue?: string;
     venueName?: string;
     discipline?: string;
+    // P1 (retest 1 Dec): keep every chip in the URL so reload, Back,
+    // and "open in a new tab" reproduce exactly the same list the
+    // shooter was looking at. Earlier builds kept family / discipline /
+    // date / novice in component state only, and only province survived
+    // a reload — which the retest caught.
+    date?: string;
+    family?: string;
+    novice?: string;
   }>();
   const [events, setEvents] = useState<EventCard[]>([]);
   const [disciplines, setDisciplines] = useState<Discipline[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState<Filters>(INITIAL_FILTERS);
+  const [filters, setFilters] = useState<Filters>(() => {
+    // Seed from route params on first render so the initial fetch
+    // already honours the deep link; later edits push back to the URL
+    // from the useEffect below.
+    const seeded: Filters = { ...INITIAL_FILTERS };
+    const family = parseFamily(params.family);
+    const date = parseDateRange(params.date);
+    if (family !== null) seeded.family = family;
+    if (date !== null) seeded.dateRange = date;
+    if (typeof params.discipline === 'string' && params.discipline !== '') {
+      seeded.discipline = params.discipline;
+    }
+    if (parseBoolean(params.novice)) {
+      seeded.novice = true;
+    }
+    return seeded;
+  });
   const [sheetOpen, setSheetOpen] = useState(false);
   const [suggestion, setSuggestion] = useState<EventFilterSuggestion | null>(null);
 
@@ -191,6 +235,43 @@ export default function CalendarScreen() {
       );
     }
   }, [deepLinkDiscipline]);
+
+  // Mirror every chip the sheet exposes back to the URL. Province and
+  // venue are already URL-backed via `setProvince`/`clearVenue` below,
+  // so this effect only synchronises the four sheet-local filters
+  // (family / discipline / date / novice). router.replace keeps the
+  // Back button working the way shooters expect — one tap goes to
+  // Home, not through every intermediate filter state.
+  useEffect(() => {
+    const next: Record<string, string> = {};
+    if (activeProvince !== null) next.province = activeProvince;
+    if (activeVenue !== null) next.venue = activeVenue;
+    if (activeVenueName !== null) next.venueName = activeVenueName;
+    if (filters.family !== 'all') next.family = filters.family;
+    if (filters.discipline !== null) next.discipline = filters.discipline;
+    if (filters.dateRange !== 'any') next.date = filters.dateRange;
+    if (filters.novice) next.novice = '1';
+
+    // Nothing to park under /calendar — drop the query string entirely
+    // so a shared bare link stays clean.
+    if (Object.keys(next).length === 0) {
+      router.replace('/calendar');
+      return;
+    }
+    router.replace({ pathname: '/calendar', params: next });
+    // activeVenue / activeVenueName / activeProvince are route params
+    // already; listing them explicitly avoids a loop where their
+    // change wouldn't retrigger the sync.
+  }, [
+    router,
+    filters.family,
+    filters.discipline,
+    filters.dateRange,
+    filters.novice,
+    activeProvince,
+    activeVenue,
+    activeVenueName,
+  ]);
 
   const load = useCallback(async () => {
     setError(null);

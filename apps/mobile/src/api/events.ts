@@ -21,7 +21,20 @@ export type EventVenue = {
 
 export type EventDiscipline = {
   slug: string;
+  /**
+   * Specific discipline name ("PR22 Rimfire", "PRS"). Matches what
+   * the website event detail page shows — the mobile card and the
+   * web page agree on the label a shooter is looking at. Grouping
+   * (the broader "Precision Rifle" family) is the `display_name` or
+   * `family` field, not this one.
+   */
   name: string;
+  /**
+   * Rolled-up parent label. Use only for surfaces where one row per
+   * family is the right density; the MatchRow discipline tag uses
+   * `name`.
+   */
+  display_name?: string;
   family: string | null;
 };
 

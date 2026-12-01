@@ -26,7 +26,12 @@ it('collapses a child discipline onto its parent name', function () {
     expect($parent->displayName())->toBe('Precision Rifle');
 });
 
-it('serializes an event tagged with a child discipline as the parent name', function () {
+it('serializes an event tagged with a child discipline using the specific name and the rolled-up display name', function () {
+    // The app card and the website event page have to agree on what
+    // shooters are looking at. Both surfaces show the specific
+    // discipline ("PRS"); the rolled-up label ("Precision Rifle") is
+    // still available for anywhere that needs the parent grouping,
+    // under `display_name`.
     $parent = Discipline::factory()->create([
         'slug' => 'precision-rifle',
         'name' => 'Precision Rifle',
@@ -47,7 +52,12 @@ it('serializes an event tagged with a child discipline as the parent name', func
         ->assertOk()
         ->json('data');
 
-    $disciplineNames = collect($row['disciplines'])->pluck('name');
-    expect($disciplineNames)->toContain('Precision Rifle');
-    expect($disciplineNames)->not->toContain('PRS');
+    $disciplines = collect($row['disciplines']);
+    $prs = $disciplines->firstWhere('slug', 'prs');
+
+    expect($prs)->not->toBeNull()
+        ->and($prs['name'])->toBe('PRS')
+        ->and($prs['display_name'])->toBe('Precision Rifle')
+        ->and($prs['family'])->toBe('rifle')
+        ->and($prs['family_label'])->toBe('Rifle');
 });

@@ -12,7 +12,21 @@ import { apiFetch } from './client';
 export type Discipline = {
   id: number;
   slug: string;
+  /**
+   * The discipline's own name (e.g. "PR22 Rimfire", "PRS"). Always
+   * the specific label a shooter would recognise on the day — the
+   * mobile card, the filter chip, and the website event page all
+   * show this string. Keep grouping work separate under `family` /
+   * `family_label`.
+   */
   name: string;
+  /**
+   * Rolled-up parent label (e.g. "Precision Rifle" for both "PRS" and
+   * "PR22 Rimfire"). Use only where a denser surface needs to show
+   * one row per family instead of one per discipline — the dense
+   * MatchRow and the detail header should use `name`.
+   */
+  display_name: string;
   family: string | null;
   family_label: string | null;
   short_blurb: string | null;

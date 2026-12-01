@@ -19,11 +19,13 @@ class DisciplineResource extends JsonResource
         return [
             'id' => $this->id,
             'slug' => $this->slug,
-            // Collapse child disciplines ("PRS") onto their parent's
-            // display label ("Precision Rifle") so a shooter sees one
-            // name for the sport across cards, chips, filters and the
-            // detail header. The slug stays unique for joins.
-            'name' => $this->displayName(),
+            // Always the discipline's own name ("PR22 Rimfire"), so the
+            // mobile app card and the website event page agree on what
+            // shooters are looking at. Grouping lives in `family` and
+            // `family_label`; a caller that wants the rolled-up parent
+            // label (older cards, condensed chips) reads `display_name`.
+            'name' => $this->name,
+            'display_name' => $this->displayName(),
             'family' => $this->family?->value,
             'family_label' => $this->family?->getLabel(),
             'short_blurb' => $this->short_blurb,

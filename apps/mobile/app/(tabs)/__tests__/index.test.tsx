@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import HomeScreen from '../index';
 import type { EventCard } from '@/api/events';
@@ -24,10 +24,13 @@ import type { FeedEntry } from '@/api/me-feed';
  * useEffect so the data fetch still runs when the component mounts.
  */
 
+const mockRouterPush = jest.fn();
+const mockRouterReplace = jest.fn();
+
 jest.mock('expo-router', () => {
   const React = require('react');
   return {
-    useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+    useRouter: () => ({ push: mockRouterPush, replace: mockRouterReplace }),
     useFocusEffect: (cb: () => void) => React.useEffect(cb, []),
   };
 });
@@ -46,6 +49,14 @@ jest.mock('@/auth/store', () => ({
 
 jest.mock('@/flags', () => ({
   isHomePersonalisedEnabled: jest.fn(),
+}));
+
+// Home province picker reads/writes SecureStore via src/prefs/home.
+// Stub both functions so the tests don't hit the real keychain and
+// so a fresh render always starts with no saved preference.
+jest.mock('@/prefs/home', () => ({
+  getHomeProvince: jest.fn().mockResolvedValue(null),
+  setHomeProvince: jest.fn().mockResolvedValue(undefined),
 }));
 
 jest.mock('react-native-safe-area-context', () => ({
@@ -68,6 +79,8 @@ beforeEach(() => {
   mockFetchMeFeed.mockReset();
   mockGetAuthToken.mockReset();
   mockIsHomePersonalisedEnabled.mockReset();
+  mockRouterPush.mockReset();
+  mockRouterReplace.mockReset();
   // Default off, matching production. Signed-in M2e tests opt in.
   mockIsHomePersonalisedEnabled.mockReturnValue(false);
 });
@@ -307,11 +320,21 @@ describe('HomeScreen — signed in with M2e flag ON', () => {
  * ========================================================= */
 
 function sampleEvent(): EventCard {
+  // Dynamic start date keeps the event inside bucketEvents's
+  // next-30-days window regardless of when the test runs — the
+  // earlier hard-coded 2026-10-31 silently fell out of the window
+  // on 1 Nov 2026 and the generic-render assertions started
+  // reporting "WC Provincial not in the DOM" through no fault of
+  // the code under test.
+  const futureStart = new Date();
+  futureStart.setDate(futureStart.getDate() + 20);
+  futureStart.setHours(10, 0, 0, 0);
+
   return {
     id: 1,
     slug: 'wc-provincial',
     title: 'WC Provincial',
-    starts_at: '2026-10-31T00:00:00+00:00',
+    starts_at: futureStart.toISOString(),
     ends_at: null,
     all_day: true,
     level: 'provincial',
@@ -344,6 +367,106 @@ function sampleFeedEntry(): FeedEntry {
     reasons: [{ type: 'club', name: 'SAPRF', province: 'Gauteng' }],
   };
 }
+
+/* ============================================================
+ * SEE ALL → shortcuts carry the matching date filter
+ * (regression for 1 Dec 2026 retest: tapping "SEE ALL" under
+ * "This weekend" previously dropped the user on an unfiltered
+ * calendar — now it deep-links to ?date=this-weekend so the
+ * calendar reproduces the Home section.)
+ * ========================================================= */
+
+/**
+ * Build an EventCard with `starts_at` set to the supplied day offset
+ * from today at 10:00 UTC. Lets the See-all tests populate the
+ * weekend and next-30-days buckets without caring what day the test
+ * actually runs on.
+ */
+function eventAtDayOffset(id: number, slug: string, title: string, daysFromToday: number): EventCard {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  d.setHours(10, 0, 0, 0);
+  return {
+    ...sampleEvent(),
+    id,
+    slug,
+    title,
+    starts_at: d.toISOString(),
+    ends_at: null,
+  };
+}
+
+describe('HomeScreen — See all shortcuts carry the right date filter', () => {
+  beforeEach(() => {
+    mockGetAuthToken.mockResolvedValue(null);
+  });
+
+  it('pushes /calendar?date=this-weekend when "SEE ALL" under This weekend is tapped', async () => {
+    // Saturday of this week + a match 10 days out so both sections
+    // render. bucketEvents reads today's Fri–Sun window dynamically,
+    // so building dates from `now` keeps the test stable regardless
+    // of the day CI runs it.
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 Sun … 6 Sat
+    const daysToSaturday = (6 - dayOfWeek + 7) % 7 || 7;
+
+    mockListEvents.mockResolvedValue({
+      events: [
+        eventAtDayOffset(1, 'weekend-event', 'Weekend Match', daysToSaturday),
+        eventAtDayOffset(2, 'next30-event', 'Future Match', 20),
+      ],
+      count: 2,
+      suggestion: null,
+    });
+
+    await render(<HomeScreen />);
+
+    await waitFor(() => {
+      expect(screen.getByText('This weekend')).toBeTruthy();
+    });
+
+    // There are two "See all →" buttons on the page (one per
+    // section). getAllByText + index: the first lives under the
+    // This weekend section because bucketEvents emits weekend first.
+    const seeAllButtons = screen.getAllByText('See all →');
+    fireEvent.press(seeAllButtons[0]);
+
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      pathname: '/calendar',
+      params: { date: 'this-weekend' },
+    });
+  });
+
+  it('pushes /calendar?date=next-30 when "SEE ALL" under Next 30 days is tapped', async () => {
+    const now = new Date();
+    const dayOfWeek = now.getDay();
+    const daysToSaturday = (6 - dayOfWeek + 7) % 7 || 7;
+
+    mockListEvents.mockResolvedValue({
+      events: [
+        eventAtDayOffset(1, 'weekend-event', 'Weekend Match', daysToSaturday),
+        eventAtDayOffset(2, 'next30-event', 'Future Match', 20),
+      ],
+      count: 2,
+      suggestion: null,
+    });
+
+    await render(<HomeScreen />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Next 30 days')).toBeTruthy();
+    });
+
+    const seeAllButtons = screen.getAllByText('See all →');
+    // Second "See all →" belongs to the Next 30 days section.
+    fireEvent.press(seeAllButtons[1]);
+
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      pathname: '/calendar',
+      params: { date: 'next-30' },
+    });
+  });
+});
 
 /**
  * Full `/me/feed` response shape. Each test overrides only the

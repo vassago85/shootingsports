@@ -1,17 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { bucketEvents } from '@/api/event-buckets';
 import { EventCard, listEvents } from '@/api/events';
 import { fetchMeFeed, FeedEntry, FeedReason, MeFeedResponse } from '@/api/me-feed';
+import { PROVINCES, provinceNameFromSlug } from '@/api/provinces';
 import { getAuthToken } from '@/auth/store';
 import { isHomePersonalisedEnabled } from '@/flags';
+import { getHomeProvince, setHomeProvince } from '@/prefs/home';
 import { colors, fonts, radius } from '@/theme';
 import {
+  BottomSheet,
   EmptyState,
   ErrorRow,
+  FilterChip,
   GhostButton,
   HeroBand,
   MatchRow,
@@ -61,6 +65,29 @@ export default function HomeScreen() {
   const router = useRouter();
   const [state, setState] = useState<ViewState>({ kind: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
+  // Home-screen province preference drives the generic /events fetch
+  // and the "SEE ALL →" deep link. The signed-in personalised branch
+  // reads its province from the server profile instead (via /me/feed),
+  // so this picker is intentionally hidden there.
+  const [homeProvince, setHomeProvinceState] = useState<string | null>(null);
+  const [provinceSheetOpen, setProvinceSheetOpen] = useState(false);
+
+  // Hydrate the picker from SecureStore on first render. The read is
+  // async so the initial fetch below runs with homeProvince=null and
+  // the second fetch (once the pref lands) picks up the saved value.
+  // Normalise undefined (web SecureStore shim, test mocks) to null so
+  // downstream guards only have one empty sentinel to check.
+  useEffect(() => {
+    let cancelled = false;
+    void getHomeProvince().then((slug) => {
+      if (!cancelled) {
+        setHomeProvinceState(slug ?? null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const load = useCallback(async () => {
     // Fresh token check on every load — SecureStore reads are cheap
@@ -79,7 +106,7 @@ export default function HomeScreen() {
         const feed = await fetchMeFeed();
         setState({ kind: 'personalised', feed, error: null });
       } else {
-        const { events } = await listEvents({ limit: 60 });
+        const { events } = await listEvents({ limit: 60, province: homeProvince });
         setState({ kind: 'generic', events, error: null, signedIn });
       }
     } catch (err) {
@@ -90,7 +117,7 @@ export default function HomeScreen() {
       // instead of a bare error screen.
       if (usePersonalised) {
         try {
-          const { events } = await listEvents({ limit: 60 });
+          const { events } = await listEvents({ limit: 60, province: homeProvince });
           setState({ kind: 'generic', events, error: message, signedIn: true });
         } catch {
           setState({ kind: 'generic', events: [], error: message, signedIn: true });
@@ -101,7 +128,7 @@ export default function HomeScreen() {
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [homeProvince]);
 
   useFocusEffect(
     useCallback(() => {
@@ -109,7 +136,26 @@ export default function HomeScreen() {
     }, [load]),
   );
 
-  const openCalendar = useCallback(() => router.push('/calendar'), [router]);
+  const openCalendar = useCallback(() => {
+    const params: Record<string, string> = {};
+    if (homeProvince !== null) params.province = homeProvince;
+    router.push({ pathname: '/calendar', params });
+  }, [router, homeProvince]);
+  // "SEE ALL →" on each Home section opens the full Calendar with the
+  // right date range preset — plus the Home province picker if the
+  // shooter set one. Earlier builds dropped the shooter on an
+  // unfiltered /calendar and made them re-pick "This weekend" + their
+  // province, which the 1 Dec retest flagged as a trust problem.
+  const openWeekendCalendar = useCallback(() => {
+    const params: Record<string, string> = { date: 'this-weekend' };
+    if (homeProvince !== null) params.province = homeProvince;
+    router.push({ pathname: '/calendar', params });
+  }, [router, homeProvince]);
+  const openNext30Calendar = useCallback(() => {
+    const params: Record<string, string> = { date: 'next-30' };
+    if (homeProvince !== null) params.province = homeProvince;
+    router.push({ pathname: '/calendar', params });
+  }, [router, homeProvince]);
   const openMatch = useCallback(
     (slug: string) =>
       router.push({ pathname: '/matches/[slug]', params: { slug, from: 'home' } }),
@@ -123,39 +169,104 @@ export default function HomeScreen() {
     void load();
   }, [load]);
 
-  return (
-    <ScrollView
-      style={styles.container}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.link} />
-      }
-    >
-      {renderHero(state)}
+  const chooseProvince = useCallback(async (slug: string | null) => {
+    setHomeProvinceState(slug);
+    await setHomeProvince(slug);
+    setProvinceSheetOpen(false);
+    // load() fires via the useCallback dep on homeProvince. We don't
+    // call it directly here to avoid a double-fetch when the state
+    // update and the SecureStore write both resolve.
+  }, []);
 
-      <View style={styles.body}>
-        {state.kind === 'loading' ? (
-          <Spinner label="Loading matches" />
-        ) : state.kind === 'personalised' ? (
-          <PersonalisedBody
-            feed={state.feed}
-            error={state.error}
-            onMatchPress={openMatch}
-            onOpenCalendar={openCalendar}
-            onOpenMe={openMe}
-            onOpenFind={openFind}
-          />
-        ) : (
-          <GenericBody
-            events={state.events}
-            error={state.error}
-            signedIn={state.signedIn}
-            onMatchPress={openMatch}
-            onOpenCalendar={openCalendar}
-            onOpenFind={openFind}
-          />
+  const homeProvinceLabel = useMemo(
+    () => (homeProvince !== null ? provinceNameFromSlug(homeProvince) : 'Anywhere in SA'),
+    [homeProvince],
+  );
+
+  return (
+    <>
+      <ScrollView
+        style={styles.container}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.link} />
+        }
+      >
+        {renderHero(state)}
+
+        {/* Province picker is only shown on the generic branch. The
+            personalised branch pulls province from the signed-in
+            profile, so a second picker here would just confuse the
+            source of truth. Loading state hides it to avoid a chip
+            flash before we know which branch we're rendering. */}
+        {(state.kind === 'generic') && (
+          <View style={styles.provinceRow}>
+            <Text style={styles.provinceLabel}>Shooting in</Text>
+            <Pressable
+              onPress={() => setProvinceSheetOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`Change home province, currently ${homeProvinceLabel}`}
+              style={({ pressed }) => [styles.provinceChip, pressed && styles.provinceChipPressed]}
+            >
+              <Ionicons name="location-outline" size={14} color={colors.link} />
+              <Text style={styles.provinceChipText}>{homeProvinceLabel}</Text>
+              <Ionicons name="chevron-down" size={14} color={colors.link} />
+            </Pressable>
+          </View>
         )}
-      </View>
-    </ScrollView>
+
+        <View style={styles.body}>
+          {state.kind === 'loading' ? (
+            <Spinner label="Loading matches" />
+          ) : state.kind === 'personalised' ? (
+            <PersonalisedBody
+              feed={state.feed}
+              error={state.error}
+              onMatchPress={openMatch}
+              onOpenCalendar={openCalendar}
+              onOpenMe={openMe}
+              onOpenFind={openFind}
+            />
+          ) : (
+            <GenericBody
+              events={state.events}
+              error={state.error}
+              signedIn={state.signedIn}
+              onMatchPress={openMatch}
+              onOpenCalendar={openCalendar}
+              onOpenWeekendCalendar={openWeekendCalendar}
+              onOpenNext30Calendar={openNext30Calendar}
+              onOpenFind={openFind}
+            />
+          )}
+        </View>
+      </ScrollView>
+
+      {/* Province picker sheet — rendered outside the ScrollView so
+          the overlay sits above the full page, matching the Calendar
+          sheet pattern. */}
+      <BottomSheet
+        visible={provinceSheetOpen}
+        title="Where do you shoot?"
+        onClose={() => setProvinceSheetOpen(false)}
+      >
+        <View style={styles.sheetChipWrap}>
+          <FilterChip
+            label="Anywhere in SA"
+            selected={homeProvince === null}
+            onPress={() => void chooseProvince(null)}
+          />
+          {PROVINCES.map((p) => (
+            <FilterChip
+              key={p.slug}
+              label={p.name}
+              selected={homeProvince === p.slug}
+              onPress={() => void chooseProvince(homeProvince === p.slug ? null : p.slug)}
+              accessibilityLabel={p.name}
+            />
+          ))}
+        </View>
+      </BottomSheet>
+    </>
   );
 }
 
@@ -309,6 +420,8 @@ function GenericBody({
   signedIn,
   onMatchPress,
   onOpenCalendar,
+  onOpenWeekendCalendar,
+  onOpenNext30Calendar,
   onOpenFind,
 }: {
   events: EventCard[];
@@ -316,6 +429,8 @@ function GenericBody({
   signedIn: boolean;
   onMatchPress: (slug: string) => void;
   onOpenCalendar: () => void;
+  onOpenWeekendCalendar: () => void;
+  onOpenNext30Calendar: () => void;
   onOpenFind: () => void;
 }) {
   const sections = useMemo(() => bucketEvents(events), [events]);
@@ -365,7 +480,7 @@ function GenericBody({
           title="This weekend"
           events={sections.weekend}
           onMatchPress={onMatchPress}
-          onSeeAll={onOpenCalendar}
+          onSeeAll={onOpenWeekendCalendar}
         />
       )}
 
@@ -374,7 +489,7 @@ function GenericBody({
           title="Next 30 days"
           events={sections.next30}
           onMatchPress={onMatchPress}
-          onSeeAll={onOpenCalendar}
+          onSeeAll={onOpenNext30Calendar}
         />
       )}
 
@@ -659,5 +774,51 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.link,
     marginTop: 4,
+  },
+
+  /* ---- Home province picker row ----
+     Sits directly under the HeroBand. Mono "Shooting in" label plus a
+     tappable chip that opens the province BottomSheet. The chip stays
+     in the generic branch only — personalised uses the signed-in
+     profile instead. */
+  provinceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
+    flexWrap: 'wrap',
+  },
+  provinceLabel: {
+    fontFamily: fonts.monoSemi,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: colors.link,
+  },
+  provinceChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.chipBorder,
+    backgroundColor: colors.card,
+  },
+  provinceChipPressed: { opacity: 0.7 },
+  provinceChipText: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 13,
+    color: colors.ink,
+  },
+
+  /* Chip grid used inside the province picker sheet. */
+  sheetChipWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
 });

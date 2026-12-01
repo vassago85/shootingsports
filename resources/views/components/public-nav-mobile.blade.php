@@ -45,6 +45,11 @@
     @endforeach
 
     <a href="{{ route('feed') }}" class="{{ request()->routeIs('feed') ? 'on' : '' }}">Activity</a>
+    {{-- Entry point into the mobile-first web app. Mirrors the
+         "Open the app" link in the footer so the hamburger menu can
+         launch it directly on phones, without scrolling to the bottom
+         of the page first. --}}
+    <a href="{{ url('/app/') }}">Open the app</a>
     <a href="{{ route('claim') }}">For clubs</a>
 
     @auth

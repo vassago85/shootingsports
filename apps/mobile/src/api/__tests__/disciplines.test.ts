@@ -10,6 +10,7 @@ function makeDiscipline(partial: Partial<Discipline>): Discipline {
     id: 1,
     slug: 'x',
     name: 'X',
+    display_name: 'X',
     family: 'rifle',
     family_label: 'Rifle',
     short_blurb: null,
