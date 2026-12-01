@@ -203,6 +203,16 @@ class StaffDashboard extends Page
             ]));
         }
 
+        // Matches that never got a range attached. The public /map
+        // page lists the same set under "Upcoming matches with no
+        // linked range", so staff can clear the queue from here.
+        $missingRange = Event::query()->missingRange()->count();
+        if ($missingRange > 0) {
+            $push('critical', 'Upcoming matches with no linked range', $missingRange, EventResource::getUrl('index', [
+                'filters' => ['missing_range' => ['isActive' => true]],
+            ]));
+        }
+
         if ($pendingMatches > 0) {
             $push('critical', 'Submitted matches', $pendingMatches, EventResource::getUrl('index', [
                 'filters' => ['awaiting_approval' => ['isActive' => true]],

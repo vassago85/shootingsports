@@ -38,7 +38,15 @@
                         <div class="prose">{!! nl2br(e($article->body)) !!}</div>
                     </article>
                 @empty
-                    <p class="empty">No published articles yet.</p>
+                    <div class="empty" style="margin-top:16px">
+                        <p>No articles have been published yet. Media partners post range reports and match write-ups here as they land.</p>
+                        <p style="margin-top:10px">
+                            <a class="btn ghost" href="{{ route('magazines.index') }}">Read the magazine</a>
+                            @if ($latestIssue)
+                                <a class="btn ghost" href="{{ route('magazines.show', $latestIssue->slug) }}">Latest issue: {{ $latestIssue->title }}</a>
+                            @endif
+                        </p>
+                    </div>
                 @endforelse
             </div>
         </section>

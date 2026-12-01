@@ -11,6 +11,7 @@ use App\Filament\Concerns\SyncsEventVenues;
 use App\Filament\Desk\Resources\Events\EventResource;
 use App\Filament\Desk\Resources\Events\Schemas\EventForm;
 use App\Models\Organisation;
+use App\Services\Alerts\AnnounceNewMatch;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Components\Wizard\Step;
 use Illuminate\Support\Facades\Auth;
@@ -76,6 +77,7 @@ class CreateEvent extends CreateRecord
         $this->persistDisciplines();
         $this->persistVenues();
         $this->persistFlags();
+        app(AnnounceNewMatch::class)->announce($this->record);
     }
 
     protected function hasSkippableSteps(): bool

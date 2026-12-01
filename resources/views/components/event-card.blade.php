@@ -1,4 +1,4 @@
-@props(['event'])
+@props(['event', 'showSave' => true])
 
 @php
     $specs = \App\Support\EventSpecRows::for($event);
@@ -106,15 +106,20 @@
         <a href="{{ $matchUrl }}" class="dope-primary">View match →</a>
     </div>
 
-    @auth
-        <livewire:save-to-calendar :event="$event" :key="'save-'.$event->id" />
-    @else
-        {{-- Guest gets a contextual auth panel rather than an
-             unexplained /login redirect. Wrapped in a container that
-             overlays the whole-card link so the popover clicks fire. --}}
-        <div class="dope-save-gate">
-            <a class="btn ghost" href="{{ route('ical.event', $event) }}">Add to calendar</a>
-            <x-auth-gate action="save" label="Save to my Shooting Sports account" />
-        </div>
-    @endauth
+    {{-- Related-match sections pass showSave=false so the primary event
+         keeps the one save CTA and the surrounding cards read as
+         "jump to this one" instead of repeating the same button. --}}
+    @if ($showSave)
+        @auth
+            <livewire:save-to-calendar :event="$event" :key="'save-'.$event->id" />
+        @else
+            {{-- Guest gets a contextual auth panel rather than an
+                 unexplained /login redirect. Wrapped in a container that
+                 overlays the whole-card link so the popover clicks fire. --}}
+            <div class="dope-save-gate">
+                <a class="btn ghost" href="{{ route('ical.event', $event) }}">Add to calendar</a>
+                <x-auth-gate action="save" label="Save to my Shooting Sports account" />
+            </div>
+        @endauth
+    @endif
 </article>

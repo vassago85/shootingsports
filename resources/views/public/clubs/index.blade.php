@@ -42,7 +42,14 @@
                 <button class="btn dir-filter" type="submit">Filter</button>
             </form>
 
-            <p class="dir-count"><strong>{{ $clubs->count() }} {{ \Illuminate\Support\Str::plural('club', $clubs->count()) }}</strong></p>
+            @if ($provinceInvalid)
+                <p class="dir-count" role="status">
+                    <strong>“{{ $provinceInput }}” is not a South African province.</strong>
+                    Clear the filter or pick one of the nine provinces.
+                </p>
+            @else
+                <p class="dir-count"><strong>{{ $clubs->count() }} {{ \Illuminate\Support\Str::plural('club', $clubs->count()) }}</strong></p>
+            @endif
 
             <div class="dir-split is-clubs">
                 <div class="dir-list">

@@ -12,6 +12,7 @@ use App\Models\Discipline;
 use App\Models\Event;
 use App\Models\Organisation;
 use App\Models\Venue;
+use App\Services\Alerts\AnnounceNewMatch;
 use App\Services\Geocoding\VenueGeocoder;
 use App\Services\Venues\VenueResolver;
 use App\Support\PublicEventFacts;
@@ -77,6 +78,8 @@ class CalendarImporter
                 $payload['needs_review'] = true;
             }
 
+            $isNew = false;
+
             if ($existing) {
                 $existing->fill($payload)->save();
                 $event = $existing;
@@ -87,6 +90,7 @@ class CalendarImporter
                     'slug' => $match->externalId,
                 ]);
                 $created++;
+                $isNew = true;
             }
 
             $discipline = $match->disciplineSlug
@@ -95,6 +99,10 @@ class CalendarImporter
 
             if ($discipline) {
                 $event->syncDisciplines([$discipline->id], $discipline->id);
+            }
+
+            if ($isNew) {
+                app(AnnounceNewMatch::class)->announce($event);
             }
         }
 

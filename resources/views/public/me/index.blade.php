@@ -136,7 +136,14 @@
                         <div>
                             @if ($proSalesOpen)
                                 <h2>Upgrade to Pro</h2>
-                                <p>{{ config('plans.pricing.annual.display') }} or {{ config('plans.pricing.monthly.display') }}. Unlimited saved matches, unlimited follows and saved searches, full calendar and log history, log export, and the dedicated-status tracker.</p>
+                                <p>
+                                    @if (config('plans.annual_offered') && config('plans.pricing.annual.display'))
+                                        {{ config('plans.pricing.annual.display') }} or {{ config('plans.pricing.monthly.display') }}.
+                                    @else
+                                        {{ config('plans.pricing.monthly.display') }}.
+                                    @endif
+                                    Unlimited saved matches, unlimited follows and saved searches, full calendar and log history, log export, and the dedicated-status tracker.
+                                </p>
                             @else
                                 <h2>Pro is coming</h2>
                                 <p>Unlimited saved matches, unlimited follows and saved searches, full calendar and log history, log export, and the dedicated-status tracker. Join the waitlist to hear first when it opens.</p>

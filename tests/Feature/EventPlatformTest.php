@@ -11,6 +11,8 @@ use App\Models\Article;
 use App\Models\Discipline;
 use App\Models\Event;
 use App\Models\EventResult;
+use App\Models\Organisation;
+use App\Models\OrganisationPayoutAccount;
 use App\Models\User;
 use App\Support\DisciplineRecommender;
 use Illuminate\Support\Facades\DB;
@@ -97,7 +99,7 @@ it('records an entry, blocks a full event, and allows withdrawal', function () {
     expect($event->entries()->where('status', EntryStatus::Entered)->count())->toBe(0);
 });
 
-it('starts a paystack charge when the event takes payment', function () {
+it('starts a split paystack charge when the host has an approved subaccount', function () {
     config(['services.paystack.secret_key' => 'sk_test_dummy']);
 
     Http::fake([
@@ -111,7 +113,14 @@ it('starts a paystack charge when the event takes payment', function () {
         ]),
     ]);
 
+    $club = Organisation::factory()->clubPlan()->create();
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $club->id,
+        'paystack_subaccount_code' => 'ACCT_test123',
+    ]);
+
     $event = Event::factory()->create([
+        'host_organisation_id' => $club->id,
         'status' => EventStatus::EntriesOpen,
         'accepts_platform_entries' => true,
         'entry_collection' => EntryCollection::Paystack,
@@ -128,6 +137,39 @@ it('starts a paystack charge when the event takes payment', function () {
     expect($entry->status)->toBe(EntryStatus::PendingPayment)
         ->and($entry->payment_status)->toBe(EntryPaymentStatus::Pending)
         ->and($entry->amount_cents)->toBe(35000);
+
+    Http::assertSent(function ($request): bool {
+        $body = $request->data();
+
+        return $request->url() === 'https://api.paystack.co/transaction/initialize'
+            && ($body['subaccount'] ?? null) === 'ACCT_test123'
+            && ($body['transaction_charge'] ?? null) === 0
+            && ($body['bearer'] ?? null) === 'subaccount';
+    });
+});
+
+it('refuses to charge a shooter when the host has no approved subaccount', function () {
+    config(['services.paystack.secret_key' => 'sk_test_dummy']);
+
+    Http::fake();
+
+    $club = Organisation::factory()->clubPlan()->create();
+
+    $event = Event::factory()->create([
+        'host_organisation_id' => $club->id,
+        'status' => EventStatus::EntriesOpen,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'entry_fee_cents' => 35000,
+    ]);
+    $shooter = User::factory()->create();
+
+    Livewire::actingAs($shooter)->test(EnterEvent::class, ['event' => $event])
+        ->call('enter')
+        ->assertHasErrors('division');
+
+    expect($event->entries()->count())->toBe(0);
+    Http::assertNothingSent();
 });
 
 it('ranks linked results by wins then podiums then starts', function () {

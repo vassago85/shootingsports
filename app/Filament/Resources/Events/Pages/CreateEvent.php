@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Events\Pages;
 use App\Filament\Concerns\SyncsEventDisciplines;
 use App\Filament\Concerns\SyncsEventVenues;
 use App\Filament\Resources\Events\EventResource;
+use App\Services\Alerts\AnnounceNewMatch;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Facades\Auth;
 
@@ -31,6 +32,7 @@ class CreateEvent extends CreateRecord
     {
         $this->persistDisciplines();
         $this->persistVenues();
+        app(AnnounceNewMatch::class)->announce($this->record);
     }
 
     public function areFormActionsSticky(): bool

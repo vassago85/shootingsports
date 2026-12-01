@@ -16,7 +16,7 @@ class CalendarController extends Controller
     public function __invoke(Request $request): View
     {
         $disciplineSlug = $request->string('discipline')->toString() ?: null;
-        $provinceSlug = $request->string('province')->toString() ?: null;
+        $provinceInput = $request->string('province')->toString() ?: null;
         $from = $request->string('from')->toString() ?: null;
         $to = $request->string('to')->toString() ?: null;
 
@@ -24,7 +24,11 @@ class CalendarController extends Controller
             ? Discipline::query()->where('slug', $disciplineSlug)->where('is_published', true)->first()
             : null;
 
-        $province = $provinceSlug ? Province::fromUrlSlug($provinceSlug) : null;
+        // Accept the canonical slug, the enum value, the label, or the
+        // two-letter code — so `?province=Gauteng` and the Livewire
+        // component land on the same province for SEO meta and chips.
+        $province = $provinceInput ? Province::resolve($provinceInput) : null;
+        $provinceSlug = $province?->urlSlug() ?? $provinceInput;
 
         // Cheap count of matches under the current filter — powers the
         // SEO description ("12 IPSC matches in Gauteng"). Same query

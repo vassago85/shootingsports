@@ -234,6 +234,10 @@ class ShooterLogController extends Controller
      * carries the activity flag, within [$start, $end]. Manual
      * entries (no event_id) never count.
      *
+     * Bodies listed in config('dedicated.require_director_confirmation')
+     * only accept rows a match director has signed off on, so the
+     * filter excludes unconfirmed attendance for those shooters.
+     *
      * @return \Illuminate\Database\Eloquent\Collection<int, AttendedEvent>
      */
     private function countingEntries(User $user, $start, $end): \Illuminate\Database\Eloquent\Collection
@@ -243,8 +247,25 @@ class ShooterLogController extends Controller
             ->where('user_id', $user->id)
             ->whereBetween('event_date', [$start, $end])
             ->whereHas('event.flags', fn ($q) => $q->where('slug', 'counts-toward-activity-requirements'))
+            ->when(
+                $this->bodyRequiresConfirmation((string) $user->dedicated_body),
+                fn ($query) => $query->whereNotNull('director_confirmed_at'),
+            )
             ->orderBy('event_date')
             ->get();
+    }
+
+    private function bodyRequiresConfirmation(string $bodyCode): bool
+    {
+        if ($bodyCode === '') {
+            return false;
+        }
+
+        return in_array(
+            $bodyCode,
+            (array) config('dedicated.require_director_confirmation', []),
+            true,
+        );
     }
 
     private function dedicatedFilename(array $progress, string $extension): string

@@ -69,7 +69,8 @@ it('shows the inline Upgrade link and the Pro strip for Free shooters while Pro 
     $response->assertOk();
     $response->assertSee('class="me-upgrade-inline"', escape: false);
     $response->assertSee('Upgrade to Pro');
-    $response->assertSee('R299 / year');
+    $response->assertSee('R45 / month');
+    $response->assertDontSee('R299 / year');
     $response->assertSee('Unlimited saved matches, unlimited follows and saved searches');
     $response->assertDontSee('Join the waitlist');
     $response->assertDontSee('Pro is coming');

@@ -6,6 +6,7 @@ use App\Exceptions\PlanLimitExceeded;
 use App\Models\Discipline;
 use App\Models\Follow;
 use App\Models\Organisation;
+use App\Models\Provider;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Database\Eloquent\Model;
@@ -115,6 +116,7 @@ class FollowButton extends Component
             'organisation' => Organisation::query()->find($this->followableId),
             'venue' => Venue::query()->find($this->followableId),
             'discipline' => Discipline::query()->find($this->followableId),
+            'provider' => Provider::query()->find($this->followableId),
             default => null,
         };
     }

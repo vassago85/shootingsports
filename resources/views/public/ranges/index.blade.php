@@ -7,6 +7,7 @@
 
             @php
                 $query = array_filter([
+                    'q' => $search !== '' ? $search : null,
                     'province' => $province?->urlSlug(),
                     'division' => $division?->value,
                     'discipline' => $discipline?->slug,
@@ -27,6 +28,10 @@
                 @if ($view === 'map')
                     <input type="hidden" name="view" value="map">
                 @endif
+                <label class="dir-field">
+                    <span>Search</span>
+                    <input type="search" name="q" value="{{ $search }}" placeholder="Range name or town">
+                </label>
                 <label class="dir-field">
                     <span>Province</span>
                     <select name="province">
@@ -69,7 +74,14 @@
                 <button class="btn dir-filter" type="submit">Filter</button>
             </form>
 
-            <p class="dir-count"><strong>{{ $venues->count() }} {{ \Illuminate\Support\Str::plural('range', $venues->count()) }}</strong></p>
+            @if ($provinceInvalid)
+                <p class="dir-count" role="status">
+                    <strong>“{{ $provinceInput }}” is not a South African province.</strong>
+                    Clear the filter or pick one of the nine provinces.
+                </p>
+            @else
+                <p class="dir-count"><strong>{{ $venues->count() }} {{ \Illuminate\Support\Str::plural('range', $venues->count()) }}</strong></p>
+            @endif
 
             <div @class(['dir-split', 'is-map' => $view === 'map'])>
                 <div class="dir-list">

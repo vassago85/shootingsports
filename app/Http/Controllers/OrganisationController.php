@@ -24,9 +24,9 @@ class OrganisationController extends Controller
 
     public function index(Request $request): View
     {
-        $province = $request->string('province')->toString()
-            ? Province::fromUrlSlug($request->string('province')->toString())
-            : null;
+        $provinceInput = trim($request->string('province')->toString());
+        $province = $provinceInput !== '' ? Province::resolve($provinceInput) : null;
+        $provinceInvalid = $provinceInput !== '' && $province === null;
         $division = Division::fromPublicQuery($request->string('division')->toString());
         $town = trim($request->string('town')->toString());
         $visitors = $request->boolean('visitors');
@@ -40,6 +40,10 @@ class OrganisationController extends Controller
             ->published()
             ->clubs()
             ->with('disciplines')
+            // Invalid province tokens short-circuit to an empty list.
+            // Silent fallback to "no province filter" would broaden the
+            // result set and hide the typo from the shooter.
+            ->when($provinceInvalid, fn ($q) => $q->whereRaw('0 = 1'))
             ->when($province, fn ($q) => $q->where('province', $province))
             ->when($division, fn ($q) => $q->inDivision($division))
             ->when($town !== '', fn ($q) => $q->where('town', 'like', '%'.addcslashes($town, '%_\\').'%'))
@@ -103,6 +107,8 @@ class OrganisationController extends Controller
         return view('public.clubs.index', [
             'clubs' => $clubs,
             'province' => $province,
+            'provinceInvalid' => $provinceInvalid,
+            'provinceInput' => $provinceInput,
             'division' => $division,
             'town' => $town,
             'visitors' => $visitors,

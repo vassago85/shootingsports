@@ -16,6 +16,7 @@ use App\Support\Geo;
 use App\Support\JsonLd;
 use App\Support\PageIndex;
 use App\Support\Seo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -29,14 +30,15 @@ class VenueController extends Controller
 
     public function index(Request $request): View
     {
-        $province = $request->string('province')->toString()
-            ? Province::fromUrlSlug($request->string('province')->toString())
-            : null;
+        $provinceInput = trim($request->string('province')->toString());
+        $province = $provinceInput !== '' ? Province::resolve($provinceInput) : null;
+        $provinceInvalid = $provinceInput !== '' && $province === null;
         $division = Division::fromPublicQuery($request->string('division')->toString());
         $minDistance = in_array((int) $request->input('min_distance'), [100, 300, 600, 1000], true)
             ? (int) $request->input('min_distance')
             : null;
         $visitors = $request->boolean('visitors');
+        $search = trim($request->string('q')->toString());
         $disciplineSlug = $request->string('discipline')->toString();
         $discipline = $disciplineSlug !== ''
             ? Discipline::query()->where('slug', $disciplineSlug)->where('is_published', true)->first()
@@ -48,11 +50,25 @@ class VenueController extends Controller
             ->omitScheduleFragments()
             ->with('disciplines')
             ->withCount(['events as upcoming_matches_count' => fn ($query) => $query->upcoming()])
+            // An unknown `province=` is never silently "no province
+            // constraint" — that broadens the result set. Short-circuit
+            // to an empty list so the invalid-filter notice reads true.
+            ->when($provinceInvalid, fn ($q) => $q->whereRaw('0 = 1'))
             ->when($province, fn ($q) => $q->where('province', $province))
             ->when($division, fn ($q) => $q->inDivision($division))
             ->when($discipline, fn ($q) => $q->whereHas('disciplines', fn ($links) => $links->whereKey($discipline->id)))
             ->when($minDistance, fn ($q) => $q->where('max_distance_m', '>=', $minDistance))
             ->when($visitors, fn ($q) => $q->where('access', VenueAccess::Public))
+            ->when($search !== '', function (Builder $q) use ($search): void {
+                // Same "name or town" shape as the clubs search (name
+                // or short_name) — venues have no short_name, so town
+                // is the useful second column.
+                $like = '%'.addcslashes($search, '%_\\').'%';
+                $q->where(function (Builder $inner) use ($like): void {
+                    $inner->where('name', 'like', $like)
+                        ->orWhere('town', 'like', $like);
+                });
+            })
             ->orderByTier()
             ->get();
 
@@ -104,6 +120,9 @@ class VenueController extends Controller
             'discipline' => $discipline,
             'minDistance' => $minDistance,
             'visitors' => $visitors,
+            'search' => $search,
+            'provinceInvalid' => $provinceInvalid,
+            'provinceInput' => $provinceInput,
             'view' => $view,
             'provinces' => Province::cases(),
             'sports' => Discipline::query()->where('is_published', true)->orderBy('name')->get(['id', 'name', 'slug']),

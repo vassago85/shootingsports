@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\EventKind;
 use App\Models\Article;
 use App\Models\Discipline;
+use App\Models\MagazineIssue;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -26,12 +27,20 @@ class FeedController extends Controller
             ->limit(40)
             ->get();
 
+        // Articles land when editorial partners publish. Until then
+        // the empty state points shooters at the magazine section so
+        // the page is not a dead end.
+        $latestIssue = $articles->isEmpty()
+            ? MagazineIssue::query()->published()->orderByDesc('published_at')->first()
+            : null;
+
         return view('public.feed.index', [
             'articles' => $articles,
             'disciplines' => Discipline::query()->where('is_published', true)->orderBy('name')->get(),
             'kinds' => EventKind::cases(),
             'discipline' => $discipline,
             'kind' => $kind,
+            'latestIssue' => $latestIssue,
         ]);
     }
 }
