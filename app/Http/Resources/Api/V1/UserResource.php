@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Enums\Province;
+use App\Enums\SubscriptionSource;
 use App\Models\User;
 use App\Support\DeskCapabilities;
 use Illuminate\Http\Request;
@@ -67,6 +68,21 @@ class UserResource extends JsonResource
             'is_pro' => $this->isPro(),
             'on_trial' => $this->isOnTrial(),
             'trial_days_remaining' => $this->trialDaysRemaining(),
+
+            // Where the Pro entitlement is currently billed. The mobile
+            // app uses this to decide whether to show an in-app
+            // "Manage subscription" button (ios/android, deep-links to
+            // the store) or point the user at the website (paystack /
+            // manual — the app must not link out to our own site for
+            // store policy reasons).
+            'subscription' => [
+                'source' => $this->subscription_source,
+                'store_product_id' => $this->store_product_id,
+                'manage_url' => SubscriptionSource::tryFrom((string) $this->subscription_source)
+                    ?->manageSubscriptionUrl(),
+                'cancelled_at' => $this->plan_cancelled_at?->toIso8601String(),
+                'expires_at' => $this->plan_expires_at?->toIso8601String(),
+            ],
 
             // Capability summary — just the kinds so the mobile client
             // can decide whether to render the Manage hub without

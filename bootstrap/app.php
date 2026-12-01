@@ -65,11 +65,13 @@ return Application::configure(basePath: dirname(__DIR__))
             ApplySecurityHeaders::class,
         ]);
 
-        // Paystack posts webhooks from their own IPs — no CSRF token
-        // is available. Signature verification happens inside the
-        // controller against the raw body.
+        // Paystack and RevenueCat post webhooks from their own
+        // servers — no CSRF token is available. Signature / shared-
+        // secret verification happens inside each controller before
+        // any state mutation.
         $middleware->validateCsrfTokens(except: [
             'paystack/webhook',
+            'webhooks/revenuecat',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

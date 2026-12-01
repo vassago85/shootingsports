@@ -18,6 +18,7 @@ import {
   MatchCard,
   PlanPill,
   PrimaryButton,
+  ProPaywall,
   SectionTitle,
   Spinner,
 } from '@/ui';
@@ -40,10 +41,13 @@ import {
  * saving a match on Calendar makes the saved list fresh here without
  * pull-to-refresh.
  *
- * No in-app Pro purchase. Pro is sold on the website so Apple / Google
- * IAP rules do not apply to this app; the upsell + capability actions
- * open in an in-app browser (SFSafariViewController on iOS, Custom Tabs
- * on Android) via `expo-web-browser`.
+ * In-app Pro purchase runs through RevenueCat on iOS / Android (per
+ * Apple App Store Guideline 3.1.1 and Google Play's subscription
+ * policy — consumer digital goods must use IAP). Pro bought on the
+ * website (Paystack) is honoured here too — the paywall component
+ * shows a "manage on the website" message in that case. Capability
+ * actions still open in an in-app browser (SFSafariViewController on
+ * iOS, Custom Tabs on Android) via `expo-web-browser`.
  *
  * Spec open questions (§8) still unresolved and reflected in copy:
  *   - §8.1 CapabilityCard item contents  → rendered generically from payload
@@ -268,24 +272,20 @@ export default function MeScreen() {
           )}
         </View>
 
-        {/* Pro upsell — Free only. Opens the website in in-app browser.
-         * Copy stays generic: price + lifted-limits list are open
-         * questions (spec §8.2) and must not be hard-coded. */}
-        {plan === 'free' && (
-          <View style={styles.proCard}>
-            <Text style={styles.proEyebrow}>Pro</Text>
-            <Text style={styles.proTitle}>Go Pro</Text>
-            <Text style={styles.proBody}>
-              Pro lifts the Free plan limits. Open shootingsports.co.za to see the current plans.
-            </Text>
-            <PrimaryButton
-              label="Open Pro on the website"
-              onPress={() => {
-                void openInAppBrowser('https://shootingsports.co.za/upgrade');
-              }}
-              style={styles.proAction}
-            />
-          </View>
+        {/* Pro paywall — picks between "Subscribe + Restore" (Free
+         * users on iOS/Android with the SDK ready), "Manage in store"
+         * (Pro bought via IAP), and "Manage on website" (Pro bought
+         * via Paystack / admin). Falls back to a plain website link
+         * when the SDK is unavailable (web, Expo Go, kill-switched).
+         */}
+        {me !== null && (
+          <ProPaywall
+            me={me}
+            onEntitlementChanged={() => {
+              setRefreshing(true);
+              void load();
+            }}
+          />
         )}
 
         {/* Log out — subtle on purpose per spec. Clears SecureStore
@@ -333,36 +333,6 @@ const styles = StyleSheet.create({
   },
   stack: { gap: 12 },
   savedWrap: { gap: 8 },
-
-  /* Pro upsell — forest card. Price and limits intentionally generic
-   * (spec §8.2). */
-  proCard: {
-    backgroundColor: colors.forest,
-    borderRadius: 14,
-    padding: 18,
-    gap: 10,
-  },
-  proEyebrow: {
-    fontFamily: fonts.monoSemi,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
-    color: colors.lime,
-  },
-  proTitle: {
-    fontFamily: fonts.display,
-    fontSize: 26,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    color: colors.onForest,
-  },
-  proBody: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.onForestMuted,
-  },
-  proAction: { alignSelf: 'flex-start', marginTop: 4 },
 
   /* Logout — small, centred ghost. */
   logoutWrap: { marginTop: 8, alignSelf: 'center' },

@@ -19,6 +19,7 @@ export { default as MatchCard } from './MatchCard';
 export { default as MatchRow } from './MatchRow';
 export { default as PlanPill } from './PlanPill';
 export { default as PrimaryButton } from './PrimaryButton';
+export { default as ProPaywall } from './ProPaywall';
 export { default as RangeRow } from './RangeRow';
 export { default as SectionTitle } from './SectionTitle';
 export { default as ShopRow } from './ShopRow';

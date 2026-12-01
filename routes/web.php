@@ -30,6 +30,7 @@ use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\PlacementClickController;
 use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\ReportCorrectionController;
+use App\Http\Controllers\RevenueCatWebhookController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShooterCalendarController;
@@ -396,6 +397,13 @@ Route::post('/upgrade/cancel', [PaystackController::class, 'cancel'])
     ->name('upgrade.cancel');
 Route::get('/paystack/callback', [PaystackController::class, 'callback'])->name('paystack.callback');
 Route::post('/paystack/webhook', [PaystackController::class, 'webhook'])->name('paystack.webhook');
+
+// RevenueCat posts one webhook per subscription event (purchase,
+// renewal, cancellation, expiration). The controller authenticates
+// against services.revenuecat.webhook_secret, dedups on event.id,
+// and applies the entitlement change to the user. CSRF is exempt
+// in bootstrap/app.php because RevenueCat cannot present a token.
+Route::post('/webhooks/revenuecat', RevenueCatWebhookController::class)->name('revenuecat.webhook');
 
 // Personal attendance log. Lives under /me/log so it sits next to
 // the shooter home at /me. All routes are auth-gated; the export

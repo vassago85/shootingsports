@@ -118,4 +118,32 @@ return [
         ],
     ],
 
+    // RevenueCat is the receipt-validation + webhook broker for mobile
+    // in-app purchases (iOS StoreKit and Google Play Billing). Shooter
+    // Pro on mobile goes through here; club subscriptions stay on
+    // Paystack because they're B2B and not subject to App Store rules.
+    //
+    // webhook_secret matches the Authorization header RevenueCat sends
+    // on outbound webhooks (Project Settings → Integrations → Webhooks
+    // → Authorization). Leave blank in local/testing and the controller
+    // 401s unauthenticated calls.
+    //
+    // ios_api_key / android_api_key are the *public* SDK keys the
+    // mobile app sends to the RevenueCat SDK on init. They are not
+    // secrets (they ship inside the app binary), but we pass them
+    // through this config so the mobile app can fetch them from
+    // /api/mobile/bootstrap instead of hard-coding one env per build.
+    //
+    // entitlement_id is the RevenueCat entitlement name linked to both
+    // the iOS and Android products. The name the dashboard uses is
+    // what controls Pro access; the two product IDs themselves can
+    // differ (Apple and Google have separate SKU namespaces).
+    'revenuecat' => [
+        'enabled' => filter_var(env('REVENUECAT_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'webhook_secret' => env('REVENUECAT_WEBHOOK_SECRET'),
+        'ios_api_key' => env('REVENUECAT_IOS_API_KEY'),
+        'android_api_key' => env('REVENUECAT_ANDROID_API_KEY'),
+        'entitlement_id' => env('REVENUECAT_ENTITLEMENT_ID', 'pro'),
+    ],
+
 ];

@@ -6,6 +6,30 @@ import { apiFetch } from './client';
  */
 export type CapabilityKind = 'club' | 'shop' | 'range' | 'media';
 
+/**
+ * Where the shooter's Pro entitlement is currently billed. Mirrors
+ * App\Enums\SubscriptionSource server-side. Null when the user has
+ * never had Pro, or is on Free after an expiry.
+ *
+ *   paystack  — website sub via Paystack (web users)
+ *   ios       — App Store IAP (RevenueCat → Apple)
+ *   android   — Play Store IAP (RevenueCat → Google)
+ *   manual    — admin-granted (comp account, staff)
+ *
+ * The app only owns the lifecycle for `ios` and `android`. Everything
+ * else is managed off-device, so the Me paywall shows a "Manage on
+ * the website" message (via in-app browser) instead of an IAP button.
+ */
+export type SubscriptionSource = 'paystack' | 'ios' | 'android' | 'manual';
+
+export type SubscriptionInfo = {
+  source: SubscriptionSource | null;
+  store_product_id: string | null;
+  manage_url: string | null;
+  cancelled_at: string | null;
+  expires_at: string | null;
+};
+
 export type MeProfile = {
   id: number;
   name: string;
@@ -18,6 +42,7 @@ export type MeProfile = {
   is_pro: boolean;
   on_trial: boolean;
   trial_days_remaining: number;
+  subscription: SubscriptionInfo;
   capabilities: CapabilityKind[];
   has_desk_access: boolean;
   limits: {

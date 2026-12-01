@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MeFeedController;
 use App\Http\Controllers\Api\V1\MeFollowController;
 use App\Http\Controllers\Api\V1\MeFollowSuggestionController;
+use App\Http\Controllers\Api\V1\MobileBootstrapController;
 use App\Http\Controllers\Api\V1\OrganisationController;
 use App\Http\Controllers\Api\V1\ProviderController;
 use App\Http\Controllers\Api\V1\SavedEventController;
@@ -39,6 +40,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::post('auth/logout', [AuthController::class, 'logout'])
         ->middleware('auth:sanctum')
         ->name('auth.logout');
+
+    // One-shot config for the mobile app's cold launch: feature
+    // flags, RevenueCat public SDK keys, entitlement id.
+    Route::get('mobile/bootstrap', MobileBootstrapController::class)->name('mobile.bootstrap');
 
     // Public discovery.
     Route::get('events', [EventController::class, 'index'])->name('events.index');

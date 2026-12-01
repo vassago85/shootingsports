@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { getStoredUser } from '@/auth/store';
+import { configurePurchases } from '@/billing/revenuecat';
 import { registerForPushNotifications } from '@/push/register';
 import { colors, fonts } from '@/theme';
 
@@ -71,6 +72,13 @@ export default function RootLayout() {
         // Errors are swallowed; real failures surface in the Me tab.
         void registerForPushNotifications().catch(() => null);
       }
+
+      // Boot RevenueCat so the Me paywall + any deep link into
+      // in-app subscribe has an SDK to talk to. Non-blocking: when
+      // IAP is disabled server-side, or the SDK isn't linked (web /
+      // Expo Go), configurePurchases() quietly returns { ok: false }
+      // and the paywall falls back to the web upgrade link.
+      void configurePurchases(stored?.id ?? null).catch(() => null);
 
       setAuthReady(true);
     })();

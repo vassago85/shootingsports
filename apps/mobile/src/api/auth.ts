@@ -1,6 +1,7 @@
 import { apiFetch } from './client';
 
 import { setAuthToken, setStoredUser, StoredUser, clearAuthToken } from '@/auth/store';
+import { configurePurchases } from '@/billing/revenuecat';
 
 export type LoginResponse = {
   token: string;
@@ -24,6 +25,12 @@ export async function login(email: string, password: string, deviceName: string)
 
   await setAuthToken(response.token);
   await setStoredUser(user);
+
+  // Bind RevenueCat's app_user_id to our users.id right after login.
+  // Non-blocking: configurePurchases swallows its own errors and
+  // returns { ok: false } when the SDK isn't available or IAP is
+  // disabled server-side. Login must not fail because RC is down.
+  void configurePurchases(user.id).catch(() => null);
 
   return user;
 }

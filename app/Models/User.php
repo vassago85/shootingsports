@@ -37,6 +37,7 @@ use Laravel\Sanctum\HasApiTokens;
     'plan', 'plan_expires_at',
     'paystack_customer_code', 'paystack_subscription_code', 'paystack_authorization_code',
     'plan_billing_cycle', 'plan_cancelled_at',
+    'subscription_source', 'store_product_id', 'store_original_transaction_id',
     'emails_marketing_enabled', 'emails_match_alerts_enabled',
     'emails_saved_change_alerts_enabled',
     'emails_weekly_digest_enabled', 'emails_product_updates_enabled',
