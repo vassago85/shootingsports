@@ -12,7 +12,6 @@ use App\Models\Event;
 use App\Models\Organisation;
 use App\Models\User;
 use App\Models\Venue;
-use App\Services\Alerts\AnnounceNewMatch;
 use App\Support\EmailPreferences;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -153,12 +152,10 @@ class EventObserver
         }
 
         if ($isFirstPublication) {
-            app(AnnounceNewMatch::class)->announce($event);
-
-            // The announce path owns the alert for a first-time
-            // publication. Do NOT also send a change alert — that is
-            // "this moved" copy, which is confusing on a match that
-            // was never previously visible.
+            // First-time publication is announced elsewhere (or not
+            // at all, depending on branch). Do NOT also send a change
+            // alert here — "this moved" copy on a match that was
+            // never previously visible is confusing.
             unset(self::$snapshots[$event->id]);
 
             return;
@@ -390,10 +387,9 @@ class EventObserver
     }
 
     /**
-     * Entries-open blast. Every saved-by Pro user gets a push and, if
-     * MatchAlerts is on, an email. Free users keep the save but do not
-     * receive this notice. The pivot timestamp blocks a re-blast if
-     * staff flip the status back and forward.
+     * Entries-open blast. Every saver gets a push and, if MatchAlerts
+     * is on, an email. The pivot timestamp blocks a re-blast if staff
+     * flip the status back and forward.
      */
     private function fanOutEntriesOpen(Event $event): void
     {
@@ -417,14 +413,10 @@ class EventObserver
                 $userIds = $pivots->pluck('user_id');
 
                 $users = User::query()->whereIn('id', $userIds)->get();
-                $proUserIds = [];
+                $notifiedIds = [];
 
                 foreach ($users as $user) {
-                    if (! $user->isPro()) {
-                        continue;
-                    }
-
-                    $proUserIds[] = $user->id;
+                    $notifiedIds[] = $user->id;
 
                     SendPushNotification::dispatch(
                         userId: $user->id,
@@ -438,14 +430,10 @@ class EventObserver
                     }
                 }
 
-                // Only mark the Pro users as notified. A Free user
-                // who later upgrades should still get the alert if
-                // the entries are still open — the plan calls the
-                // entries-open notice "premium only".
-                if ($proUserIds !== []) {
+                if ($notifiedIds !== []) {
                     DB::table('saved_events')
                         ->where('event_id', $event->id)
-                        ->whereIn('user_id', $proUserIds)
+                        ->whereIn('user_id', $notifiedIds)
                         ->update(['entries_opened_notified_at' => now()]);
                 }
             });
