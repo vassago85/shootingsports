@@ -26,9 +26,9 @@ it('fans a push out to every saver when a saved match flips to entries open', fu
 
     $event = Event::factory()->create(['status' => EventStatus::Confirmed]);
 
-    $a = User::factory()->create();
-    $b = User::factory()->create();
-    $notSaving = User::factory()->create();
+    $a = User::factory()->pro()->create();
+    $b = User::factory()->pro()->create();
+    $notSaving = User::factory()->pro()->create();
 
     $a->savedEvents()->attach($event);
     $b->savedEvents()->attach($event);
@@ -49,15 +49,15 @@ it('emails savers who have match alerts enabled and skips those who have switche
 
     $event = Event::factory()->create(['status' => EventStatus::Confirmed, 'title' => 'Spring PRS']);
 
-    $wantsEmail = User::factory()->create([
+    $wantsEmail = User::factory()->pro()->create([
         'emails_marketing_enabled' => true,
         'emails_match_alerts_enabled' => true,
     ]);
-    $pushOnly = User::factory()->create([
+    $pushOnly = User::factory()->pro()->create([
         'emails_marketing_enabled' => true,
         'emails_match_alerts_enabled' => false,
     ]);
-    $unsubscribed = User::factory()->create([
+    $unsubscribed = User::factory()->pro()->create([
         'emails_marketing_enabled' => false,
     ]);
 
@@ -79,7 +79,7 @@ it('does not re-notify when the status flips back and forward', function () {
     Mail::fake();
 
     $event = Event::factory()->create(['status' => EventStatus::Confirmed]);
-    $saver = User::factory()->create([
+    $saver = User::factory()->pro()->create([
         'emails_marketing_enabled' => true,
         'emails_match_alerts_enabled' => true,
     ]);
@@ -105,7 +105,7 @@ it('notifies a brand-new saver on the next entries-open transition even if other
     Mail::fake();
 
     $event = Event::factory()->create(['status' => EventStatus::Confirmed]);
-    $early = User::factory()->create();
+    $early = User::factory()->pro()->create();
     $early->savedEvents()->attach($event);
 
     $event->forceFill(['status' => EventStatus::EntriesOpen])->save();
@@ -113,7 +113,7 @@ it('notifies a brand-new saver on the next entries-open transition even if other
 
     // Status moves off, a late saver joins, status flips back on.
     $event->refresh()->forceFill(['status' => EventStatus::Planned])->save();
-    $late = User::factory()->create();
+    $late = User::factory()->pro()->create();
     $late->savedEvents()->attach($event);
     $event->refresh()->forceFill(['status' => EventStatus::EntriesOpen])->save();
 

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Plan;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -64,6 +65,20 @@ class UserFactory extends Factory
     {
         return $this->state(fn (): array => [
             'is_media_partner' => true,
+        ]);
+    }
+
+    /**
+     * Pro-plan shooter — the entitlement is open-ended unless a caller
+     * overrides `plan_expires_at` explicitly. Lets tests write
+     * ->pro()->create() instead of fiddling with forceFill after the
+     * fact. See HasPlan::isPro() for the gate this sets.
+     */
+    public function pro(): static
+    {
+        return $this->state(fn (): array => [
+            'plan' => Plan::Pro->value,
+            'plan_expires_at' => null,
         ]);
     }
 }
