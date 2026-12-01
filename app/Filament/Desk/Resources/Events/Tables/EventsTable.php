@@ -2,6 +2,7 @@
 
 namespace App\Filament\Desk\Resources\Events\Tables;
 
+use App\Enums\EventPublication;
 use App\Enums\EventStatus;
 use App\Models\Event;
 use Carbon\CarbonInterface;
@@ -32,6 +33,12 @@ class EventsTable
                     ->sortable(),
                 TextColumn::make('status')
                     ->badge(),
+                // Publication state sits next to run-state so an
+                // organiser can see at a glance whether a draft they
+                // created is still waiting for staff approval.
+                TextColumn::make('publication')
+                    ->label('Publication')
+                    ->badge(),
                 TextColumn::make('entry_fee_cents')
                     ->label('Fee')
                     ->formatStateUsing(fn (?int $state): string => $state !== null
@@ -40,6 +47,7 @@ class EventsTable
             ])
             ->filters([
                 SelectFilter::make('status')->options(EventStatus::class),
+                SelectFilter::make('publication')->options(EventPublication::class),
             ])
             ->recordActions([
                 EditAction::make(),

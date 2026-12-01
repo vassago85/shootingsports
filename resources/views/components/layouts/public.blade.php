@@ -157,5 +157,10 @@
         </div>
     </footer>
     @livewireScripts
+
+    {{-- Mobile-first bottom nav. Hidden above the mobile breakpoint
+         in CSS; adds bottom padding to the body so content and the
+         footer clear the fixed bar on narrow screens. --}}
+    <x-mobile-bottom-nav />
 </body>
 </html>

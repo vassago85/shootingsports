@@ -26,7 +26,14 @@ class SaveToCalendar extends Component
         $user = auth()->user();
 
         if (! $user) {
-            $this->redirect(route('login'));
+            // Return the guest to the event they were on. Login already
+            // honours ?redirect= via App\Livewire\Auth\Login::mount(),
+            // which validates the target is same-origin before trusting
+            // it, so this URL is safe to pass straight through.
+            $event = Event::query()->find($this->eventId);
+            $returnTo = $event ? route('events.show', $event->slug) : url()->previous();
+
+            $this->redirect(route('login', ['redirect' => $returnTo]));
 
             return;
         }

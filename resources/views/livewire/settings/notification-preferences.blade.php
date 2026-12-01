@@ -45,6 +45,16 @@
 
                         <div class="prefs-row">
                             <label>
+                                <input type="checkbox" wire:model="savedChangeAlerts" @disabled(! $marketingMaster)>
+                                <div>
+                                    <b>{{ \App\Enums\EmailCategory::SavedChangeAlerts->label() }}</b>
+                                    <p>{{ \App\Enums\EmailCategory::SavedChangeAlerts->description() }}</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="prefs-row">
+                            <label>
                                 <input type="checkbox" wire:model="weeklyDigest" @disabled(! $marketingMaster)>
                                 <div>
                                     <b>{{ \App\Enums\EmailCategory::WeeklyDigest->label() }}</b>

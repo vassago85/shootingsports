@@ -38,6 +38,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StaticPageController;
 use App\Http\Controllers\UnsubscribeController;
 use App\Http\Controllers\VenueController;
+use App\Http\Controllers\WeekendController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -49,6 +50,7 @@ use App\Livewire\MagazineLibrary;
 use App\Livewire\Matches\SubmitMatch;
 use App\Livewire\MyMembershipDetails;
 use App\Livewire\MyMemberships;
+use App\Livewire\SavedEvents as SavedEventsPage;
 use App\Livewire\Settings\DedicatedStatus;
 use App\Livewire\Settings\NotificationPreferences;
 use App\Livewire\Suppliers\ClaimListing as SupplierClaimListing;
@@ -78,6 +80,17 @@ Route::get('/coming-soon/confirm/{token}', [ComingSoonInterestController::class,
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/calendar', CalendarController::class)->name('calendar');
+// Mobile-first weekend screen. Reuses App\Support\ThisWeekend and the
+// existing match row so the website and this view agree on the window.
+// The SEO landing at /this-weekend is a separate, content-heavy page
+// and stays untouched.
+Route::get('/weekend', WeekendController::class)->name('weekend');
+Route::get('/more', fn () => view('public.more'))->name('more');
+// Signed-in members' saved upcoming events. Guests are sent to login
+// with ?redirect=/saved so they return here instead of /my-calendar.
+Route::get('/saved', SavedEventsPage::class)
+    ->middleware('auth')
+    ->name('saved');
 Route::get('/this-weekend', [AnswerPageController::class, 'national'])->name('answers.this-weekend');
 Route::get('/events.json', EventsJsonController::class)->name('events.json');
 Route::get('/{province}/this-weekend', [AnswerPageController::class, 'provinceThis'])

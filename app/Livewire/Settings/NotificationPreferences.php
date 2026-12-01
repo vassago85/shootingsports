@@ -26,6 +26,8 @@ class NotificationPreferences extends Component
 
     public bool $matchAlerts = true;
 
+    public bool $savedChangeAlerts = true;
+
     public bool $weeklyDigest = false;
 
     public bool $productUpdates = true;
@@ -44,6 +46,7 @@ class NotificationPreferences extends Component
 
         $this->marketingMaster = (bool) $user->emails_marketing_enabled;
         $this->matchAlerts = (bool) $user->emails_match_alerts_enabled;
+        $this->savedChangeAlerts = (bool) $user->emails_saved_change_alerts_enabled;
         $this->weeklyDigest = (bool) $user->emails_weekly_digest_enabled;
         $this->productUpdates = (bool) $user->emails_product_updates_enabled;
         $this->trialNudges = (bool) $user->emails_trial_nudges_enabled;
@@ -61,6 +64,7 @@ class NotificationPreferences extends Component
         $user->forceFill([
             'emails_marketing_enabled' => $this->marketingMaster,
             'emails_match_alerts_enabled' => $this->matchAlerts,
+            'emails_saved_change_alerts_enabled' => $this->savedChangeAlerts,
             'emails_weekly_digest_enabled' => $this->weeklyDigest,
             'emails_product_updates_enabled' => $this->productUpdates,
             'emails_trial_nudges_enabled' => $this->trialNudges,

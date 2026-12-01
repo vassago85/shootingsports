@@ -2,12 +2,19 @@
 
 namespace App\Filament\Desk\Resources\Events\Pages;
 
+use App\Actions\DuplicateEvent;
 use App\Filament\Concerns\SyncsEventDisciplines;
 use App\Filament\Concerns\SyncsEventFlags;
 use App\Filament\Concerns\SyncsEventVenues;
 use App\Filament\Desk\Resources\Events\EventResource;
+use App\Models\Event;
+use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Auth;
 
 class EditEvent extends EditRecord
 {
@@ -51,7 +58,99 @@ class EditEvent extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            $this->duplicateAction(),
+            $this->payPlatformFeeAction(),
             DeleteAction::make(),
         ];
+    }
+
+    /**
+     * Copies the event's reusable detail into a private draft the
+     * organiser then re-dates and re-submits. The original event is
+     * untouched — DuplicateEvent is the authorisation gatekeeper so
+     * the button is just UI candy for the real check.
+     */
+    private function duplicateAction(): Action
+    {
+        return Action::make('duplicate')
+            ->label('Duplicate event')
+            ->icon('heroicon-o-document-duplicate')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading('Duplicate this event?')
+            ->modalDescription('A private draft is created with the same details. Pick a new date before submitting it for approval. The original is not changed.')
+            ->visible(function (): bool {
+                $event = $this->getRecord();
+                $user = Auth::user();
+
+                if (! $event instanceof Event || ! $user instanceof User) {
+                    return false;
+                }
+
+                if ($user->is_staff) {
+                    return true;
+                }
+
+                return $event->host_organisation_id !== null
+                    && $user->organisations()->whereKey($event->host_organisation_id)->exists();
+            })
+            ->action(function (): void {
+                $event = $this->getRecord();
+                $user = Auth::user();
+
+                if (! $event instanceof Event || ! $user instanceof User) {
+                    return;
+                }
+
+                try {
+                    $draft = app(DuplicateEvent::class)($event, $user);
+                } catch (AuthorizationException $e) {
+                    Notification::make()->title($e->getMessage())->danger()->send();
+
+                    return;
+                }
+
+                Notification::make()
+                    ->title('Draft created')
+                    ->body('Set a new date and submit the draft for approval.')
+                    ->success()
+                    ->send();
+
+                $this->redirect(EventResource::getUrl('edit', ['record' => $draft]));
+            });
+    }
+
+    private function payPlatformFeeAction(): Action
+    {
+        return Action::make('payPlatformFee')
+            ->label('Pay once-off event fee')
+            ->icon('heroicon-o-currency-dollar')
+            ->color('primary')
+            ->visible(function (): bool {
+                if (! (bool) config('platform-fees.enabled')) {
+                    return false;
+                }
+
+                $event = $this->getRecord();
+
+                if (! $event instanceof Event) {
+                    return false;
+                }
+
+                if ($event->hasPlatformFeePaid()) {
+                    return false;
+                }
+
+                // Clubs on the recurring subscription do not need the
+                // once-off; hide the button so the desk stays quiet.
+                if ((bool) $event->hostOrganisation?->allowsClubFeature('on_site_entries')) {
+                    return false;
+                }
+
+                return true;
+            })
+            ->url(function (): string {
+                return route('event-platform-fee.show', $this->getRecord());
+            });
     }
 }

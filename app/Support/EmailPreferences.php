@@ -84,6 +84,7 @@ final class EmailPreferences
         return match ($category) {
             EmailCategory::Transactional => throw new \LogicException('Transactional emails do not have an opt-out flag.'),
             EmailCategory::MatchAlerts => 'emails_match_alerts_enabled',
+            EmailCategory::SavedChangeAlerts => 'emails_saved_change_alerts_enabled',
             EmailCategory::WeeklyDigest => 'emails_weekly_digest_enabled',
             EmailCategory::ProductUpdates => 'emails_product_updates_enabled',
             EmailCategory::TrialNudges => 'emails_trial_nudges_enabled',
