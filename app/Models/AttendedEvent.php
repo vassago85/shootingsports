@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'event_name_snapshot', 'event_date',
     'discipline_name_snapshot', 'venue_snapshot', 'host_snapshot',
     'division', 'classification', 'placing', 'field_size', 'score', 'notes',
+    'director_confirmed_at', 'director_confirmed_by',
 ])]
 class AttendedEvent extends Model
 {
@@ -34,7 +35,18 @@ class AttendedEvent extends Model
             'event_date' => 'date',
             'placing' => 'integer',
             'field_size' => 'integer',
+            'director_confirmed_at' => 'immutable_datetime',
         ];
+    }
+
+    public function isDirectorConfirmed(): bool
+    {
+        return $this->director_confirmed_at !== null;
+    }
+
+    public function directorConfirmer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'director_confirmed_by');
     }
 
     protected static function booted(): void

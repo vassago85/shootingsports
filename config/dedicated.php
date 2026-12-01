@@ -47,6 +47,24 @@ return [
         'nrapa' => 'NRAPA',
         'natshoot' => 'NATSHOOT',
         'fosa' => 'FOSA',
+        'sahunters' => 'SA Hunters',
+    ],
+
+    /*
+    |----------------------------------------------------------------------
+    | Director-confirmation required
+    |----------------------------------------------------------------------
+    |
+    | Bodies listed here only accept match attendance that a match
+    | director has signed off on. Shooter-only logs still show up in
+    | the personal log, but they will not appear on the printable
+    | supporting letter and will not count toward the dedicated
+    | tracker count.
+    */
+
+    'require_director_confirmation' => [
+        'natshoot',
+        'sahunters',
     ],
 
     /*

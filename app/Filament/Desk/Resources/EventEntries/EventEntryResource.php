@@ -4,14 +4,18 @@ namespace App\Filament\Desk\Resources\EventEntries;
 
 use App\Enums\EntryStatus;
 use App\Filament\Desk\Resources\EventEntries\Pages\ManageEventEntries;
+use App\Models\AttendedEvent;
 use App\Models\Event;
 use App\Models\EventEntry;
 use App\Models\Organisation;
 use App\Models\User;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,12 +73,95 @@ class EventEntryResource extends Resource
                     ->label('Entered')
                     ->dateTime('j M Y H:i')
                     ->sortable(),
+                IconColumn::make('attendance_confirmed')
+                    ->label('Director confirmed')
+                    ->boolean()
+                    ->getStateUsing(function (EventEntry $record): bool {
+                        return AttendedEvent::query()
+                            ->where('user_id', $record->user_id)
+                            ->where('event_id', $record->event_id)
+                            ->whereNotNull('director_confirmed_at')
+                            ->exists();
+                    })
+                    ->toggleable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->modifyQueryUsing(fn (Builder $query): Builder => $query
                 ->where('status', '!=', EntryStatus::Withdrawn->value))
-            ->recordActions([])
+            ->recordActions([
+                Action::make('confirmAttendance')
+                    ->label('Confirm attendance')
+                    ->icon(Heroicon::OutlinedCheckBadge)
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->modalDescription('Confirm that this shooter attended the match. The attendance will be counted toward their SA Hunters / NATSHOOT dedicated-status activity, and the shooter will see your confirmation on their log.')
+                    ->visible(fn (EventEntry $record): bool => self::canConfirmAttendance($record))
+                    ->action(function (EventEntry $record): void {
+                        self::confirmAttendance($record);
+                    }),
+            ])
             ->toolbarActions([]);
+    }
+
+    /**
+     * True when the current user can confirm the shooter's attendance
+     * for this entry and the entry is in a state where confirmation
+     * makes sense (paid / confirmed, not withdrawn).
+     */
+    protected static function canConfirmAttendance(EventEntry $record): bool
+    {
+        $user = Auth::user();
+
+        if (! $user instanceof User) {
+            return false;
+        }
+
+        if ($record->status === EntryStatus::Withdrawn->value) {
+            return false;
+        }
+
+        if ($user->is_staff) {
+            return true;
+        }
+
+        return in_array($record->event_id, self::managedEventIds(), true);
+    }
+
+    protected static function confirmAttendance(EventEntry $record): void
+    {
+        $user = Auth::user();
+        if (! $user instanceof User || ! self::canConfirmAttendance($record)) {
+            return;
+        }
+
+        $event = $record->event;
+        if ($event === null) {
+            return;
+        }
+
+        $attendance = AttendedEvent::query()->firstOrNew([
+            'user_id' => $record->user_id,
+            'event_id' => $event->id,
+        ]);
+
+        if (! $attendance->exists) {
+            $attendance->event_date = $event->starts_at?->toDateString() ?? now()->toDateString();
+            $attendance->discipline_id = $event->discipline_id;
+            $attendance->discipline_name_snapshot = $event->discipline?->name;
+            $attendance->event_name_snapshot = $event->title;
+            $attendance->host_snapshot = $event->hostOrganisation?->name;
+            $attendance->venue_snapshot = $event->venue?->name;
+        }
+
+        $attendance->director_confirmed_at = now();
+        $attendance->director_confirmed_by = $user->id;
+        $attendance->save();
+
+        Notification::make()
+            ->title('Attendance confirmed')
+            ->body('The shooter can now use this match on their NATSHOOT / SA Hunters supporting letter.')
+            ->success()
+            ->send();
     }
 
     public static function getEloquentQuery(): Builder

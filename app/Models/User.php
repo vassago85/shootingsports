@@ -745,13 +745,19 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $cycle = $this->dedicatedCycle($yearsBack);
         $now = now()->startOfDay();
 
+        $bodyCode = (string) ($this->dedicated_body ?? '');
+        $bodies = (array) config('dedicated.bodies', []);
+        $requiresConfirmation = in_array(
+            $bodyCode,
+            (array) config('dedicated.require_director_confirmation', []),
+            true,
+        );
+
         $logged = $this->attendedEvents()
             ->whereBetween('event_date', [$cycle['start'], $cycle['end']])
             ->whereHas('event.flags', fn ($q) => $q->where('slug', 'counts-toward-activity-requirements'))
+            ->when($requiresConfirmation, fn ($query) => $query->whereNotNull('director_confirmed_at'))
             ->count();
-
-        $bodyCode = (string) ($this->dedicated_body ?? '');
-        $bodies = (array) config('dedicated.bodies', []);
 
         return [
             'logged' => $logged,

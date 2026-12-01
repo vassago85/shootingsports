@@ -345,3 +345,99 @@ it('blocks the dedicated export for Free users even when fields are set', functi
 
     $this->actingAs($free)->get(route('my-log.export.dedicated'))->assertForbidden();
 });
+
+/*
+ * NATSHOOT and SA Hunters only trust what a match director has signed
+ * off on, so the tracker ignores unconfirmed attendance for those
+ * bodies. NRAPA and FOSA keep today's behaviour until Dirk includes
+ * them, which these tests also pin.
+ */
+it('ignores unconfirmed attendance for NATSHOOT shooters', function () {
+    Carbon::setTestNow('2026-05-15');
+
+    $user = User::factory()->pro()->create([
+        'dedicated_body' => 'natshoot',
+        'dedicated_required_count' => 2,
+    ]);
+
+    $flag = Flag::query()->where('slug', 'counts-toward-activity-requirements')->firstOrFail();
+
+    $confirmed = Event::factory()->create();
+    $confirmed->flags()->attach($flag->id);
+    AttendedEvent::factory()->create([
+        'user_id' => $user->id,
+        'event_id' => $confirmed->id,
+        'event_date' => '2026-03-15',
+        'director_confirmed_at' => now(),
+    ]);
+
+    $unconfirmed = Event::factory()->create();
+    $unconfirmed->flags()->attach($flag->id);
+    AttendedEvent::factory()->create([
+        'user_id' => $user->id,
+        'event_id' => $unconfirmed->id,
+        'event_date' => '2026-04-15',
+        'director_confirmed_at' => null,
+    ]);
+
+    expect($user->dedicatedProgress()['logged'])->toBe(1);
+
+    Carbon::setTestNow();
+});
+
+it('ignores unconfirmed attendance for SA Hunters shooters', function () {
+    Carbon::setTestNow('2026-05-15');
+
+    $user = User::factory()->pro()->create([
+        'dedicated_body' => 'sahunters',
+        'dedicated_required_count' => 2,
+    ]);
+
+    $flag = Flag::query()->where('slug', 'counts-toward-activity-requirements')->firstOrFail();
+
+    $events = Event::factory()->count(2)->create();
+    foreach ($events as $event) {
+        $event->flags()->attach($flag->id);
+    }
+
+    // One confirmed, one not.
+    AttendedEvent::factory()->create([
+        'user_id' => $user->id,
+        'event_id' => $events[0]->id,
+        'event_date' => '2026-03-15',
+        'director_confirmed_at' => now(),
+    ]);
+    AttendedEvent::factory()->create([
+        'user_id' => $user->id,
+        'event_id' => $events[1]->id,
+        'event_date' => '2026-04-15',
+    ]);
+
+    expect($user->dedicatedProgress()['logged'])->toBe(1);
+
+    Carbon::setTestNow();
+});
+
+it('still counts unconfirmed attendance for NRAPA shooters (no director sign-off needed yet)', function () {
+    Carbon::setTestNow('2026-05-15');
+
+    $user = User::factory()->pro()->create([
+        'dedicated_body' => 'nrapa',
+        'dedicated_required_count' => 2,
+    ]);
+
+    $flag = Flag::query()->where('slug', 'counts-toward-activity-requirements')->firstOrFail();
+
+    $event = Event::factory()->create();
+    $event->flags()->attach($flag->id);
+    AttendedEvent::factory()->create([
+        'user_id' => $user->id,
+        'event_id' => $event->id,
+        'event_date' => '2026-03-15',
+        'director_confirmed_at' => null,
+    ]);
+
+    expect($user->dedicatedProgress()['logged'])->toBe(1);
+
+    Carbon::setTestNow();
+});
