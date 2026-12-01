@@ -8,11 +8,13 @@ use App\Enums\EventPublication;
 use App\Enums\EventStatus;
 use App\Enums\ListingSource;
 use App\Enums\ListingStatus;
+use App\Enums\PayoutStatus;
 use App\Enums\SubmissionStatus;
 use App\Filament\Resources\Claims\ClaimResource;
 use App\Filament\Resources\Disciplines\DisciplineResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Organisations\OrganisationResource;
+use App\Filament\Resources\PayoutAccounts\OrganisationPayoutAccountResource;
 use App\Filament\Resources\Placements\PlacementResource;
 use App\Filament\Resources\Providers\ProviderResource;
 use App\Filament\Resources\Submissions\SubmissionResource;
@@ -22,6 +24,7 @@ use App\Models\Discipline;
 use App\Models\Enquiry;
 use App\Models\Event;
 use App\Models\Organisation;
+use App\Models\OrganisationPayoutAccount;
 use App\Models\Placement;
 use App\Models\Provider;
 use App\Models\Submission;
@@ -78,6 +81,9 @@ class StaffDashboard extends Page
             ->where('source', ListingSource::Submission)
             ->notFinished()
             ->count();
+        $pendingPayoutAccounts = OrganisationPayoutAccount::query()
+            ->where('status', PayoutStatus::PendingApproval)
+            ->count();
 
         return [
             'name' => auth()->user()?->name ?? 'Staff',
@@ -90,6 +96,7 @@ class StaffDashboard extends Page
                 $pendingClaims,
                 $pendingSubmissions,
                 $pendingProviders,
+                $pendingPayoutAccounts,
             ),
             'upcoming' => $this->upcomingSevenDays(),
             'recent' => $this->recentActivity(),
@@ -167,7 +174,7 @@ class StaffDashboard extends Page
      *
      * @return list<array{severity: string, severity_label: string, title: string, count: string|int, href: string}>
      */
-    private function attentionRows(int $pendingMatches, int $pendingOrgs, int $openEnquiries, int $pendingClaims, int $pendingSubmissions, int $pendingProviders): array
+    private function attentionRows(int $pendingMatches, int $pendingOrgs, int $openEnquiries, int $pendingClaims, int $pendingSubmissions, int $pendingProviders, int $pendingPayoutAccounts = 0): array
     {
         $rows = [];
 
@@ -273,6 +280,12 @@ class StaffDashboard extends Page
 
         if ($openEnquiries > 0) {
             $push('attention', 'Enquiries', $openEnquiries, Inbox::getUrl(['tab' => 'enquiries']));
+        }
+
+        if ($pendingPayoutAccounts > 0) {
+            $push('critical', 'Payout accounts awaiting approval', $pendingPayoutAccounts, OrganisationPayoutAccountResource::getUrl('index', [
+                'tableFilters' => ['status' => ['value' => PayoutStatus::PendingApproval->value]],
+            ]));
         }
 
         $mdPending = $this->mdRequestsPending();
