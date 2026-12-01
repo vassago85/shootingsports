@@ -29,6 +29,7 @@ use App\Http\Controllers\OrganisationController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\PlacementClickController;
 use App\Http\Controllers\ProviderController;
+use App\Http\Controllers\ProviderSpecialsController;
 use App\Http\Controllers\ReportCorrectionController;
 use App\Http\Controllers\RevenueCatWebhookController;
 use App\Http\Controllers\RobotsController;
@@ -160,6 +161,10 @@ Route::post('/corrections', ReportCorrectionController::class)
     ->name('corrections.store');
 
 Route::get('/suppliers', [ProviderController::class, 'index'])->name('suppliers.index');
+// Industry specials carousel. Boosted Featured-tier specials first,
+// then the rest newest-first. Cached for five minutes; the cache is
+// invalidated from ProviderSpecialObserver on save or delete.
+Route::get('/suppliers/specials', [ProviderSpecialsController::class, 'index'])->name('suppliers.specials');
 Route::get('/suppliers/{category}/{province}', [ProviderController::class, 'category'])
     ->where(['category' => $categoryPattern, 'province' => $provincePattern])
     ->name('suppliers.province');

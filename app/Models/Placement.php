@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\Division;
 use App\Enums\PlacementSlot;
+use App\Observers\PlacementObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +16,9 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'provider_id', 'ad_slot_id', 'slot', 'division', 'headline', 'body', 'image_path', 'click_url',
     'targeting', 'starts_on', 'ends_on', 'rate_cents', 'impressions', 'clicks', 'is_active',
+    'creative_replaced_on',
 ])]
+#[ObservedBy([PlacementObserver::class])]
 class Placement extends Model
 {
     protected function casts(): array
@@ -25,11 +29,36 @@ class Placement extends Model
             'targeting' => 'array',
             'starts_on' => 'date',
             'ends_on' => 'date',
+            'creative_replaced_on' => 'date',
             'rate_cents' => 'integer',
             'impressions' => 'integer',
             'clicks' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Columns whose value, when swapped, counts as "a new creative"
+     * for the monthly change rule. Changing is_active, ends_on or
+     * targeting is not a creative swap — those are housekeeping on the
+     * same booking.
+     *
+     * @var list<string>
+     */
+    public const CREATIVE_FIELDS = ['image_path', 'headline', 'body', 'click_url'];
+
+    /**
+     * True when any creative field has been swapped during the current
+     * calendar month. Driven off creative_replaced_on so the check
+     * does not need to replay audit history.
+     */
+    public function creativeChangedThisMonth(): bool
+    {
+        if ($this->creative_replaced_on === null) {
+            return false;
+        }
+
+        return $this->creative_replaced_on->isSameMonth(now('Africa/Johannesburg'));
     }
 
     public function provider(): BelongsTo

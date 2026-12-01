@@ -16,8 +16,14 @@ class AdSlotSeeder extends Seeder
             [AdPage::Calendar, PlacementSlot::Leaderboard, 'Calendar leaderboard', 200000],
             [AdPage::Suppliers, PlacementSlot::InFeedNative, 'Suppliers in-feed', 150000],
             [AdPage::Ranges, PlacementSlot::InFeedNative, 'Ranges in-feed', 150000],
-            [AdPage::Disciplines, PlacementSlot::CategorySponsor, 'Discipline sponsor', 180000],
+            // Discipline / division main page sponsor. Price matches
+            // config/advertising.php `division_sponsor`.
+            [AdPage::Disciplines, PlacementSlot::CategorySponsor, 'Discipline main page sponsor', 200000],
             [AdPage::Matches, PlacementSlot::InFeedNative, 'Match page native', 120000],
+            // Cat B placement. Sits under the division sponsor on every
+            // /disciplines/{slug} sport page. Price matches
+            // config/advertising.php `cat_b`.
+            [AdPage::Disciplines, PlacementSlot::CatB, 'Sport page under-fold (Cat B)', 75000],
         ];
 
         foreach ($slots as [$page, $slot, $name, $price]) {

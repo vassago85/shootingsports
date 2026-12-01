@@ -67,6 +67,11 @@
                 <x-ad-slot page="disciplines" placement-slot="category_sponsor" :division="$sponsorDivision" :limit="1" hide-when-vacant />
             @endforeach
             <x-ad-slot page="disciplines" placement-slot="category_sponsor" :disciplines="[$discipline]" :limit="1" hide-when-vacant />
+            {{-- Cat B placement. Runs under the division sponsor on every
+                 sport page. Deliberately not scoped by division or
+                 discipline — one booking covers the whole sport-page
+                 surface. See config/advertising.php `cat_b`. --}}
+            <x-ad-slot page="disciplines" placement-slot="cat_b" :limit="1" hide-when-vacant />
         </div>
 
         <div class="wrap">
