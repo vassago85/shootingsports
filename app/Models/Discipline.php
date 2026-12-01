@@ -47,8 +47,7 @@ class Discipline extends Model
 
     /**
      * Picture on a sports-directory tile. Most sports share the
-     * family photo. NRL Hunter carries its mark, and gong shoot
-     * and multigun carry their own picture.
+     * family photo. A few sports carry their own picture.
      */
     public function tilePhoto(): ?string
     {
@@ -56,6 +55,7 @@ class Discipline extends Model
             'nrl-hunter' => 'images/disciplines/nrl-hunter.png',
             'gong-shooting' => 'images/disciplines/gong-shooting.jpg',
             'multigun' => 'images/disciplines/multigun.jpg',
+            'precision-rifle' => 'images/disciplines/precision-rifle.jpg',
             default => $this->family->cardPhoto(),
         };
     }

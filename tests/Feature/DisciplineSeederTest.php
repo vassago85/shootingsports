@@ -45,7 +45,8 @@ it('shows the NRL Hunter mark, the gong, and the multigun wall on the sports dir
         ->assertSee('images/disciplines/nrl-hunter.png', false)
         ->assertSee('is-mark', false)
         ->assertSee('images/disciplines/gong-shooting.jpg', false)
-        ->assertSee('images/disciplines/multigun.jpg', false);
+        ->assertSee('images/disciplines/multigun.jpg', false)
+        ->assertSee('images/disciplines/precision-rifle.jpg', false);
 });
 
 it('publishes a backing image for the gong shoot discipline', function () {
@@ -71,7 +72,7 @@ it('shares the valley photograph across the long-range rifle disciplines', funct
 
     $this->seed(DisciplineSeeder::class);
 
-    $slugs = ['elr', '22lr-elr', 'f-class', 'target-rifle', 'precision-rifle', 'pr22-rimfire', 'nrl-hunter'];
+    $slugs = ['elr', '22lr-elr', 'f-class', 'target-rifle', 'pr22-rimfire', 'nrl-hunter'];
 
     expect(Discipline::query()->whereIn('slug', $slugs)->pluck('image_path', 'slug')->all())
         ->toEqual(array_fill_keys($slugs, 'discipline-images/long-range.jpg'));
@@ -82,6 +83,29 @@ it('shares the valley photograph across the long-range rifle disciplines', funct
         ->assertOk()
         ->assertSee('has-photo', false)
         ->assertSee('discipline-images/long-range.jpg', false);
+});
+
+it('gives precision rifle its own hero instead of the shared valley photograph', function () {
+    Storage::fake('media');
+
+    $this->seed(DisciplineSeeder::class);
+
+    Discipline::query()->where('slug', 'precision-rifle')->update([
+        'image_path' => 'discipline-images/long-range.jpg',
+    ]);
+
+    $this->seed(DisciplineSeeder::class);
+
+    $discipline = Discipline::query()->where('slug', 'precision-rifle')->first();
+
+    expect($discipline)->not->toBeNull()
+        ->and($discipline->image_path)->toBe('discipline-images/precision-rifle.jpg');
+
+    Storage::disk('media')->assertExists('discipline-images/precision-rifle.jpg');
+
+    $this->get(route('disciplines.show', 'precision-rifle'))
+        ->assertOk()
+        ->assertSee('discipline-images/precision-rifle.jpg', false);
 });
 
 it('publishes a backing image for the Multigun discipline', function () {

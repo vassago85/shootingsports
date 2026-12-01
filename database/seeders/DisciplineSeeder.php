@@ -194,7 +194,8 @@ class DisciplineSeeder extends Seeder
      * filename; the published path on the media disk is keyed by the
      * discipline slug so a re-seed with a new image replaces the file
      * in place without orphaning the old one. Long-range rifle sports
-     * share one valley photograph until a sport has its own.
+     * share one valley photograph until a sport has its own. A sport
+     * that leaves that shared file takes its own path on the next seed.
      */
     private function storeHeroImages(): void
     {
@@ -203,6 +204,7 @@ class DisciplineSeeder extends Seeder
             'action-defensive' => 'action-defensive-hero.jpg',
             'gong-shooting' => 'gong-shooting-hero.jpg',
             'multigun' => 'multigun-hero.jpg',
+            'precision-rifle' => 'precision-rifle-hero.jpg',
         ];
 
         foreach ($heroes as $slug => $filename) {
@@ -214,7 +216,6 @@ class DisciplineSeeder extends Seeder
             '22lr-elr',
             'f-class',
             'target-rifle',
-            'precision-rifle',
             'pr22-rimfire',
             'nrl-hunter',
         ] as $slug) {
@@ -238,7 +239,10 @@ class DisciplineSeeder extends Seeder
 
         Storage::disk('media')->put($path, file_get_contents($source));
 
-        if (! filled($discipline->image_path)) {
+        $current = $discipline->image_path;
+        $shared = 'discipline-images/long-range.jpg';
+
+        if (! filled($current) || ($current === $shared && $path !== $shared)) {
             $discipline->forceFill(['image_path' => $path])->save();
         }
     }
