@@ -35,6 +35,10 @@ Schedule::command('club-members:send-renewal-reminders')->dailyAt('07:35');
 // cycle ends 31 Oct). Idempotent per cycle end.
 Schedule::command('dedicated:send-reminders')->dailyAt('07:40');
 
+// Monday digest of the coming week for shooters who opted in.
+// Idempotent inside the week — see SendWeeklyDigest.
+Schedule::command('alerts:weekly-digest')->weeklyOn(1, '07:15')->withoutOverlapping();
+
 // Answer pages, /llms-full.txt and sitemap lastmod share one daily
 // stamp. IndexNow pings the landing URLs when the integration is on.
 Schedule::command('answers:refresh')->dailyAt('05:10')->withoutOverlapping();

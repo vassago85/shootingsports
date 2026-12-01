@@ -82,6 +82,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'emails_match_alerts_enabled' => 'boolean',
             'emails_saved_change_alerts_enabled' => 'boolean',
             'emails_weekly_digest_enabled' => 'boolean',
+            'last_weekly_digest_on' => 'date',
             'emails_product_updates_enabled' => 'boolean',
             'emails_trial_nudges_enabled' => 'boolean',
             'emails_dedicated_reminders_enabled' => 'boolean',
