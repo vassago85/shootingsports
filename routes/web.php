@@ -44,6 +44,7 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\ClubPlanCheckout;
+use App\Livewire\EventPlatformFeeCheckout;
 use App\Livewire\FindYourDiscipline;
 use App\Livewire\Listings\SubmitClaim;
 use App\Livewire\MagazineLibrary;
@@ -381,6 +382,15 @@ Route::get('/upgrade', Upgrade::class)->middleware('auth')->name('upgrade');
 Route::get('/clubs/{organisation:slug}/subscribe', ClubPlanCheckout::class)
     ->middleware('auth')
     ->name('club-plan.show');
+
+// Once-off R1 000 event unlock. Lets an organiser whose club is not
+// on the recurring Club subscription switch on Paystack / on-site
+// entries plus DeadCenter offline scoring for a single match without
+// taking out the full plan. The Livewire component 404s when
+// EVENT_PLATFORM_FEE_ENABLED is off and 403s non-organisers.
+Route::get('/events/{event:slug}/once-off-fee', EventPlatformFeeCheckout::class)
+    ->middleware('auth')
+    ->name('event-platform-fee.show');
 Route::post('/upgrade/cancel', [PaystackController::class, 'cancel'])
     ->middleware('auth')
     ->name('upgrade.cancel');
