@@ -17,6 +17,7 @@ use App\Filament\Resources\Venues\Pages\EditVenue;
 use App\Filament\Resources\Venues\Pages\ListVenues;
 use App\Filament\Support\ListingStatusBadge;
 use App\Models\Venue;
+use App\Rules\CommaSeparatedEmails;
 use App\Rules\NotAProvinceName;
 use App\Support\CoordinatePaste;
 use BackedEnum;
@@ -151,8 +152,8 @@ class VenueResource extends Resource
                     ->columnSpanFull(),
                 TextInput::make('email')
                     ->label('Enquiry email')
-                    ->email()
-                    ->helperText('Listing enquiries are sent here. Not shown on the public page.')
+                    ->rule(new CommaSeparatedEmails)
+                    ->helperText('One or more addresses, separated by commas. Listing enquiries are sent to each one. Not shown on the public page.')
                     ->columnSpanFull(),
                 Textarea::make('facilities')
                     ->columnSpanFull(),

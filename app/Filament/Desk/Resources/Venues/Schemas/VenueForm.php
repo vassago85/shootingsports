@@ -4,6 +4,7 @@ namespace App\Filament\Desk\Resources\Venues\Schemas;
 
 use App\Enums\Province;
 use App\Enums\VenueAccess;
+use App\Rules\CommaSeparatedEmails;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -40,8 +41,8 @@ class VenueForm
                             ->helperText('Public = anyone can shoot here. Members only = ticket of membership required. Guest = book ahead.'),
                         TextInput::make('email')
                             ->label('Enquiry email')
-                            ->email()
-                            ->helperText('Listing enquiries are sent here. Not shown on the public page.')
+                            ->rule(new CommaSeparatedEmails)
+                            ->helperText('One or more addresses, separated by commas. Listing enquiries are sent to each one. Not shown on the public page.')
                             ->columnSpanFull(),
                         TextInput::make('website_url')
                             ->url()

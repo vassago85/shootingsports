@@ -291,6 +291,55 @@ it('sends a range enquiry to the range email', function () {
     Mail::assertQueued(EnquiryForwardedMail::class, fn (EnquiryForwardedMail $mail): bool => $mail->hasTo('range@example.test'));
 });
 
+it('fans a range enquiry out to every listed email', function () {
+    Mail::fake();
+
+    User::factory()->staff()->create(['email' => 'staff@shootingsports.test']);
+
+    $venue = Venue::factory()->create([
+        'email' => 'one@example.test, two@example.test',
+    ]);
+
+    $this->post(route('enquiries.store'), enquiryPayload([
+        'about_type' => 'venue',
+        'about_id' => $venue->id,
+    ]))->assertRedirect(route('enquiries.thanks'));
+
+    Mail::assertQueued(EnquiryForwardedMail::class, fn (EnquiryForwardedMail $mail): bool => $mail->hasTo('one@example.test'));
+    Mail::assertQueued(EnquiryForwardedMail::class, fn (EnquiryForwardedMail $mail): bool => $mail->hasTo('two@example.test'));
+    Mail::assertQueued(EnquiryForwardedMail::class, 2);
+});
+
+it('resends a range enquiry to every listed email at once', function () {
+    Mail::fake();
+
+    $staff = User::factory()->staff()->create();
+    $venue = Venue::factory()->create([
+        'email' => 'one@example.test, two@example.test',
+    ]);
+    $enquiry = Enquiry::query()->create([
+        'type' => EnquiryType::Listing,
+        'name' => 'Mark Kalell',
+        'email' => 'mark@example.test',
+        'body' => 'Can you send me a link for the entry please.',
+        'about_type' => 'venue',
+        'about_id' => $venue->id,
+        'status' => EnquiryStatus::Read,
+    ]);
+
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    Livewire::actingAs($staff)
+        ->test(EditEnquiry::class, ['record' => $enquiry->getRouteKey()])
+        ->callAction('forward_to_organiser')
+        ->assertNotified();
+
+    Mail::assertQueued(EnquiryForwardedMail::class, fn (EnquiryForwardedMail $mail): bool => $mail->hasTo('one@example.test')
+        && $mail->hasTo('two@example.test')
+        && $mail->copyEnquirer === true);
+    Mail::assertQueued(EnquiryForwardedMail::class, 1);
+});
+
 it('tells staff when a range has no email', function () {
     Mail::fake();
 
@@ -344,8 +393,7 @@ it('shows the enquiry email on the staff range form', function () {
     $this->actingAs($staff)
         ->get(VenueResource::getUrl('edit', ['record' => $venue]))
         ->assertOk()
-        ->assertSee('Enquiry email')
-        ->assertSee('Listing enquiries are sent here.');
+        ->assertSee('Enquiry email');
 });
 
 it('hides the range enquiry email on the public page', function () {

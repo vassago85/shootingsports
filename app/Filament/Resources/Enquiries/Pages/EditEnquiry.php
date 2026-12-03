@@ -62,20 +62,23 @@ class EditEnquiry extends EditRecord
                 ->modalDescription(function (): string {
                     /** @var Enquiry $enquiry */
                     $enquiry = $this->getRecord();
-                    $organiser = EnquiryListingContact::address($enquiry) ?? '—';
+                    $organisers = EnquiryListingContact::addresses($enquiry);
+                    $recipients = $organisers === [] ? '—' : implode(', ', $organisers);
                     $enquirer = trim((string) $enquiry->email);
+                    $enquirerKey = strtolower($enquirer);
+                    $organiserKeys = array_map('strtolower', $organisers);
 
-                    return $enquirer !== '' && strcasecmp($enquirer, $organiser) !== 0
-                        ? "Send this enquiry to {$organiser} and copy {$enquirer}."
-                        : "Send this enquiry to {$organiser}.";
+                    return $enquirer !== '' && ! in_array($enquirerKey, $organiserKeys, true)
+                        ? "Send this enquiry to {$recipients} and copy {$enquirer}."
+                        : "Send this enquiry to {$recipients}.";
                 })
                 ->modalSubmitActionLabel('Forward')
                 ->action(function (): void {
                     /** @var Enquiry $enquiry */
                     $enquiry = $this->getRecord();
-                    $organiser = EnquiryListingContact::address($enquiry);
+                    $organisers = EnquiryListingContact::addresses($enquiry);
 
-                    if ($organiser === null) {
+                    if ($organisers === []) {
                         Notification::make()
                             ->title('No organiser email on file.')
                             ->danger()
@@ -84,7 +87,7 @@ class EditEnquiry extends EditRecord
                         return;
                     }
 
-                    Mail::to($organiser)->queue(new EnquiryForwardedMail($enquiry, copyEnquirer: true));
+                    Mail::to($organisers)->queue(new EnquiryForwardedMail($enquiry, copyEnquirer: true));
 
                     Notification::make()->title('Enquiry forwarded.')->success()->send();
                 })
@@ -93,7 +96,7 @@ class EditEnquiry extends EditRecord
                     $enquiry = $this->getRecord();
 
                     return $enquiry->status !== EnquiryStatus::PendingConfirmation
-                        && EnquiryListingContact::address($enquiry) !== null
+                        && EnquiryListingContact::addresses($enquiry) !== []
                         && trim((string) $enquiry->email) !== '';
                 }),
             DeleteAction::make(),

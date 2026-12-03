@@ -28,11 +28,15 @@ class RecordEnquiryReply
         ])->save();
 
         $message = Mail::to($enquiry->email);
-        $organiser = EnquiryListingContact::address($enquiry);
-        $enquirer = trim((string) $enquiry->email);
+        $enquirerKey = strtolower(trim((string) $enquiry->email));
 
-        if (is_string($organiser) && $enquirer !== '' && strcasecmp($organiser, $enquirer) !== 0) {
-            $message->cc($organiser);
+        $cc = array_values(array_filter(
+            EnquiryListingContact::addresses($enquiry),
+            fn (string $email): bool => $enquirerKey === '' || strtolower($email) !== $enquirerKey,
+        ));
+
+        if ($cc !== []) {
+            $message->cc($cc);
         }
 
         $message->queue(new EnquiryReplyMail($enquiry, $reply));

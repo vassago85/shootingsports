@@ -18,11 +18,18 @@ use Illuminate\Support\Facades\Mail;
  */
 final class EnquiryListingContact
 {
-    public static function address(Enquiry $enquiry): ?string
+    /**
+     * Every contact address on the listing. Ranges can carry a comma-
+     * separated list (one range hosted by several clubs), so this is
+     * always a list, even for the single-email listing types.
+     *
+     * @return list<string>
+     */
+    public static function addresses(Enquiry $enquiry): array
     {
         $about = $enquiry->about;
 
-        $email = match (true) {
+        $raw = match (true) {
             $about instanceof Organisation => $about->email,
             $about instanceof Provider => $about->email,
             $about instanceof Venue => $about->email,
@@ -30,26 +37,46 @@ final class EnquiryListingContact
             default => null,
         };
 
-        if (! is_string($email)) {
-            return null;
+        if (! is_string($raw)) {
+            return [];
         }
 
-        $email = trim($email);
+        $seen = [];
+        $addresses = [];
 
-        return $email !== '' ? $email : null;
+        foreach (preg_split('/[\s,;]+/', $raw) ?: [] as $piece) {
+            $email = trim($piece);
+
+            if ($email === '') {
+                continue;
+            }
+
+            $key = strtolower($email);
+
+            if (isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            $addresses[] = $email;
+        }
+
+        return $addresses;
     }
 
     /**
-     * Send the listing copy when there is a contact address, and always
-     * send the staff copy so the enquiry stays with Shooting Sports.
+     * Send the listing copy to every contact address, and always send
+     * the staff copy so the enquiry stays with Shooting Sports.
      */
     public static function deliver(Enquiry $enquiry, Mailable $listingMail, Mailable $staffMail): void
     {
-        $listingEmail = self::address($enquiry);
+        $listingEmails = self::addresses($enquiry);
 
-        if ($listingEmail !== null) {
-            Mail::to($listingEmail)->queue(clone $listingMail);
+        foreach ($listingEmails as $email) {
+            Mail::to($email)->queue(clone $listingMail);
         }
+
+        $listingKeys = array_map('strtolower', $listingEmails);
 
         $staffEmails = User::query()
             ->where('is_staff', true)
@@ -61,7 +88,7 @@ final class EnquiryListingContact
                 continue;
             }
 
-            if ($listingEmail !== null && strcasecmp($email, $listingEmail) === 0) {
+            if (in_array(strtolower($email), $listingKeys, true)) {
                 continue;
             }
 

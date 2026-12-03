@@ -60,9 +60,9 @@ class EnquiryForwardedMail extends Mailable implements ShouldQueue
             return [];
         }
 
-        $organiserEmail = EnquiryListingContact::address($this->enquiry);
+        $organiserKeys = array_map('strtolower', EnquiryListingContact::addresses($this->enquiry));
 
-        if (is_string($organiserEmail) && strcasecmp($organiserEmail, $enquirerEmail) === 0) {
+        if (in_array(strtolower($enquirerEmail), $organiserKeys, true)) {
             return [];
         }
 
