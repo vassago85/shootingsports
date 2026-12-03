@@ -66,6 +66,7 @@ it('keeps the duplicate photos and profile when the listed range has none', func
         'name' => 'Listed Range',
         'description' => null,
         'website_url' => null,
+        'email' => null,
         'image_paths' => null,
         'logo_path' => null,
         'max_distance_m' => null,
@@ -78,6 +79,7 @@ it('keeps the duplicate photos and profile when the listed range has none', func
         'name' => 'Listed Range Duplicate',
         'description' => 'On the farm Onbekend.',
         'website_url' => 'https://wattlespring.co.za',
+        'email' => 'range@example.test',
         'image_paths' => ['range-images/wattlespring-restaurant.png'],
         'logo_path' => 'range-logos/wattlespring-logo.png',
         'max_distance_m' => 100,
@@ -92,6 +94,7 @@ it('keeps the duplicate photos and profile when the listed range has none', func
 
     expect($primary->description)->toBe('On the farm Onbekend.')
         ->and($primary->website_url)->toBe('https://wattlespring.co.za')
+        ->and($primary->email)->toBe('range@example.test')
         ->and($primary->image_paths)->toBe(['range-images/wattlespring-restaurant.png'])
         ->and($primary->logo_path)->toBe('range-logos/wattlespring-logo.png')
         ->and($primary->max_distance_m)->toBe(100)

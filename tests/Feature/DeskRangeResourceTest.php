@@ -158,5 +158,6 @@ it('serves the Venues edit page for the owner\'s own range', function () {
 
     $this->actingAs($owner)
         ->get(VenueResource::getUrl('edit', ['record' => $range]))
-        ->assertOk();
+        ->assertOk()
+        ->assertSee('Enquiry email');
 });

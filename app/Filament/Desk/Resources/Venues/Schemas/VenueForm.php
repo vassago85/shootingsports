@@ -38,6 +38,11 @@ class VenueForm
                             ->default(VenueAccess::MembersOnly)
                             ->required()
                             ->helperText('Public = anyone can shoot here. Members only = ticket of membership required. Guest = book ahead.'),
+                        TextInput::make('email')
+                            ->label('Enquiry email')
+                            ->email()
+                            ->helperText('Listing enquiries are sent here. Not shown on the public page.')
+                            ->columnSpanFull(),
                         TextInput::make('website_url')
                             ->url()
                             ->prefixIcon('heroicon-o-link')

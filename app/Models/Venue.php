@@ -36,7 +36,7 @@ use Illuminate\Support\Str;
     'slug', 'name', 'province', 'town', 'metro', 'lat', 'lng', 'address',
     'geocode_source', 'geocoded_at',
     'max_distance_m', 'bay_count', 'access', 'day_fee_cents', 'facilities',
-    'description', 'website_url', 'notes', 'image_paths', 'logo_path', 'tier', 'status', 'verification_state', 'last_verified_at',
+    'description', 'website_url', 'email', 'notes', 'image_paths', 'logo_path', 'tier', 'status', 'verification_state', 'last_verified_at',
     'verification_token', 'claimed_by', 'source',
 ])]
 class Venue extends Model

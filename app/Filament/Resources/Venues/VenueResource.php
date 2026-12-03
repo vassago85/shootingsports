@@ -143,11 +143,16 @@ class VenueResource extends Resource
                     ->numeric(),
                 Textarea::make('description')
                     ->label('About')
-                    ->helperText('Public profile on the range page. Leave contact emails in notes.')
+                    ->helperText('Public profile on the range page.')
                     ->columnSpanFull(),
                 TextInput::make('website_url')
                     ->label('Website')
                     ->url()
+                    ->columnSpanFull(),
+                TextInput::make('email')
+                    ->label('Enquiry email')
+                    ->email()
+                    ->helperText('Listing enquiries are sent here. Not shown on the public page.')
                     ->columnSpanFull(),
                 Textarea::make('facilities')
                     ->columnSpanFull(),

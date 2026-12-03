@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Organisation;
 use App\Models\Provider;
 use App\Models\User;
+use App\Models\Venue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
 
@@ -24,6 +25,7 @@ final class EnquiryListingContact
         $email = match (true) {
             $about instanceof Organisation => $about->email,
             $about instanceof Provider => $about->email,
+            $about instanceof Venue => $about->email,
             $about instanceof Event => $about->organiserEmail(),
             default => null,
         };
