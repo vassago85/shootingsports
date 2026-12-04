@@ -26,6 +26,7 @@ class ClubMemberForm
         return $schema
             ->components([
                 Section::make('Member')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('organisation_id')
@@ -67,6 +68,7 @@ class ClubMemberForm
                     ]),
 
                 Section::make('Membership status')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('status')
@@ -79,6 +81,7 @@ class ClubMemberForm
                     ]),
 
                 Section::make('Emergency contact')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('emergency_contact_name')->maxLength(120),
@@ -87,11 +90,13 @@ class ClubMemberForm
 
                 Section::make('Club custom fields')
                     ->description('Extra fields configured on this club. Only visible once a club with custom fields is picked.')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->visible(fn ($get, ?ClubMember $record): bool => self::clubHasCustomFields($get('organisation_id') ?? $record?->organisation_id))
                     ->schema(fn ($get, ?ClubMember $record): array => self::customFieldComponents($get('organisation_id') ?? $record?->organisation_id)),
 
                 Section::make('Notes')
+                    ->columnSpanFull()
                     ->schema([
                         Textarea::make('notes')
                             ->rows(4)
