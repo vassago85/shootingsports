@@ -1,20 +1,12 @@
   @include('presentations.partials.payment-flow', ['audience' => $audience])
 
-  <section class="slide" data-notes="We are the only Paystack merchant. The club is a subaccount: a settlement instruction, not a Paystack login. Money goes to their bank. We do not hold it and pay it on. Shooters can pay on the site only after staff mark the payout account Active. A bank change after that goes through the contact form on the site.">
-    <p class="eyebrow">How you get paid</p>
-    <h2>How it is set up.</h2>
+  <section class="slide" data-notes="This is the activation gate. We are the only Paystack merchant; the club is a settlement subaccount, not its own Paystack login. Before shooters can pay here, the payout account has to pass Paystack's name-match check and be marked Active by staff. A bank change after that goes through the contact form on the site.">
+    <p class="eyebrow">Before you take payment</p>
+    <h2>Activate before entries open.</h2>
     <div class="grid cards-4">
       <article class="card">
         <h3>One merchant</h3>
         <p>ShootingSports is the Paystack merchant. The club does not need its own Paystack login.</p>
-      </article>
-      <article class="card">
-        <h3>Your bank</h3>
-        <p>A payout account is a settlement instruction. It tells Paystack which bank account to settle into.</p>
-      </article>
-      <article class="card">
-        <h3>Straight through</h3>
-        <p>An entry fee paid on this site settles to your account. We do not take the money first and forward it.</p>
       </article>
       <article class="card">
         <h3>Before it is live</h3>
@@ -34,7 +26,6 @@
           <div class="fact"><span>Local card</span><p>2.9% + R1, excluding VAT. The R1 is waived under R10.</p></div>
           <div class="fact"><span>EFT</span><p>Capitec Pay and Ozow: 2%, no flat fee, excluding VAT.</p></div>
           <div class="fact"><span>Foreign</span><p>3.1% + R1, excluding VAT. Settled in rand.</p></div>
-          <div class="fact"><span>Payout</span><p>Paystack settles the bank on their standard cycle.</p></div>
         </div>
       </div>
       <article class="card">

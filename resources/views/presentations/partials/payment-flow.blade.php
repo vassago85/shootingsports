@@ -17,7 +17,6 @@
 <section class="slide" data-notes="This is the picture of where the money actually goes. Three cards, two arrows, zero platform commission. The shooter pays on the match page; Paystack processes it and keeps their fee; the rest settles straight to the organiser's registered bank account. We never hold the money.">
   <p class="eyebrow">Payment flow</p>
   <h2>Your money stays yours.</h2>
-  <p class="lede">An entry fee paid on ShootingSports settles straight through Paystack to your club's own bank account. We are not a middleman that takes the money and forwards it.</p>
 
   <div class="flow">
     <div class="flow-step">
@@ -43,6 +42,4 @@
       <b>0%</b>
     </div>
   </div>
-
-  <p class="fine">Paystack settles on their standard South Africa cycle. Payouts only run once staff mark your payout account Active.</p>
 </section>

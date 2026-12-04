@@ -125,7 +125,7 @@
     <div class="grid cards-6">
       <article class="card"><x-ss-icon name="calendar-check" /><h3>Publish</h3><p>Create and publish a match with date, venue, sport and divisions.</p></article>
       <article class="card"><x-ss-icon name="receipt" /><h3>Fees</h3><p>Set an entry fee per division. Each entry snapshots the amount.</p></article>
-      <article class="card"><x-ss-icon name="credit-card" /><h3>Entries</h3><p>Shooters register and pay through the match page, or on-site on the day.</p></article>
+      <article class="card"><x-ss-icon name="credit-card" /><h3>Entries</h3><p>Shooters register and pay through the match page. Fees settle straight to the club.</p></article>
       <article class="card"><x-ss-icon name="shield-check" /><h3>Capacity</h3><p>Mark a match full and the Enter button suppresses on the public page.</p></article>
       <article class="card"><x-ss-icon name="envelope" /><h3>Updates</h3><p>Edit a match once; followers who saved it get a change alert.</p></article>
       <article class="card"><x-ss-icon name="users" /><h3>Participants</h3><p>One list, searchable, with payment status and division.</p></article>
@@ -137,11 +137,10 @@
     <p class="eyebrow">Match day</p>
     <h2>Focus on running the event.</h2>
     <p class="lede">Give your match directors access to the information they need before, during and after a match.</p>
-    <div class="grid cards-4">
-      <article class="card"><h3>Participant list</h3><p>Entries, payment status and division at a glance.</p></article>
-      <article class="card"><h3>On-site entries</h3><p>Take registrations on the day without leaving the Desk.</p></article>
-      <article class="card"><h3>Attendance</h3><p>Confirm a shooter attended with one click; bulk-confirm a whole squad.</p></article>
-      <article class="card"><h3>Offline scoring</h3><p>DeadCenter offline scoring for supported event formats, with sync back when you reconnect.</p></article>
+    <div class="grid cards-6">
+      <article class="card"><x-ss-icon name="cursor-arrow-ripple" /><h3>On-site entries</h3><p>Take registrations on the day without leaving the Desk.</p></article>
+      <article class="card"><x-ss-icon name="check-circle" /><h3>Attendance</h3><p>Confirm a shooter attended with one click; bulk-confirm a whole squad.</p></article>
+      <article class="card"><x-ss-icon name="chart-bar" /><h3>Offline scoring</h3><p>DeadCenter offline scoring for supported event formats, with sync back when you reconnect.</p></article>
     </div>
     <p class="fine">DeadCenter integration covers the disciplines it formally supports. Scoring for other formats remains your club's existing process.</p>
   </section>

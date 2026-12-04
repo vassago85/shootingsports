@@ -100,37 +100,26 @@
     </div>
   </section>
 
-  {{-- 7. Match day. ------------------------------------------ --}}
-  <section class="slide" data-notes="Match day is when the admin needs to disappear. On-site registration, attendance in one click, DeadCenter for supported disciplines. Do not imply every sport is covered by DeadCenter — qualify.">
-    <p class="eyebrow">Match day</p>
-    <h2>Spend match day running the event.</h2>
-    <p class="lede">Keep registrations, participant information and match-day administration connected.</p>
-    <div class="grid cards-4">
-      <article class="card"><h3>On-site entries</h3><p>Register walk-ups from the Desk without a monthly subscription.</p></article>
-      <article class="card"><h3>One list</h3><p>Entries from online registration and on-site walk-ups appear together.</p></article>
-      <article class="card"><h3>Attendance</h3><p>Confirm who turned up, individually or in bulk.</p></article>
-      <article class="card"><h3>Offline scoring</h3><p>DeadCenter runs without a signal, syncing when you reconnect — for supported formats.</p></article>
-    </div>
-    <p class="fine">DeadCenter integration covers the disciplines it formally supports. Verify the supported scoring formats before publicising this on a specific event.</p>
-  </section>
-
-  {{-- 8. Finish the event properly. -------------------------- --}}
-  <section class="slide" data-notes="Upload results, confirm attendance, log entries land on each matched shooter's /me/log. The event does not end with the last shot — the record it leaves behind is what shooters value.">
+  {{-- 7. Finish the event properly. -------------------------- --}}
+  <section class="slide" data-notes="Match day runs on the entries desk you have already seen. The thing that carries after the last shot is the record. Upload results, confirm attendance, every matched shooter lands on their /me/log. DeadCenter is the offline scoring option for supported formats.">
     <p class="eyebrow">Finish the event properly</p>
     <h2>The event doesn't end with the last shot.</h2>
     <p class="lede">Upload your results and confirm attendance so participants retain an accurate record of their involvement.</p>
-    <div class="grid cards-4">
+    <div class="grid cards-6">
       <article class="card"><x-ss-icon name="receipt" /><h3>Results CSV</h3><p>Download the template, drag your sheet onto the Results tab in the Desk.</p></article>
       <article class="card"><x-ss-icon name="check-circle" /><h3>Director-confirmed</h3><p>Every matched shooter lands on their /me/log with your confirmation stamped on it.</p></article>
       <article class="card"><x-ss-icon name="clipboard-check" /><h3>Attendance without a score</h3><p>Shooters who did not finish on the sheet can still be ticked attended.</p></article>
       <article class="card"><x-ss-icon name="trophy" /><h3>Idempotent</h3><p>Re-upload the sheet to correct a row; no duplicates, no orphaned logs.</p></article>
+      <article class="card"><x-ss-icon name="chart-bar" /><h3>Offline scoring</h3><p>DeadCenter runs without a signal, syncing when you reconnect — for supported formats.</p></article>
+      <article class="card"><x-ss-icon name="arrow-right" /><h3>Carries forward</h3><p>Confirmed participation stays on the shooter's log and feeds dedicated-status exports where supported.</p></article>
     </div>
+    <p class="fine">DeadCenter integration covers the disciplines it formally supports. Verify the supported scoring formats before publicising it on a specific event.</p>
   </section>
 
-  {{-- 9. Payments + settlement. ------------------------------ --}}
+  {{-- 8. Payments + settlement. ------------------------------ --}}
   @include('presentations.partials.settlement', ['audience' => 'organisers'])
 
-  {{-- 10. Per-participant pricing table. --------------------- --}}
+  {{-- 9. Per-participant pricing table. ---------------------- --}}
   <section class="slide slide--forest" data-notes="The once-off becomes smaller per participant as the event grows. R1 000 across 100 shooters is R10 per head. Then open the calculator for custom numbers. Paystack is additional.">
     <p class="eyebrow">Per-participant cost</p>
     <h2>One event. One fee.</h2>
@@ -152,7 +141,7 @@
     <p class="fine" style="color:var(--control)">Paystack processing is additional: 2.9% + R1 per transaction, excluding VAT. Remaining revenue is not profit — it excludes your event's other expenses.</p>
   </section>
 
-  {{-- 11. Worked example + calculator. ----------------------- --}}
+  {{-- 10. Worked example + calculator. ----------------------- --}}
   <section class="slide" data-notes="This is the worked example from the brief. 100 participants, R650 entry. Unlock is R1 000, Paystack is R1 985, total is R2 985 — about 4.59% of entry revenue. Adjust live on the calculator.">
     <p class="eyebrow">A worked example</p>
     <h2>See what it costs your event.</h2>
@@ -160,7 +149,7 @@
     @include('presentations.partials.calculator-event')
   </section>
 
-  {{-- 12. Comparison matrix. --------------------------------- --}}
+  {{-- 11. Comparison matrix. --------------------------------- --}}
   <section class="slide slide--scroll" data-notes="This is the full comparison between Free listing, Event unlock and Club subscription. Walk the rows that matter for the audience in the room — do not read every line. Entitlements are pulled from config, not invented.">
     <p class="eyebrow">Choose what works</p>
     <h2>From a single event to an entire club.</h2>
@@ -168,7 +157,7 @@
     @include('presentations.partials.comparison')
   </section>
 
-  {{-- 13. Closing CTA. --------------------------------------- --}}
+  {{-- 12. Closing CTA. --------------------------------------- --}}
   <section class="slide slide--forest" data-notes="Close on the ask. Publish the event this week. The once-off is only if they want entries taken on the platform. Point clubs to the club deck.">
     <img class="logo" src="/ShootingSports-media-pack/logos/horizontal/ShootingSports-horizontal-reversed.png" alt="ShootingSports">
     <div class="grow">
