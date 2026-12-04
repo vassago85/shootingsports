@@ -122,6 +122,7 @@ class OrganisationPayoutAccountResource extends Resource
         return $schema
             ->components([
                 Section::make('Club')
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('organisation_id')
                             ->label('Club')
@@ -142,6 +143,7 @@ class OrganisationPayoutAccountResource extends Resource
                     ]),
 
                 Section::make('Bank account')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('account_holder_name')
@@ -185,6 +187,7 @@ class OrganisationPayoutAccountResource extends Resource
                     ]),
 
                 Section::make('KYC document')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('document_type')
