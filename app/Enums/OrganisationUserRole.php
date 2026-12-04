@@ -39,4 +39,16 @@ enum OrganisationUserRole: string implements HasLabel
     {
         return [self::Admin, self::Secretary];
     }
+
+    /**
+     * Roles that may enrol or edit the club's Paystack settlement
+     * account. Bank details sit here, so only the club Admin — not
+     * secretaries, editors or match directors — may touch them.
+     *
+     * @return list<self>
+     */
+    public static function canManagePayouts(): array
+    {
+        return [self::Admin];
+    }
 }

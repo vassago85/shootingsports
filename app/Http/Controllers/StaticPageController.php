@@ -26,6 +26,13 @@ class StaticPageController extends Controller
         return view('public.static.terms');
     }
 
+    public function payoutTerms(): View
+    {
+        return view('public.static.payout-terms', [
+            'termsVersion' => (string) config('paystack.terms_version'),
+        ]);
+    }
+
     public function embedDocs(): View
     {
         return view('public.static.embed');

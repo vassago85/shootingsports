@@ -525,6 +525,37 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /**
+     * Only a club Admin (or staff) may enrol or edit the Paystack
+     * settlement account. Bank details sit on the payout account, so
+     * secretaries, editors and match directors do not qualify.
+     */
+    public function canManageOrganisationPayouts(Organisation $organisation): bool
+    {
+        if ($this->is_staff) {
+            return true;
+        }
+
+        return $this->holdsOrganisationRole($organisation, OrganisationUserRole::canManagePayouts());
+    }
+
+    /**
+     * Does this user hold at least one Admin seat on any club? Used by
+     * the Desk payout account resource's canViewAny gate — it only
+     * decides whether the nav item is visible; the per-record policy
+     * still checks the specific organisation. Mirrors the shape of
+     * {@see self::holdsAnyMemberManagingRole()} for consistency.
+     */
+    public function holdsAnyPayoutManagingRole(): bool
+    {
+        return $this->organisationMemberships()
+            ->whereIn('role', array_map(
+                fn (OrganisationUserRole $role): string => $role->value,
+                OrganisationUserRole::canManagePayouts(),
+            ))
+            ->exists();
+    }
+
+    /**
      * Match director or club admin of this organisation, or the person
      * recorded as its owner. Editors, secretaries, pending seats, and
      * a match-director flag with no seat on this club do not qualify.

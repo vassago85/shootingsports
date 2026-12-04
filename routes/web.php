@@ -290,8 +290,11 @@ Route::post('/enquiries/thread/{token}', [EnquiryController::class, 'reply'])
     ->middleware('throttle:10,1')
     ->name('enquiries.thread.reply');
 Route::get('/claim', [StaticPageController::class, 'claim'])->name('claim');
+Route::view('/presentations/clubs', 'presentations.clubs')->name('presentations.clubs');
+Route::view('/presentations/organisers', 'presentations.organisers')->name('presentations.organisers');
 Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
+Route::get('/payout-terms', [StaticPageController::class, 'payoutTerms'])->name('payout-terms');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/sitemaps/{type}-{page}.xml', [SitemapController::class, 'chunk'])

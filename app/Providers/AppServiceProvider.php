@@ -16,6 +16,7 @@ use App\Models\HuntingProperty;
 use App\Models\Listing;
 use App\Models\MagazineIssue;
 use App\Models\Organisation;
+use App\Models\OrganisationPayoutAccount;
 use App\Models\Outfitter;
 use App\Models\Provider;
 use App\Models\QuoteRequest;
@@ -25,6 +26,7 @@ use App\Models\User;
 use App\Models\Venue;
 use App\Policies\ClubMemberPolicy;
 use App\Policies\EventPolicy;
+use App\Policies\OrganisationPayoutAccountPolicy;
 use App\Policies\OrganisationPolicy;
 use App\Services\Geocoding\Geocoder;
 use App\Services\Geocoding\NominatimGeocoder;
@@ -200,6 +202,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ClubMember::class, ClubMemberPolicy::class);
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(Organisation::class, OrganisationPolicy::class);
+        Gate::policy(OrganisationPayoutAccount::class, OrganisationPayoutAccountPolicy::class);
 
         // Freemium gates. Every plan check in the codebase must resolve
         // through one of these — never compare $user->plan strings

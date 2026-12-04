@@ -31,4 +31,19 @@ return [
 
     'approval_stale_hours' => (int) env('PAYSTACK_APPROVAL_STALE_HOURS', 48),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Payout terms version
+    |--------------------------------------------------------------------------
+    |
+    | The text of /payout-terms that a club admin accepts during the
+    | self-service subaccount wizard. Stored on
+    | organisation_payout_accounts.terms_version so the exact bytes
+    | they saw can be reproduced from the git history of the Blade view.
+    | Bump this whenever the terms Blade changes materially.
+    |
+    */
+
+    'terms_version' => env('PAYSTACK_TERMS_VERSION', '2026-12-04'),
+
 ];
