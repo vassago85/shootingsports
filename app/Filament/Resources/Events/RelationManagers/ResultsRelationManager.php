@@ -192,7 +192,6 @@ class ResultsRelationManager extends RelationManager
                 Action::make('csvTemplate')
                     ->label('Download CSV template')
                     ->icon('heroicon-o-arrow-down-tray')
-                    ->color('gray')
                     ->action(fn (): StreamedResponse => response()->streamDownload(
                         function (): void {
                             $out = fopen('php://output', 'w');
