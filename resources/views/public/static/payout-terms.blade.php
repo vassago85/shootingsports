@@ -4,7 +4,7 @@
             <div class="wrap">
                 <p class="label">Legal</p>
                 <h1>Payout terms</h1>
-                <p>Version: <code>{{ $termsVersion }}</code>. Questions: <a href="mailto:hello@shootingsports.co.za">hello@shootingsports.co.za</a>.</p>
+                <p>Version: <code>{{ $termsVersion }}</code>. Questions? <a href="{{ route('contact') }}">Send us an enquiry.</a></p>
             </div>
         </section>
 

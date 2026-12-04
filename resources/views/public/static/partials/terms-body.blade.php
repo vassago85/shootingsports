@@ -72,7 +72,7 @@
                 <p>We may rate-limit, block, or remove content to protect the service and users.</p>
 
                 <h2>10. Reporting and takedown</h2>
-                <p>Report inaccurate, unsafe, or unlawful listings to <a href="mailto:hello@shootingsports.co.za">hello@shootingsports.co.za</a> (or use any in-product report action if provided). We will review in good faith and may remove or amend listings. This is not a commitment to any specific response time.</p>
+                <p>Report inaccurate, unsafe, or unlawful listings via the <a href="{{ route('contact') }}">website contact form</a> (or use any in-product report action if provided). We will review in good faith and may remove or amend listings. This is not a commitment to any specific response time.</p>
 
                 <h2>11. Intellectual property</h2>
                 <p>Site design, branding, software, and our original compilation of the register are owned by us or our licensors. You may not copy the database wholesale for a competing product. Individual clubs and organisers retain their rights in their own names, logos, and materials they supply.</p>
@@ -107,8 +107,8 @@
                     <li>in the mobile app: Me &rarr; Delete account;</li>
                     <li>on the website: <code>/me/settings</code> &rarr; Delete account.</li>
                 </ul>
-                <p>Both routes do the same thing. Your profile, saved matches, follows, attendance log, device tokens, and personal access tokens are hidden immediately and you are signed out. A scheduled job then hard-deletes every row thirty (30) days later. Within that thirty-day window you can email <a href="mailto:hello@shootingsports.co.za">hello@shootingsports.co.za</a> from the same address to restore the account; after the purge the data is gone and cannot be restored.</p>
-                <p>If you manage a club, shop, range, or are an approved match director, you must hand those listings over to another owner or to us before you can delete your account. The app and the website block the delete action with the list of items to transfer. Email <a href="mailto:hello@shootingsports.co.za">hello@shootingsports.co.za</a> if you need staff to take the hand-over.</p>
+                <p>Both routes do the same thing. Your profile, saved matches, follows, attendance log, device tokens, and personal access tokens are hidden immediately and you are signed out. A scheduled job then hard-deletes every row thirty (30) days later. Within that thirty-day window you can <a href="{{ route('contact') }}">send us an enquiry</a> to restore the account; after the purge the data is gone and cannot be restored.</p>
+                <p>If you manage a club, shop, range, or are an approved match director, you must hand those listings over to another owner or to us before you can delete your account. The app and the website block the delete action with the list of items to transfer. <a href="{{ route('contact') }}">Send us an enquiry</a> if you need staff to take the hand-over.</p>
                 <p>We may suspend or terminate access for breach of these Terms or risk to the platform.</p>
                 <p>Some records may be retained after deletion where South African law requires &mdash; for example invoice and tax records for a past Pro subscription or a Paystack entry payment. Those are kept only for the relevant retention period and are not used for any other purpose.</p>
 

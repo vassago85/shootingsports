@@ -4,7 +4,7 @@
             <div class="wrap">
                 <p class="label">Legal</p>
                 <h1>Terms of Use</h1>
-                <p>Last updated: 25 November 2026. Questions: <a href="mailto:hello@shootingsports.co.za">hello@shootingsports.co.za</a>.</p>
+                <p>Last updated: 25 November 2026. Questions? <a href="{{ route('contact') }}">Send us an enquiry.</a></p>
             </div>
         </section>
 

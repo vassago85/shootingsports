@@ -39,6 +39,26 @@ it('serves the same terms text on the public pages', function () {
         ->assertSee((string) config('paystack.terms_version'));
 });
 
+it('never promises an email address we do not run', function () {
+    foreach (['presentations.clubs', 'presentations.organisers', 'terms', 'payout-terms', 'privacy'] as $name) {
+        $response = $this->get(route($name))->assertOk();
+
+        expect($response->getContent())
+            ->not->toContain('hello@shootingsports.co.za')
+            ->and($response->getContent())
+            ->toContain(route('contact'));
+    }
+});
+
+it('does not claim Paystack KYCs the clubs', function () {
+    $body = $this->get(route('payout-terms'))->assertOk()->getContent();
+
+    expect($body)
+        ->toContain('Business-identity verification sits with us, not with Paystack')
+        ->and($body)->not->toContain('KYC checks pass')
+        ->and($body)->not->toContain('valid KYC document');
+});
+
 it('keeps both decks open when the coming-soon gate is on', function () {
     config()->set('coming-soon.enabled', true);
 

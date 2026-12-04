@@ -1,4 +1,4 @@
-  <section class="slide" data-notes="We are the only Paystack merchant. The club is a subaccount: a settlement instruction, not a Paystack login. Money goes to their bank. We do not hold it and pay it on. Shooters can pay on the site only after staff mark the payout account Active. A bank change after that goes through hello@shootingsports.co.za.">
+  <section class="slide" data-notes="We are the only Paystack merchant. The club is a subaccount: a settlement instruction, not a Paystack login. Money goes to their bank. We do not hold it and pay it on. Shooters can pay on the site only after staff mark the payout account Active. A bank change after that goes through the contact form on the site.">
     <p class="eyebrow">Paystack</p>
     <h2>The club is a subaccount. The money settles to the club.</h2>
     <div class="grid cards-4">
@@ -16,7 +16,7 @@
       </article>
       <article class="card">
         <h3>Before it is live</h3>
-        <p>A club admin submits the bank details and a KYC document. Paystack checks them. Staff mark the account Active. Only then can shooters pay here.</p>
+        <p>A club admin submits bank details and an SA ID or CIPC number. Paystack confirms the account name and number match at the bank. Staff review and mark the account Active. Only then can shooters pay here.</p>
       </article>
     </div>
   </section>

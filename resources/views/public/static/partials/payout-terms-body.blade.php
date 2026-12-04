@@ -12,20 +12,20 @@
                 <h2>2. Who may enrol</h2>
                 <ul>
                     <li>Only a user with the <strong>club Admin</strong> role on the organisation may create, edit, or submit the payout account.</li>
-                    <li>You must enter accurate bank details and a valid KYC document (SA ID for personal accounts, CIPC registration for business accounts). Paystack validates these with the bank before we accept the submission.</li>
+                    <li>You must enter accurate bank details and a valid document number (SA ID for personal accounts, CIPC registration for business accounts). Paystack runs a <strong>bank-account validation</strong> that confirms the account name and that the document number is on file at the bank for that account. Business-identity verification sits with us, not with Paystack.</li>
                     <li>By submitting, you confirm the bank account belongs to the club named on the organisation and that you are authorised to receive settlements into it.</li>
                 </ul>
 
                 <h2>3. How submissions are reviewed</h2>
                 <ul>
-                    <li>A submitted account moves to <strong>Pending approval</strong>. A staff member reviews the Paystack validation result and marks it <strong>Active</strong> when the KYC checks pass.</li>
+                    <li>A submitted account moves to <strong>Pending approval</strong>. A staff member reviews the Paystack bank-account validation result and marks the payout account <strong>Active</strong> when our own checks pass. Approval is at our discretion; the responsibility for knowing that the club is a genuine shooting club sits with us, not with Paystack.</li>
                     <li>Only once your account is Active can shooters pay for entries on the site.</li>
-                    <li>We may decline or delay approval if Paystack flags a mismatch, if the details on the KYC document do not match the organisation, or if anti-fraud checks require review.</li>
+                    <li>We may decline or delay approval if Paystack flags a bank-account mismatch, if the document number does not resolve to the account holder, or if our own anti-fraud checks require review.</li>
                 </ul>
 
                 <h2>4. Changing the bank account</h2>
                 <ul>
-                    <li>Once your payout account is Active you cannot change the bank details yourself. Email <a href="mailto:hello@shootingsports.co.za">hello@shootingsports.co.za</a> &mdash; a staff member will suspend the account so you can edit and resubmit.</li>
+                    <li>Once your payout account is Active you cannot change the bank details yourself. <a href="{{ route('contact') }}">Send us an enquiry via the website contact form</a> &mdash; a staff member will suspend the account so you can edit and resubmit.</li>
                     <li>This step exists so that a compromised desk login cannot silently redirect your club's settlements to a different bank account.</li>
                 </ul>
 
