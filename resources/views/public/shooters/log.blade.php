@@ -111,6 +111,11 @@
                                         @else
                                             {{ $entry->event_name_snapshot }}
                                         @endif
+                                        @if ($entry->isDirectorConfirmed())
+                                            <span class="director-tick" title="Confirmed by the organiser. Counts toward dedicated-status renewals." aria-label="Director confirmed">
+                                                ✓ Confirmed
+                                            </span>
+                                        @endif
                                     </td>
                                     <td>{{ $entry->discipline_name_snapshot ?? '—' }}</td>
                                     <td>{{ $entry->host_snapshot ?? '—' }}</td>

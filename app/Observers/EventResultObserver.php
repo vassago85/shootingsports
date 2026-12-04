@@ -2,9 +2,8 @@
 
 namespace App\Observers;
 
-use App\Models\AttendedEvent;
 use App\Models\EventResult;
-use Illuminate\Support\Carbon;
+use App\Services\AttendedEvents\SnapshotEventForShooter;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -39,33 +38,23 @@ class EventResultObserver
             return;
         }
 
-        $event = $result->event()->with(['venue', 'hostOrganisation'])->first();
+        $event = $result->event()->first();
 
         if ($event === null) {
             return;
         }
 
-        $actorId = Auth::id();
-        $confirmedAt = Carbon::now();
-
-        AttendedEvent::query()->updateOrCreate(
-            [
-                'user_id' => $result->user_id,
-                'event_id' => $event->id,
-            ],
-            [
+        SnapshotEventForShooter::upsertFor(
+            userId: $result->user_id,
+            event: $event,
+            actorId: Auth::id(),
+            extras: [
                 'discipline_id' => $result->discipline_id,
-                'event_name_snapshot' => $event->title,
-                'event_date' => $event->starts_at?->toDateString(),
                 'discipline_name_snapshot' => $result->discipline?->name,
-                'venue_snapshot' => $event->venue?->name,
-                'host_snapshot' => $event->hostOrganisation?->name,
                 'division' => $result->division,
                 'placing' => $result->placing,
                 'field_size' => $result->field_size,
                 'score' => $result->score,
-                'director_confirmed_at' => $confirmedAt,
-                'director_confirmed_by' => $actorId,
             ],
         );
     }
