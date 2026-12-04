@@ -141,6 +141,25 @@
     </ol>
   </section>
 
+  <section class="slide" data-notes="Three live Desk screens, not mock-ups. The register is where the secretary spends her time. Invoices has one button at the top-right — Issue annual batch — which creates every invoice in one shot. Reports is the summary the committee reads at the AGM. If they ask about the empty tabs in the sidebar, those are other clubs the account also runs.">
+    <p class="eyebrow">Inside the desk</p>
+    <h2>This is the desk, not a mock-up.</h2>
+    <div class="shots">
+      <figure>
+        <img src="/presentations/desk-members.png" alt="The members register in the Desk, showing status and category badges on every row">
+        <figcaption>The register</figcaption>
+      </figure>
+      <figure>
+        <img src="/presentations/desk-invoices.png" alt="The invoices list in the Desk, with the Issue annual batch button in the header">
+        <figcaption>Issue the batch</figcaption>
+      </figure>
+      <figure>
+        <img src="/presentations/desk-reports.png" alt="The membership reports page, with tiles for revenue, open invoices, renewals due and active members, and breakdowns by status and category">
+        <figcaption>What the committee reads</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="slide" data-notes="The free path is still a link to their own entry form. The subscription adds entries taken on ShootingSports, including on the day. The embed switches off if the subscription lapses.">
     <p class="eyebrow">Matches and your site</p>
     <h2>Your calendar, on your site</h2>
