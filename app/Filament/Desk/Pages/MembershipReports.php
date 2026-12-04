@@ -60,11 +60,31 @@ class MembershipReports extends Page
     }
 
     /**
+     * Counts align with what the Members table shows: an Active row
+     * whose expiry has passed is a Lapsed member here too, matching
+     * the badge the secretary sees next to the name. See
+     * {@see ClubMember::effectiveStatus()}.
+     *
      * @return array<string, int>
      */
     public function statusBreakdown(): array
     {
-        $rows = $this->baseMemberQuery()
+        $active = (int) $this->baseMemberQuery()->active()->count();
+        // `lapsed()` catches implicit (Active + past expiry) rows. The
+        // enum docblock calls out that Lapsed is derived, never stored
+        // — a direct `->where('status','lapsed')` fallback keeps the
+        // tally honest if a stray fixture or old migration ever writes
+        // one anyway.
+        $lapsed = (int) $this->baseMemberQuery()->lapsed()->count()
+            + (int) $this->baseMemberQuery()->where('status', ClubMemberStatus::Lapsed->value)->count();
+
+        $other = $this->baseMemberQuery()
+            ->whereIn('status', [
+                ClubMemberStatus::Applied->value,
+                ClubMemberStatus::Suspended->value,
+                ClubMemberStatus::Resigned->value,
+                ClubMemberStatus::Rejected->value,
+            ])
             ->selectRaw('status, COUNT(*) as c')
             ->groupBy('status')
             ->pluck('c', 'status')
@@ -72,19 +92,28 @@ class MembershipReports extends Page
 
         $out = [];
         foreach (ClubMemberStatus::cases() as $status) {
-            $out[$status->value] = (int) ($rows[$status->value] ?? 0);
+            $out[$status->value] = match ($status) {
+                ClubMemberStatus::Active => $active,
+                ClubMemberStatus::Lapsed => $lapsed,
+                default => (int) ($other[$status->value] ?? 0),
+            };
         }
 
         return $out;
     }
 
     /**
+     * Only truly-current members contribute to the "Active by category"
+     * panel — an expired-Active row is excluded, same as the status
+     * tile. Suspended members are a disciplinary pause and are not
+     * active for this breakdown.
+     *
      * @return array<string, int>
      */
     public function categoryBreakdown(): array
     {
         return $this->baseMemberQuery()
-            ->whereIn('status', [ClubMemberStatus::Active->value, ClubMemberStatus::Suspended->value])
+            ->active()
             ->selectRaw('category, COUNT(*) as c')
             ->groupBy('category')
             ->pluck('c', 'category')

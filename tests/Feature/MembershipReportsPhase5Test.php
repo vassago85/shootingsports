@@ -57,6 +57,68 @@ it('counts members by status for clubs the current admin manages only', function
         });
 });
 
+it('counts expired-Active members as Lapsed, matching the row badge', function () {
+    // Three truly-current members (status Active, expiry in the future).
+    ClubMember::factory()->count(3)->active()->create([
+        'organisation_id' => $this->club->id,
+    ]);
+
+    // Two members whose expiry is in the past but whose stored status
+    // is still Active. The Members table badge calls them Lapsed via
+    // ClubMember::effectiveStatus(); the report tiles used to miss
+    // this and double-count them as Active.
+    ClubMember::factory()->count(2)->create([
+        'organisation_id' => $this->club->id,
+        'status' => ClubMemberStatus::Active,
+        'expires_at' => now()->subMonth()->toDateString(),
+    ]);
+
+    ClubMember::factory()->applied()->create([
+        'organisation_id' => $this->club->id,
+    ]);
+
+    Livewire::test(MembershipReports::class)
+        ->call('statusBreakdown')
+        ->assertReturned(fn (array $b): bool => $b[ClubMemberStatus::Active->value] === 3
+            && $b[ClubMemberStatus::Lapsed->value] === 2
+            && $b[ClubMemberStatus::Applied->value] === 1);
+});
+
+it('leaves expired-Active members out of the Active-by-category breakdown', function () {
+    ClubMember::factory()->count(2)->active()->create([
+        'organisation_id' => $this->club->id,
+        'category' => ClubMemberCategory::Senior,
+    ]);
+    ClubMember::factory()->active()->create([
+        'organisation_id' => $this->club->id,
+        'category' => ClubMemberCategory::Junior,
+    ]);
+
+    // An expired-Active Senior must not pad the Senior count.
+    ClubMember::factory()->create([
+        'organisation_id' => $this->club->id,
+        'status' => ClubMemberStatus::Active,
+        'category' => ClubMemberCategory::Senior,
+        'expires_at' => now()->subMonth()->toDateString(),
+    ]);
+
+    // Applied and Suspended members are not "active" either.
+    ClubMember::factory()->applied()->create([
+        'organisation_id' => $this->club->id,
+        'category' => ClubMemberCategory::Senior,
+    ]);
+    ClubMember::factory()->create([
+        'organisation_id' => $this->club->id,
+        'status' => ClubMemberStatus::Suspended,
+        'category' => ClubMemberCategory::Junior,
+    ]);
+
+    Livewire::test(MembershipReports::class)
+        ->call('categoryBreakdown')
+        ->assertReturned(fn (array $b): bool => ($b[ClubMemberCategory::Senior->value] ?? 0) === 2
+            && ($b[ClubMemberCategory::Junior->value] ?? 0) === 1);
+});
+
 it('sums only paid-this-year invoices in the revenue tile', function () {
     $year = (int) CarbonImmutable::today()->year;
     $member = ClubMember::factory()->active()->create(['organisation_id' => $this->club->id]);

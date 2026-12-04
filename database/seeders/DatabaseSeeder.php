@@ -63,5 +63,11 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ],
         );
+
+        // One paid club with members across every lifecycle state,
+        // so the Desk screens have representative data for local
+        // demos, UI tours and deck screenshots. See the seeder for
+        // the full account list and naming convention.
+        $this->call(DeskShowcaseSeeder::class);
     }
 }
