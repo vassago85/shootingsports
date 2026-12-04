@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MembershipInvoiceStatus;
+use App\Enums\PaystackFeeBearer;
 use App\Models\MembershipInvoice;
 use App\Models\User;
 use App\Services\Paystack\PaystackClient;
@@ -42,15 +43,32 @@ class MembershipPaymentController extends Controller
                 ->with('status', 'This club is not accepting online payments right now.');
         }
 
+        // Member fees settle straight to the club's bank via its
+        // Paystack subaccount. Fail closed if the club has not
+        // finished setting the payout account up, so no money lands
+        // in the platform account by accident.
+        $organisation->loadMissing('payoutAccount');
+        $payoutAccount = $organisation->payoutAccount;
+        $subaccountCode = $payoutAccount?->paystack_subaccount_code;
+
+        if ($payoutAccount === null || ! $payoutAccount->acceptsOnlinePayments() || blank($subaccountCode)) {
+            return redirect()->route('my-memberships')
+                ->with('status', 'This club has not finished setting up online payments. Pay by EFT, or come back later.');
+        }
+
         try {
-            $init = $this->client->initializeOneOffTransaction(
+            $init = $this->client->initializeSplitTransaction(
                 email: (string) $user->email,
                 amountCents: (int) $invoice->amount_cents,
+                subaccountCode: (string) $subaccountCode,
+                transactionChargeCents: 0,
+                bearer: PaystackFeeBearer::Subaccount->value,
                 callbackUrl: route('paystack.callback'),
                 metadata: [
                     'purpose' => 'club_membership',
                     'invoice_id' => $invoice->id,
                     'user_id' => $user->id,
+                    'organisation_id' => $organisation->id,
                 ],
             );
         } catch (\Throwable $e) {

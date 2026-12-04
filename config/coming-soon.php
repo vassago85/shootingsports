@@ -78,6 +78,9 @@ return [
         'ical.discipline',
         'ical.organisation',
         'ical.event',
+        'membership.renewal.show',
+        'membership.renewal.renew',
+        'membership.renewal.resign',
     ],
 
     /*
@@ -121,6 +124,7 @@ return [
         'robots.txt',
         '.well-known/*',
         'paystack/*',
+        'membership/renewal/*',
         'email/unsubscribe/*',
         'enquiries/thread/*',
         'mockups/apps',

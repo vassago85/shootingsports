@@ -25,6 +25,7 @@ use App\Http\Controllers\MagazineReadController;
 use App\Http\Controllers\MapController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\MembershipPaymentController;
+use App\Http\Controllers\MembershipRenewalResponseController;
 use App\Http\Controllers\OrganisationController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\PlacementClickController;
@@ -446,6 +447,21 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/my-memberships/invoice/{invoice}/notify-eft', [MembershipPaymentController::class, 'notifyEftPaid'])
         ->name('my-memberships.notify-eft');
 });
+
+// Signed-URL landing for the renewal reminder email. Lets a member
+// renew or resign from their inbox without a Shooting Sports account;
+// the signature carries both identity and expiry. CSRF is skipped on
+// the POST actions (see bootstrap/app.php) because the URL signature
+// is itself the auth token.
+Route::get('/membership/renewal/{member}', [MembershipRenewalResponseController::class, 'show'])
+    ->middleware('signed')
+    ->name('membership.renewal.show');
+Route::post('/membership/renewal/{member}/renew', [MembershipRenewalResponseController::class, 'renew'])
+    ->middleware('signed')
+    ->name('membership.renewal.renew');
+Route::post('/membership/renewal/{member}/resign', [MembershipRenewalResponseController::class, 'resign'])
+    ->middleware('signed')
+    ->name('membership.renewal.resign');
 
 // Email preferences. Two unauthenticated endpoints (one-click
 // unsubscribe + resubscribe) that identify the user via a per-account

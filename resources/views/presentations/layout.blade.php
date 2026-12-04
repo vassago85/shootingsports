@@ -79,7 +79,8 @@
     margin-bottom: 28px;
   }
   .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .title-block { max-width: 16ch; }
+  .title-block { max-width: none; }
+  .title-block h1 { max-width: 14em; text-wrap: balance; }
   .grid { display: grid; gap: 16px; margin-top: 32px; }
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
   .grid-2 { grid-template-columns: 1.1fr 0.9fr; align-items: start; }

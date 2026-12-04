@@ -76,10 +76,14 @@ class MyMembershipDetails extends Component
 
     public function render(): View
     {
+        $organisation = $this->member->organisation;
+        $payoutAccount = $organisation?->payoutAccount;
+
         return view('livewire.my-membership-details', [
             'member' => $this->member,
             'invoices' => $this->member->invoices()->orderBy('period_start', 'desc')->get(),
-            'onlinePayEnabled' => (bool) $this->member->organisation?->membership_online_payments,
+            'onlinePayEnabled' => (bool) ($organisation?->membership_online_payments)
+                && (bool) $payoutAccount?->acceptsOnlinePayments(),
         ]);
     }
 

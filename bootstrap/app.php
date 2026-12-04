@@ -72,6 +72,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'paystack/webhook',
             'webhooks/revenuecat',
+            // Signed-URL POST actions for the membership renewal
+            // reminder. The signature is the auth token; members do
+            // not have a session when they click from their inbox.
+            'membership/renewal/*/renew',
+            'membership/renewal/*/resign',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -96,23 +96,49 @@
     </div>
   </section>
 
-  <section class="slide" data-notes="Membership year ends 31 December. Reminders go out 30, 14 and 7 days before expiry. After that date the member is marked lapsed. Online pay is a switch the club turns on. EFT stays available: the member marks that they have paid, and the secretary records it.">
+  <section class="slide" data-notes="Each card is a step. Register is the list. Fees are set per category. Reminders run themselves on a schedule. The last card is the whole point: the member answers the email with Renew or Resign, no secretary round-trip. Do not promise card-on-file auto-charge. We do not do that.">
     <p class="eyebrow">Members and money</p>
-    <h2>Renewals without the spreadsheet</h2>
-    <div class="grid grid-3">
+    <h2>Members, fees and renewals that run themselves</h2>
+    <div class="grid cards-4">
       <article class="card">
-        <h3>Register</h3>
-        <p>Admins and secretaries keep the member list on the desk. Shooters apply from the club page when you accept applications.</p>
+        <h3>The register</h3>
+        <p>Import your current members, add paper ones, and accept new applications from the club page. Status, category and expiry on every row.</p>
       </article>
       <article class="card">
-        <h3>The year</h3>
-        <p>Active membership runs to 31 December. Reminders go out before expiry. After that date the member is marked lapsed.</p>
+        <h3>Fees per category</h3>
+        <p>Senior, junior, pensioner, family, life, honorary. Set the price once; each invoice snapshots the amount so a later change does not rewrite history.</p>
       </article>
       <article class="card">
-        <h3>Getting paid</h3>
-        <p>Set a fee per category and issue the invoices. Members pay by Paystack where you switch that on, or mark an EFT for you to record.</p>
+        <h3>Reminders on a clock</h3>
+        <p>The scheduler emails every member 30, 14 and 7 days before their expiry. One email per threshold per cycle, resets when they renew. You do nothing.</p>
+      </article>
+      <article class="card">
+        <h3>Renew or resign, from the email</h3>
+        <p>The reminder has two buttons. <strong>Renew &amp; pay</strong> takes them to Paystack and settles straight to your bank. <strong>Not this year</strong> marks them Resigned and voids the invoice. The secretary sees the change either way.</p>
       </article>
     </div>
+  </section>
+
+  <section class="slide" data-notes="This is the yearly cycle in three beats. Issue the batch once. The scheduler does the three reminder emails. The member clicks Renew and pays, OR resigns. If they pay, the invoice is marked Paid and the member row renews itself. If they resign, the invoice is voided and the status change is audited.">
+    <p class="eyebrow">The annual cycle</p>
+    <h2>One click to issue. Then it runs.</h2>
+    <ol class="steps">
+      <li class="step">
+        <span class="num">01</span>
+        <h3>Issue the batch</h3>
+        <p>One Desk action. Every billable member gets an Issued invoice at their category fee, for the period you set.</p>
+      </li>
+      <li class="step">
+        <span class="num">02</span>
+        <h3>T-30 / T-14 / T-7</h3>
+        <p>The daily scheduler sends the three reminders. Each threshold fires once per cycle. You do not babysit a mail-merge.</p>
+      </li>
+      <li class="step">
+        <span class="num">03</span>
+        <h3>The member picks</h3>
+        <p>Renew &amp; pay: Paystack settles to your subaccount, the member is renewed automatically. Not this year: the invoice is voided, the status change is audited.</p>
+      </li>
+    </ol>
   </section>
 
   <section class="slide" data-notes="The free path is still a link to their own entry form. The subscription adds entries taken on ShootingSports, including on the day. The embed switches off if the subscription lapses.">
