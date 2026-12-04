@@ -1,4 +1,4 @@
-﻿<x-layouts.public title="Payout terms" description="How entry fees collected on shootingsports.co.za settle to your club's bank account via Paystack.">
+<x-layouts.public title="Payout terms" description="How entry fees collected on shootingsports.co.za settle to your club's bank account via Paystack.">
     <main id="main">
         <section class="page-hero">
             <div class="wrap">
