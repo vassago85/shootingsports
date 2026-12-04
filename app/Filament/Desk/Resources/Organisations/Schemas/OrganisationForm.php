@@ -191,10 +191,21 @@ class OrganisationForm
                                     ->required()
                                     ->distinct(),
                                 TextInput::make('amount_cents')
-                                    ->label('Amount (cents)')
+                                    ->label('Amount')
+                                    ->prefix('R')
                                     ->numeric()
+                                    ->inputMode('decimal')
+                                    ->step('0.01')
                                     ->minValue(0)
-                                    ->required(),
+                                    ->required()
+                                    ->helperText('What a member in this category pays per year.')
+                                    // Stored as cents; the form talks to a secretary
+                                    // in rand so the first person who means R600 does
+                                    // not type 600 and bill their club R6 a head.
+                                    ->formatStateUsing(fn (?int $state): ?string => $state === null
+                                        ? null
+                                        : number_format($state / 100, 2, '.', ''))
+                                    ->dehydrateStateUsing(fn (null|string|int|float $state): int => (int) round(((float) $state) * 100)),
                                 Toggle::make('active')
                                     ->inline(false)
                                     ->default(true),
