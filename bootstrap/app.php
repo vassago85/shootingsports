@@ -11,6 +11,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -83,6 +84,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Hostile Livewire probe: scrapers POST a crafted _startUpload
+        // against components that don't use WithFileUploads (the public
+        // upgrade-prompt sits on every page, so it's an easy target).
+        // Not a real user error — don't log it and don't dress it as a
+        // 500 that shows up in the proxy and GA as a "Something jammed"
+        // incident.
+        $exceptions->dontReport(MissingFileUploadsTraitException::class);
+        $exceptions->render(fn (MissingFileUploadsTraitException $e) => response('', 422));
 
         // A confirmation link is only valid for an hour. Once it expires
         // the signed middleware would otherwise show a bare 403, with no
