@@ -7,12 +7,14 @@ use App\Models\Discipline;
 use App\Models\Event;
 use App\Models\EventEntry;
 use App\Models\EventResult;
+use App\Services\EventResults\ImportEventResults;
 use App\Services\ImpactScoring\ImpactResultsImporter;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -20,7 +22,9 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResultsRelationManager extends RelationManager
 {
@@ -126,6 +130,78 @@ class ResultsRelationManager extends RelationManager
                                 );
                             });
                     }),
+                Action::make('uploadCsv')
+                    ->label('Upload CSV')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->modalHeading('Upload results CSV')
+                    ->modalDescription('One row per shooter. Columns: name, email, division, placing, field_size, score. Rows with an email that matches a Shooting Sports account link to that shooter and stamp their /me/log.')
+                    ->modalSubmitActionLabel('Import')
+                    ->schema(function (): array {
+                        $event = $this->getOwnerRecord();
+                        $fields = [
+                            FileUpload::make('file')
+                                ->label('CSV file')
+                                ->disk('local')
+                                ->directory('event-result-imports')
+                                ->preserveFilenames()
+                                ->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel'])
+                                ->required(),
+                        ];
+
+                        if ($event instanceof Event && $event->disciplines()->count() > 1) {
+                            $fields[] = Select::make('discipline_id')
+                                ->label('Sport')
+                                ->options(fn (): array => $event->disciplines()->orderBy('name')->pluck('name', 'disciplines.id')->all())
+                                ->required();
+                        }
+
+                        return $fields;
+                    })
+                    ->action(function (array $data, ImportEventResults $importer): void {
+                        $event = $this->getOwnerRecord();
+
+                        if (! $event instanceof Event) {
+                            return;
+                        }
+
+                        $path = storage_path('app/private/'.$data['file']);
+
+                        try {
+                            $result = $importer->handle(
+                                $event,
+                                $path,
+                                isset($data['discipline_id']) ? (int) $data['discipline_id'] : null,
+                            );
+                        } catch (ValidationException $exception) {
+                            Notification::make()
+                                ->title(implode(' ', array_merge(...array_values($exception->errors()))))
+                                ->danger()
+                                ->send();
+
+                            return;
+                        } finally {
+                            @unlink($path);
+                        }
+
+                        Notification::make()
+                            ->title('Results imported')
+                            ->body($result->summary())
+                            ->success()
+                            ->send();
+                    }),
+                Action::make('csvTemplate')
+                    ->label('Download CSV template')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->color('gray')
+                    ->action(fn (): StreamedResponse => response()->streamDownload(
+                        function (): void {
+                            $out = fopen('php://output', 'w');
+                            fputcsv($out, ImportEventResults::COLUMNS);
+                            fclose($out);
+                        },
+                        'event-results-template.csv',
+                        ['Content-Type' => 'text/csv'],
+                    )),
                 CreateAction::make()
                     ->label('Add a result')
                     ->form(self::fields()),

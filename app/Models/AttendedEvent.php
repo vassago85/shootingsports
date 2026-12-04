@@ -58,6 +58,15 @@ class AttendedEvent extends Model
                 return;
             }
 
+            // Director-confirmed rows come from a club secretary
+            // uploading an official results CSV, not from the shooter
+            // adding to their own log. Those are matches of record —
+            // we always keep them, regardless of the shooter's plan.
+            // The slot cap only guards self-added entries.
+            if ($entry->director_confirmed_at !== null) {
+                return;
+            }
+
             // Duplicate re-logs of the same DB-linked event are caught
             // by the unique index (user_id, event_id) — the observer
             // does not need to count them because those rows never

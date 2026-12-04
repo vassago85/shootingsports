@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Observers\EventResultObserver;
 use Database\Factories\EventResultFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'event_id', 'user_id', 'display_name', 'discipline_id',
     'division', 'placing', 'field_size', 'score',
 ])]
+#[ObservedBy([EventResultObserver::class])]
 class EventResult extends Model
 {
     /** @use HasFactory<EventResultFactory> */
