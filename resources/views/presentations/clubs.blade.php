@@ -1,234 +1,270 @@
 @extends('presentations.layout')
 
-@section('title', 'ShootingSports — for clubs')
+@section('title', 'ShootingSports for clubs')
+@section('description', 'A national register for South African shooting clubs. Membership, matches and payments in one Club Desk, with no transaction commission.')
 
 @section('slides')
-  <section class="slide slide--forest is-active" data-notes="Open with who you are, not the product list. ShootingSports is an independent register. Every club is listed on the same terms. You are not selling firearms and you are not a federation.">
+
+  {{-- 1. Hero. ----------------------------------------------- --}}
+  <section class="slide slide--forest is-active" data-notes="Open with who the club is to itself, not the product list. The club keeps its members, its matches and its money. ShootingSports does the administration around all three. Zero platform commission is the sentence they will remember.">
     <img class="logo" src="/ShootingSports-media-pack/logos/horizontal/ShootingSports-horizontal-reversed.png" alt="ShootingSports">
     <div class="grow">
       <p class="eyebrow">For clubs</p>
       <div class="title-block">
-        <h1>Your club on the national calendar</h1>
+        <h1>Your club.<br>Your members.<br>Your money.</h1>
       </div>
-      <p class="lede">One register for South African shooting sport. Your page, your matches, and a desk when you want to run members from it.</p>
+      <p class="lede">Everything your shooting club needs to manage its members, run its matches and grow its community — in one connected platform.</p>
+      <div class="price">
+        <b>R{{ \App\Support\PresentationPricing::clubMonthlyRand() }}</b>
+        <span>per month. 0% transaction commission. Direct settlements to your club.</span>
+      </div>
     </div>
     <p class="url"><a href="{{ route('home') }}">shootingsports.co.za</a></p>
   </section>
 
-  <section class="slide" data-notes="Stress neutral. Clubs worry this is one federation’s system. It is not. Rifle, handgun, shotgun and airgun, every province, same listing terms, free of charge. We do not sell or transfer firearms.">
-    <div class="top">
-      <p class="eyebrow">What it is</p>
-      <img class="logo" src="/ShootingSports-media-pack/logos/horizontal/ShootingSports-horizontal-on-light.png" alt="">
-    </div>
-    <h2>An independent register. Not a federation.</h2>
-    <div class="grid grid-2">
-      <p class="lede" style="margin-top:8px">ShootingSports brings disciplines, clubs, ranges and matches into one national calendar and directory. Every club and federation is listed on the same terms.</p>
-      <div class="facts">
-        <div class="fact"><span>Sports</span><p>Rifle, handgun, shotgun and airgun.</p></div>
-        <div class="fact"><span>Cover</span><p>Clubs, ranges and matches from every province.</p></div>
-        <div class="fact"><span>Limit</span><p>Not a dealer. No sales or transfers of firearms.</p></div>
+  {{-- 2. Before / after. ------------------------------------- --}}
+  <section class="slide" data-notes="Do not criticise clubs for how they work today. Acknowledge that committees are volunteers juggling five systems. The point is to show that one platform collapses all of that work into one Desk. Walk the two columns, not every bullet.">
+    <p class="eyebrow">Why clubs use it</p>
+    <h2>Spend more time running your club.<br>Less time administering it.</h2>
+    <p class="lede">Most club committees are volunteers managing membership spreadsheets, EFT confirmations, WhatsApp entries and manual reconciliation. ShootingSports brings these threads together.</p>
+    <div class="duo">
+      <div class="duo-col duo-col--before">
+        <h3>Before</h3>
+        <ul>
+          <li>Membership spreadsheets</li>
+          <li>Manual renewal reminders</li>
+          <li>EFT payment confirmations</li>
+          <li>WhatsApp match entries</li>
+          <li>Separate results files</li>
+          <li>Manual attendance records</li>
+          <li>Time-consuming reconciliation</li>
+        </ul>
+      </div>
+      <div class="duo-col duo-col--after">
+        <h3>With ShootingSports</h3>
+        <ul>
+          <li>Centralised membership records</li>
+          <li>Automated renewal reminders</li>
+          <li>Online payments direct to your club</li>
+          <li>Integrated match entries</li>
+          <li>Results and attendance management</li>
+          <li>Committee reporting</li>
+          <li>One Club Desk</li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <section class="slide" data-notes="This is the offer that needs no subscription. Public page, matches on the calendar, and a link out to whatever entry system they already use. New listings stay private until staff publish them. Do not promise the embed here. That is on the subscription.">
-    <p class="eyebrow">No subscription</p>
-    <h2>Already free for every club</h2>
+  {{-- 3. Free national listing. ------------------------------ --}}
+  <section class="slide" data-notes="This is the offer that needs no subscription. Public page, matches on the calendar, discovery by province and sport, enquiries, followers. A club does not need to subscribe simply to be discovered on ShootingSports. The subscription is for the Desk, not the listing.">
+    <p class="eyebrow">A free listing</p>
+    <h2>Put your club on the national map.</h2>
+    <p class="lede">Your club becomes part of South Africa's national shooting-sports directory. Shooters find you by sport, by province, on the calendar and on the map — without you joining a federation or paying a listing fee.</p>
     <div class="grid cards-4">
-      <article class="card">
-        <h3>Your page</h3>
-        <p>A public club page on the directory, on the same terms as every other club.</p>
-      </article>
-      <article class="card">
-        <h3>Your matches</h3>
-        <p>Upload events onto the national calendar, the map, and the sport pages.</p>
-      </article>
-      <article class="card">
-        <h3>Your entries</h3>
-        <p>Keep the link to the entry system you already use. That link stays free.</p>
-      </article>
-      <article class="card">
-        <h3>A feed</h3>
-        <p>An iCal feed for the club, so shooters can subscribe from their own calendar.</p>
-      </article>
+      <article class="card"><h3>Your club page</h3><p>A public page with your sports, your ranges, your contact and your upcoming matches.</p></article>
+      <article class="card"><h3>The directory</h3><p>Listed alongside every other club on the same terms, searchable by name, town or sport.</p></article>
+      <article class="card"><h3>Your matches</h3><p>Every event you publish lands on the national calendar, the month view and the map.</p></article>
+      <article class="card"><h3>Followers &amp; enquiries</h3><p>Shooters follow the club and reach out through the listing's contact address.</p></article>
     </div>
+    <p class="fine">A public club listing is free. There is no requirement to subscribe simply to appear on ShootingSports.</p>
   </section>
 
-  <section class="slide" data-notes="Talk from the shooter’s side. They find the club by sport and province, follow it, and open the match. Applications and invoice payment only exist once the club is on the subscription. Save those for the desk slides.">
-    <p class="eyebrow">For your members</p>
-    <h2>Shooters already look here</h2>
-    <div class="grid cards-4">
-      <article class="card">
-        <span class="num">01</span>
-        <h3>Find the match</h3>
-        <p>By discipline, by province, on the month calendar, and on the map.</p>
-      </article>
-      <article class="card">
-        <span class="num">02</span>
-        <h3>Find the club</h3>
-        <p>Your page sits with the ranges and the upcoming matches you have listed.</p>
-      </article>
-      <article class="card">
-        <span class="num">03</span>
-        <h3>Follow you</h3>
-        <p>A signed-in shooter can follow the club and keep it on their own list.</p>
-      </article>
-      <article class="card">
-        <span class="num">04</span>
-        <h3>Trust the date</h3>
-        <p>You edit the match. Shooters can report a wrong date, province or venue.</p>
-      </article>
-    </div>
-  </section>
-
+  {{-- 3b. What a shooter actually sees on the site today. --- --}}
   @include('presentations.partials.looks')
 
-  <section class="slide" data-notes="Turn the corner to the paid desk. Name the six tools and stop. The next slides unpack members, money, and the price. Do not quote a club count.">
-    <p class="eyebrow">Club subscription</p>
-    <h2>A desk for the work after the calendar</h2>
-    <div class="grid cards-6">
-      <article class="card"><h3>Members</h3><p>The register, applications, and renewals.</p></article>
-      <article class="card"><h3>Invoices</h3><p>Fees, issued invoices, and what is still open.</p></article>
-      <article class="card"><h3>Guest days</h3><p>Visitors recorded separately from members.</p></article>
-      <article class="card"><h3>Reports</h3><p>Membership figures, with a CSV export.</p></article>
-      <article class="card"><h3>On-site entries</h3><p>Take match entries on the platform.</p></article>
-      <article class="card"><h3>Embed</h3><p>Your club calendar on your own website.</p></article>
-    </div>
-  </section>
-
-  <section class="slide" data-notes="Each card is a step. Register is the list. Fees are set per category. Reminders run themselves on a schedule. The last card is the whole point: the member answers the email with Renew or Resign, no secretary round-trip. Do not promise card-on-file auto-charge. We do not do that.">
-    <p class="eyebrow">Members and money</p>
-    <h2>Members, fees and renewals that run themselves</h2>
+  {{-- 4. Distribution and reach. ----------------------------- --}}
+  <section class="slide" data-notes="This is the reach argument. Shooters already come to ShootingSports to see what is on this weekend. Every match a subscribed club publishes gets picked up by the calendar, the weekly digest, and — for Pro followers — an entries-open push. Do not imply free shooters get the full notification set.">
+    <p class="eyebrow">Discovery</p>
+    <h2>Your next match already has an audience.</h2>
+    <p class="lede">Shooters can follow your club and the sports they participate in, so they stay informed without your committee running another mailing list.</p>
     <div class="grid cards-4">
-      <article class="card">
-        <h3>The register</h3>
-        <p>Import your current members, add paper ones, and accept new applications from the club page. Status, category and expiry on every row.</p>
-      </article>
-      <article class="card">
-        <h3>Fees per category</h3>
-        <p>Senior, junior, pensioner, family, life, honorary. Set the price once; each invoice snapshots the amount so a later change does not rewrite history.</p>
-      </article>
-      <article class="card">
-        <h3>Reminders on a clock</h3>
-        <p>The scheduler emails every member 30, 14 and 7 days before their expiry. One email per threshold per cycle, resets when they renew. You do nothing.</p>
-      </article>
-      <article class="card">
-        <h3>Renew or resign, from the email</h3>
-        <p>The reminder has two buttons. <strong>Renew &amp; pay</strong> takes them to Paystack and settles straight to your bank. <strong>Not this year</strong> marks them Resigned and voids the invoice. The secretary sees the change either way.</p>
-      </article>
+      <article class="card"><h3>National calendar</h3><p>Filtered by sport, province and month. Your match sits with every other.</p></article>
+      <article class="card"><h3>This Weekend</h3><p>A personalised front page of matches a shooter can get to this Saturday or Sunday.</p></article>
+      <article class="card"><h3>Weekly digest</h3><p>A Monday email summarising the week ahead for every club and sport a shooter follows.</p></article>
+      <article class="card"><h3>Pro follower alerts</h3><p>A Pro shooter following your club gets a push the moment a new match is published and entries open.</p></article>
+    </div>
+    <p class="fine">Publish once, and ShootingSports helps the right audience discover it.</p>
+  </section>
+
+  {{-- 5. Membership database. -------------------------------- --}}
+  <section class="slide" data-notes="This is the Desk, not a mock-up. The members register is where the secretary spends her time. Status, category, join date, expiry, all in one place. The screenshot is from the local Desk showcase seeder — representative data, no real members.">
+    <p class="eyebrow">The members register</p>
+    <h2>Know who your members are.</h2>
+    <p class="lede">Give your committee a clear, accurate view of your club's membership without maintaining separate spreadsheets.</p>
+    <div class="big-shot">
+      <img src="/presentations/desk-members.png" alt="The Members register in the Club Desk, showing status and category badges on every row.">
+      <div class="annotations">
+        <div><span>Status</span><p>Active, Expiring, Lapsed, Applied — every row carries a badge.</p></div>
+        <div><span>Categories</span><p>Senior, Junior, Life, Honorary — set your own, with a fee per category.</p></div>
+        <div><span>Renewals</span><p>Expiry date on every member feeds the automatic reminder schedule.</p></div>
+        <div><span>Applications</span><p>Shooters can apply from your public club page; approvals land here.</p></div>
+      </div>
     </div>
   </section>
 
-  <section class="slide" data-notes="This is the yearly cycle in three beats. Issue the batch once. The scheduler does the three reminder emails. The member clicks Renew and pays, OR resigns. If they pay, the invoice is marked Paid and the member row renews itself. If they resign, the invoice is voided and the status change is audited.">
-    <p class="eyebrow">The annual cycle</p>
-    <h2>One click to issue. Then it runs.</h2>
-    <ol class="steps">
-      <li class="step">
-        <span class="num">01</span>
-        <h3>Issue the batch</h3>
-        <p>One Desk action. Every billable member gets an Issued invoice at their category fee, for the period you set.</p>
-      </li>
-      <li class="step">
-        <span class="num">02</span>
-        <h3>T-30 / T-14 / T-7</h3>
-        <p>The daily scheduler sends the three reminders. Each threshold fires once per cycle. You do not babysit a mail-merge.</p>
-      </li>
-      <li class="step">
-        <span class="num">03</span>
-        <h3>The member picks</h3>
-        <p>Renew &amp; pay: Paystack settles to your subaccount, the member is renewed automatically. Not this year: the invoice is voided, the status change is audited.</p>
-      </li>
+  {{-- 6. Renewal flow. --------------------------------------- --}}
+  <section class="slide" data-notes="This is the yearly cycle in five beats. One Desk action issues the invoice batch. The scheduler sends the three reminders on T-30, T-14, T-7. The member clicks a signed link in the email and chooses Renew or Resign. The club's records update to match.">
+    <p class="eyebrow">Renewals that manage themselves</p>
+    <h2>Let your members take care of their renewals.</h2>
+    <p class="lede">Automated reminders allow members to respond directly without creating unnecessary work for your secretary or treasurer.</p>
+    <ol class="steps steps-5">
+      <li class="step"><span class="num">01</span><h3>Renewal due</h3><p>Issue the annual batch from the Desk in one action. Every billable member gets an Issued invoice at their category fee.</p></li>
+      <li class="step"><span class="num">02</span><h3>Reminder sent</h3><p>The scheduler emails every member 30, 14 and 7 days before their expiry. One email per threshold per cycle.</p></li>
+      <li class="step"><span class="num">03</span><h3>Member chooses</h3><p>The reminder email includes signed links to <strong>Renew &amp; pay</strong>, <strong>Renew without invoice</strong> or <strong>Resign</strong>.</p></li>
+      <li class="step"><span class="num">04</span><h3>Action taken</h3><p>Renew &amp; pay settles to your bank through Paystack. Resign voids the invoice and audits the status change.</p></li>
+      <li class="step"><span class="num">05</span><h3>Records updated</h3><p>The register reflects the member's choice immediately. No chasing. No mail-merge.</p></li>
     </ol>
+    <p class="fine">Less chasing. Fewer emails. More accurate membership records.</p>
   </section>
 
-  <section class="slide" data-notes="Three live Desk screens, not mock-ups. The register is where the secretary spends her time. Invoices has one button at the top-right — Issue annual batch — which creates every invoice in one shot. Reports is the summary the committee reads at the AGM. If they ask about the empty tabs in the sidebar, those are other clubs the account also runs.">
-    <p class="eyebrow">Inside the desk</p>
-    <h2>This is the desk, not a mock-up.</h2>
-    <div class="shots">
-      <figure>
-        <img src="/presentations/desk-members.png" alt="The members register in the Desk, showing status and category badges on every row">
-        <figcaption>The register</figcaption>
-      </figure>
-      <figure>
-        <img src="/presentations/desk-invoices.png" alt="The invoices list in the Desk, with the Issue annual batch button in the header">
-        <figcaption>Issue the batch</figcaption>
-      </figure>
-      <figure>
-        <img src="/presentations/desk-reports.png" alt="The membership reports page, with tiles for revenue, open invoices, renewals due and active members, and breakdowns by status and category">
-        <figcaption>What the committee reads</figcaption>
-      </figure>
+  {{-- 7. Match management. ----------------------------------- --}}
+  <section class="slide" data-notes="The same Desk that runs members also runs matches. From the public match page to the organiser's entries list, one flow. If the club is on the subscription, entries can be taken on the platform; otherwise the listing still lives, linking out to whatever form they already use.">
+    <p class="eyebrow">Match management</p>
+    <h2>From publishing your match to closing entries.</h2>
+    <p class="lede">Manage your club's events from the same platform that manages your membership.</p>
+    <div class="grid cards-6">
+      <article class="card"><h3>Publish</h3><p>Create and publish a match with date, venue, sport and divisions.</p></article>
+      <article class="card"><h3>Fees</h3><p>Set an entry fee per division. Each entry snapshots the amount.</p></article>
+      <article class="card"><h3>Entries</h3><p>Shooters register and pay through the match page, or on-site on the day.</p></article>
+      <article class="card"><h3>Capacity</h3><p>Mark a match full and the Enter button suppresses on the public page.</p></article>
+      <article class="card"><h3>Updates</h3><p>Edit a match once; followers who saved it get a change alert.</p></article>
+      <article class="card"><h3>Participants</h3><p>One list, searchable, with payment status and division.</p></article>
     </div>
   </section>
 
-  <section class="slide" data-notes="The free path is still a link to their own entry form. The subscription adds entries taken on ShootingSports, including on the day. The embed switches off if the subscription lapses.">
-    <p class="eyebrow">Matches and your site</p>
-    <h2>Your calendar, on your site</h2>
-    <div class="grid grid-3">
-      <article class="card">
-        <h3>Keep your form</h3>
-        <p>A link out to the entry system you already run stays on the free listing.</p>
-      </article>
-      <article class="card">
-        <h3>Or take entries here</h3>
-        <p>On the subscription, the match can take entries on the platform, including on the day.</p>
-      </article>
-      <article class="card">
-        <h3>Embed</h3>
-        <p>Drop the club calendar into your own website. It stays up while the subscription is current.</p>
-      </article>
+  {{-- 8. Match day. ------------------------------------------ --}}
+  <section class="slide" data-notes="Match day is the moment the admin needs to disappear. On-site registration, attendance confirmation in one click, and DeadCenter for supported disciplines. Do not imply DeadCenter supports every sport — qualify.">
+    <p class="eyebrow">Match day</p>
+    <h2>Focus on running the event.</h2>
+    <p class="lede">Give your match directors access to the information they need before, during and after a match.</p>
+    <div class="grid cards-4">
+      <article class="card"><h3>Participant list</h3><p>Entries, payment status and division at a glance.</p></article>
+      <article class="card"><h3>On-site entries</h3><p>Take registrations on the day without leaving the Desk.</p></article>
+      <article class="card"><h3>Attendance</h3><p>Confirm a shooter attended with one click; bulk-confirm a whole squad.</p></article>
+      <article class="card"><h3>Offline scoring</h3><p>DeadCenter offline scoring for supported event formats, with sync back when you reconnect.</p></article>
+    </div>
+    <p class="fine">DeadCenter integration covers the disciplines it formally supports. Scoring for other formats remains your club's existing process.</p>
+  </section>
+
+  {{-- 9. Results + log sync. --------------------------------- --}}
+  <section class="slide" data-notes="This is the bridge from the organiser's record to the shooter's record. Upload the results CSV, every shooter matched by email lands on their /me/log with a director-confirmed tick. The club creates a reliable record of participation without extra admin.">
+    <p class="eyebrow">Results and log sync</p>
+    <h2>Your results do more than announce a winner.</h2>
+    <p class="lede">Upload results using a downloadable CSV template. Every shooter matched by email lands on their personal ShootingSports log with the match details already filled in.</p>
+    <div class="grid grid-2">
+      <div>
+        <div class="facts">
+          <div class="fact"><span>Template</span><p>Download a CSV with the exact columns the uploader expects.</p></div>
+          <div class="fact"><span>Fields</span><p>Name, email, division, placing, field size and score — one row per shooter.</p></div>
+          <div class="fact"><span>Idempotent</span><p>Re-uploading the same sheet updates rows instead of duplicating them.</p></div>
+          <div class="fact"><span>Confirmed</span><p>Matched shooters get a director-confirmed tick on their log automatically.</p></div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step"><span class="num">01</span><h3>Match completed</h3><p>Score sheet in hand, or imported from Impact where supported.</p></li>
+        <li class="step"><span class="num">02</span><h3>Results uploaded</h3><p>Drag the CSV onto the Results tab in the Desk. Preview before commit.</p></li>
+        <li class="step"><span class="num">03</span><h3>Log updated</h3><p>Every matched shooter sees your match on their /me/log with the Confirmed tick.</p></li>
+      </ol>
     </div>
   </section>
 
-  <section class="slide slide--forest" data-notes="R500 a month is the price in the product. Annual is not sold. Cancel any time. Repeat what stays free so a small club does not hear this as a paywall on being listed.">
-    <p class="eyebrow">Price</p>
-    <h2>R500 a month. The listing stays free.</h2>
-    <div class="price"><b>R500</b><span>per month. Cancel any time.</span></div>
-    <ul class="includes">
-      <li>Members</li>
-      <li>Invoices</li>
-      <li>Guest days</li>
-      <li>Reports</li>
-      <li>On-site entries</li>
-      <li>Calendar embed</li>
-    </ul>
-    <p class="fine">Uploading matches, the public club page, and a link to your own entry system do not need this subscription. One match, without the club desk, is <a href="{{ route('presentations.organisers') }}">R1 000 once</a>.</p>
+  {{-- 10. Dedicated status support. -------------------------- --}}
+  <section class="slide" data-notes="Qualify carefully. ShootingSports does not award or renew dedicated status. The platform stores director-confirmed attendance that can be exported for the body that asks for it. NATSHOOT and SA Hunters exports count director-confirmed rows only; NRAPA and FOSA follow their existing supported export rules.">
+    <p class="eyebrow">Dedicated status support</p>
+    <h2>Give your members a record they can rely on.</h2>
+    <p class="lede">Match directors can confirm attendance through an uploaded results CSV or directly from the match entries list. Confirmed participation appears in the shooter's personal ShootingSports log.</p>
+    <div class="grid cards-4">
+      <article class="card"><h3>Director-confirmed</h3><p>The organiser's confirmation is stamped on the shooter's log with the organiser's name and date.</p></article>
+      <article class="card"><h3>Attendance without a score</h3><p>Shooters who turned up but did not finish on the sheet can still be ticked attended.</p></article>
+      <article class="card"><h3>Kept for the long term</h3><p>Confirmed records are kept regardless of the shooter's plan. Match snapshots survive event edits.</p></article>
+      <article class="card"><h3>Exports where supported</h3><p>Dedicated-status exports feed NATSHOOT and SA Hunters from director-confirmed rows only; NRAPA and FOSA follow their existing supported export rules.</p></article>
+    </div>
+    <p class="fine">Dedicated-status recognition and renewal requirements remain subject to each association's own rules. ShootingSports stores the record; the association issues the status.</p>
   </section>
 
-  <section class="slide" data-notes="Walk the three steps from the live claim page. Register is instant. A claim waits for staff approval before they can manage the club. A new listing stays private until it is published. One account can hold several clubs.">
-    <p class="eyebrow">Start</p>
-    <h2>Three steps</h2>
-    <ol class="steps">
-      <li class="step">
-        <span class="num">01</span>
-        <h3>Register</h3>
-        <p>Create an account. Free. No approval needed just to sign up.</p>
-      </li>
-      <li class="step">
-        <span class="num">02</span>
-        <h3>Claim</h3>
-        <p>Claim the club from its public page, or create it from the desk. A claim is approved before you can manage it. A new listing stays private until it is published.</p>
-      </li>
-      <li class="step">
-        <span class="num">03</span>
-        <h3>Add matches</h3>
-        <p>Put your events under the club. One account can run several clubs.</p>
-      </li>
-    </ol>
-  </section>
-
+  {{-- 11. Payments and settlement. --------------------------- --}}
   @include('presentations.partials.settlement', ['audience' => 'clubs'])
 
-  <section class="slide slide--forest" data-notes="Stop on the ask. Claim the listing and put the next match up. The subscription is the later conversation. If they only run one match, send them to the other deck.">
+  {{-- 12. Committee reporting. ------------------------------- --}}
+  <section class="slide" data-notes="This is what the committee reads before the AGM. Membership tiles, invoice status, lapsed-member count, revenue by category. The screenshot is from the local showcase seeder — representative data, no real members. Do not invent reports that do not exist.">
+    <p class="eyebrow">Reporting</p>
+    <h2>Give your committee visibility.</h2>
+    <p class="lede">Authorised committee members see accurate information without asking the secretary for a spreadsheet.</p>
+    <div class="big-shot">
+      <img src="/presentations/desk-reports.png" alt="The membership reports page, showing revenue, open invoices, renewals due and active-member tiles, with status and category breakdowns.">
+      <div class="annotations">
+        <div><span>Headline tiles</span><p>Revenue, open invoices, renewals due, active members — all against the current year.</p></div>
+        <div><span>By status</span><p>Active, Expiring, Lapsed, Resigned, Applied — counted honestly.</p></div>
+        <div><span>By category</span><p>Senior, Junior and the rest, with revenue per category.</p></div>
+        <div><span>CSV export</span><p>Every view exports so your treasurer can reconcile in a spreadsheet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  {{-- 13. Pricing table. ------------------------------------- --}}
+  <section class="slide slide--forest" data-notes="R500 a month is the price in the product. Annual is intentionally unpriced. Repeat: listing is free, the subscription is for the Desk. The per-member table is an illustration — the fee is a flat club fee, not charged per head.">
+    <p class="eyebrow">Price</p>
+    <h2>One subscription. Your entire club.</h2>
+    <div class="price">
+      <b>R{{ \App\Support\PresentationPricing::clubMonthlyRand() }}</b>
+      <span>per month. Cancel any time. 0% transaction commission.</span>
+    </div>
+    <ul class="includes">
+      <li>Membership register and categories</li>
+      <li>Renewal invoicing and reminders</li>
+      <li>Match management and paid entries</li>
+      <li>On-site entries and attendance</li>
+      <li>Results and director-confirmed logs</li>
+      <li>Guest day register</li>
+      <li>Committee reporting and CSV exports</li>
+      <li>Calendar embed on your own website</li>
+    </ul>
+    <p class="fine">Paystack processing is additional: 2.9% + R1 per transaction, excluding VAT. The public club listing, event uploads and a link out to your own entry system remain free.</p>
+  </section>
+
+  {{-- 14. Interactive calculator. ---------------------------- --}}
+  <section class="slide" data-notes="Spread the subscription across the club to make it concrete. R500 across 100 members is R5 per member per month. Then adjust the calculator live — more members, higher membership fee, more matches. Watch Paystack's fee grow as revenue grows. The subscription does not.">
+    <p class="eyebrow">What it costs in practice</p>
+    <h2>Keep more of your club's revenue.</h2>
+    <p class="lede">The subscription is a flat club fee, not a per-member charge. Spread across your membership it becomes small; spread across your match entry revenue it becomes smaller still.</p>
+    <table class="cost-table">
+      <thead><tr><th>Club membership</th><th>Subscription spread per member, per month</th></tr></thead>
+      <tbody>
+        <tr><td>25 members</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::clubMonthlyPerMember(25)) }}</td></tr>
+        <tr><td>50 members</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::clubMonthlyPerMember(50)) }}</td></tr>
+        <tr><td>100 members</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::clubMonthlyPerMember(100)) }}</td></tr>
+        <tr><td>150 members</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::clubMonthlyPerMember(150)) }}</td></tr>
+        <tr><td>200 members</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::clubMonthlyPerMember(200)) }}</td></tr>
+        <tr><td>300 members</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::clubMonthlyPerMember(300)) }}</td></tr>
+      </tbody>
+    </table>
+    @include('presentations.partials.calculator-club')
+  </section>
+
+  {{-- 15. Closing CTA. --------------------------------------- --}}
+  <section class="slide slide--forest" data-notes="Close on the two steps that actually work today. Claim the club from its public page or create a new listing from the Desk. The subscription is the follow-up conversation once the club admin is in. If they run one match only, hand them the organiser deck.">
     <img class="logo" src="/ShootingSports-media-pack/logos/horizontal/ShootingSports-horizontal-reversed.png" alt="ShootingSports">
     <div class="grow">
-      <p class="eyebrow">Next</p>
-      <h1>Claim the club. List the next match.</h1>
-      <p class="lede">The page and the calendar are free. Add the desk when you want members, invoices and the embed.</p>
+      <p class="eyebrow">Get started</p>
+      <h1>Join the national shooting<br>sports community.</h1>
+      <div class="grid grid-2">
+        <article class="card">
+          <span class="num">Free</span>
+          <h3>Public listing</h3>
+          <p>Your club page, the national directory, public match listings, enquiries and followers.</p>
+        </article>
+        <article class="card">
+          <span class="num">R{{ \App\Support\PresentationPricing::clubMonthlyRand() }} / month</span>
+          <h3>Club subscription</h3>
+          <p>Everything in the free listing, plus the Members Desk, renewals, integrated paid entries, results and reporting.</p>
+        </article>
+      </div>
     </div>
     <div class="pair">
-      <a href="{{ route('claim') }}">shootingsports.co.za/claim</a>
-      <a href="{{ route('contact') }}">shootingsports.co.za/contact</a>
+      <a href="{{ route('claim') }}">Get your club started → shootingsports.co.za/claim</a>
+      <a href="{{ route('contact') }}">Request a demonstration</a>
       <a href="{{ route('presentations.organisers') }}">One match instead</a>
     </div>
   </section>
+
 @endsection

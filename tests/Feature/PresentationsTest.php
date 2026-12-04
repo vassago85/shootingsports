@@ -1,35 +1,100 @@
 <?php
 
+use App\Support\PresentationPricing;
+
+/*
+|--------------------------------------------------------------------------
+| Sales decks — clubs + organisers
+|--------------------------------------------------------------------------
+|
+| The two decks are the public sales material for ShootingSports. The
+| tests below pin:
+|
+|   1. Copy that cannot drift silently (headline, closing CTA, the
+|      "Your money stays yours" message that anchors the commercial
+|      promise).
+|   2. Every screenshot still being referenced (so a missing PNG trips
+|      CI instead of a presenter).
+|   3. The commercial pricing matching the single source of truth in
+|      PresentationPricing — because the decks now read from it and
+|      so does the calculator JS.
+|   4. The decks remaining open to a guest, even while the coming-soon
+|      gate is on.
+|   5. No fabricated email addresses anywhere on the public pages.
+|
+| The old inline terms slides were replaced with discreet links to the
+| real /terms and /payout-terms pages, per the brief. Those pages still
+| serve the full legal copy and are covered by a separate assertion.
+*/
+
 it('shows the club deck to a guest', function () {
     $this->get(route('presentations.clubs'))
         ->assertOk()
-        ->assertSee('Your club on the national calendar')
+        ->assertSee('Your club.', false)
+        ->assertSee('Your members.', false)
+        ->assertSee('Your money.', false)
+        ->assertSee('Spend more time running your club.', false)
+        ->assertSee('Put your club on the national map.', false)
+        ->assertSee('Know who your members are.', false)
+        ->assertSee('Let your members take care of their renewals.', false)
+        ->assertSee('Focus on running the event.', false)
         ->assertSee('/presentations/calendar.png', false)
         ->assertSee('/presentations/club.png', false)
         ->assertSee('/presentations/match.png', false)
         ->assertSee('/presentations/desk-members.png', false)
-        ->assertSee('/presentations/desk-invoices.png', false)
         ->assertSee('/presentations/desk-reports.png', false)
-        ->assertSee('This is the desk, not a mock-up.')
-        ->assertSee('R500')
-        ->assertSee('2.9% + R1')
-        ->assertSee('0% platform cut')
-        ->assertSee('You write it')
-        ->assertSee('19. Consumer note')
+        ->assertSee('Give your committee visibility.', false)
+        ->assertSee('Your money stays yours.', false)
+        ->assertSee('R'.PresentationPricing::clubMonthlyRand(), false)
+        ->assertSee('2.9% + R1', false)
+        ->assertSee('0% to ShootingSports.', false)
+        ->assertSee('Keep more of your club\'s revenue.', false)
+        ->assertSee('data-calc="club"', false)
         ->assertSee(route('presentations.organisers'), false);
 });
 
 it('shows the one-match deck to a guest', function () {
     $this->get(route('presentations.organisers'))
         ->assertOk()
-        ->assertSee('One match on the national calendar')
+        ->assertSee('Your event.', false)
+        ->assertSee('One platform.', false)
+        ->assertSee('Reach the right shooters.', false)
+        ->assertSee('Getting your event noticed costs nothing.', false)
+        ->assertSee('Unlock more when you need it.', false)
+        ->assertSee('Turn interest into entries.', false)
         ->assertSee('/presentations/match.png', false)
-        ->assertSee('R1 000')
+        ->assertSee('R'.PresentationPricing::eventUnlockRand(), false)
         ->assertSee('DeadCenter')
-        ->assertSee('2.9% + R1')
-        ->assertSee('You write it')
-        ->assertSee('19. Consumer note')
+        ->assertSee('2.9% + R1', false)
+        ->assertSee('0% to ShootingSports.', false)
+        ->assertSee('See what it costs your event.', false)
+        ->assertSee('data-calc="event"', false)
+        ->assertSee('From a single event to an entire club.', false)
         ->assertSee(route('presentations.clubs'), false);
+});
+
+it('reads its pricing numbers from the single source of truth', function () {
+    foreach (['presentations.clubs', 'presentations.organisers'] as $route) {
+        $body = $this->get(route($route))->assertOk()->getContent();
+
+        expect($body)
+            ->toContain('"clubMonthlyRand":'.PresentationPricing::clubMonthlyRand())
+            ->and($body)
+            ->toContain('"eventUnlockRand":'.PresentationPricing::eventUnlockRand())
+            ->and($body)
+            ->toContain('"paystackPercent":'.PresentationPricing::paystackFeePercent())
+            ->and($body)
+            ->toContain('"platformCommissionPercent":'.PresentationPricing::platformCommissionPercent());
+    }
+});
+
+it('links to the legal pages instead of inlining the terms', function () {
+    foreach (['presentations.clubs', 'presentations.organisers'] as $route) {
+        $this->get(route($route))
+            ->assertOk()
+            ->assertSee(route('terms'), false)
+            ->assertSee(route('payout-terms'), false);
+    }
 });
 
 it('serves the same terms text on the public pages', function () {
@@ -68,4 +133,37 @@ it('keeps both decks open when the coming-soon gate is on', function () {
 
     $this->get(route('presentations.clubs'))->assertOk();
     $this->get(route('presentations.organisers'))->assertOk();
+});
+
+it('has every CTA pointing at a real public route', function () {
+    // Shared CTAs on both decks: Return to home, request a demo.
+    foreach (['presentations.clubs', 'presentations.organisers'] as $route) {
+        $this->get(route($route))
+            ->assertOk()
+            ->assertSee(route('contact'), false)
+            ->assertSee(route('home'), false);
+    }
+
+    // The club deck's primary closing CTA is /claim.
+    $this->get(route('presentations.clubs'))
+        ->assertOk()
+        ->assertSee(route('claim'), false);
+
+    // The organiser deck's primary closing CTA is /events/submit.
+    // /claim is not shown because /events/submit prompts sign-in and
+    // the host-club step happens inside that flow anyway.
+    $this->get(route('presentations.organisers'))
+        ->assertOk()
+        ->assertSee(route('events.submit'), false);
+});
+
+it('does not fabricate a shooter plan price when Pro is still off', function () {
+    // Pro is disabled by default (config/plans.php, 'pro_enabled').
+    // Neither deck should quote the shooter R45/month price — those
+    // are not clubs-and-organisers conversations.
+    foreach (['presentations.clubs', 'presentations.organisers'] as $route) {
+        $this->get(route($route))
+            ->assertOk()
+            ->assertDontSee('R45 / month');
+    }
 });

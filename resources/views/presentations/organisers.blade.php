@@ -1,149 +1,192 @@
 @extends('presentations.layout')
 
-@section('title', 'ShootingSports — for one match')
+@section('title', 'ShootingSports for match organisers')
+@section('description', 'Publish, promote and run a single shooting event on ShootingSports. Free listing; once-off event unlock for integrated paid entries.')
 
 @section('slides')
+
+  {{-- 1. Hero. ----------------------------------------------- --}}
   <section class="slide slide--forest is-active" data-notes="This deck is for someone running a single match, not a club secretary. Listing is free. The once-off is only for taking entries on the platform. Do not open with the price.">
     <img class="logo" src="/ShootingSports-media-pack/logos/horizontal/ShootingSports-horizontal-reversed.png" alt="ShootingSports">
     <div class="grow">
-      <p class="eyebrow">For one match</p>
+      <p class="eyebrow">For match organisers</p>
       <div class="title-block">
-        <h1>One match on the national calendar</h1>
+        <h1>Your event.<br>One platform.</h1>
       </div>
-      <p class="lede">List the event for free. Pay once if you want shooters to enter on ShootingSports, including on the day.</p>
+      <p class="lede">Publish, promote and manage your shooting event without committing to a monthly subscription.</p>
+      <div class="price">
+        <b>R{{ \App\Support\PresentationPricing::eventUnlockRand() }}</b>
+        <span>once-off per event. Free listing. 0% transaction commission. Direct payouts.</span>
+      </div>
     </div>
     <p class="url"><a href="{{ route('home') }}">shootingsports.co.za</a></p>
   </section>
 
-  <section class="slide" data-notes="They still need a host club. A match with no club cannot take the once-off. You are not asking them to subscribe monthly.">
-    <div class="top">
-      <p class="eyebrow">Who it is for</p>
-      <img class="logo" src="/ShootingSports-media-pack/logos/horizontal/ShootingSports-horizontal-on-light.png" alt="">
-    </div>
-    <h2>A match director. Not a monthly plan.</h2>
-    <div class="grid grid-2">
-      <p class="lede" style="margin-top:8px">You run one event for a host club. The match goes on the same national calendar as every other club. You do not have to take the club subscription to be listed.</p>
-      <div class="facts">
-        <div class="fact"><span>Host</span><p>The match sits on a club you can manage.</p></div>
-        <div class="fact"><span>Listed</span><p>Same calendar, map and sport pages as everyone else.</p></div>
-        <div class="fact"><span>Limit</span><p>Not a dealer. No sales or transfers of firearms.</p></div>
-      </div>
+  {{-- 2. Reach. ---------------------------------------------- --}}
+  <section class="slide" data-notes="Your event deserves an audience. ShootingSports already connects shooters with competitions across SA. This slide is the discovery argument — calendar, This Weekend, digest, saved events, Pro alerts. Qualify: not every notification goes to every shooter.">
+    <p class="eyebrow">Discovery</p>
+    <h2>Reach the right shooters.</h2>
+    <p class="lede">ShootingSports connects your event with shooters looking for competitions across South Africa.</p>
+    <div class="grid cards-6">
+      <article class="card"><h3>National calendar</h3><p>Filtered by sport, province, month. Your event sits alongside every other.</p></article>
+      <article class="card"><h3>Site-wide search</h3><p>Shooters searching a town, a sport or a club name land on your listing.</p></article>
+      <article class="card"><h3>This Weekend</h3><p>A personalised view of what a shooter can get to on Saturday or Sunday.</p></article>
+      <article class="card"><h3>Follow &amp; save</h3><p>Shooters follow the club or save the match; both deliver change alerts.</p></article>
+      <article class="card"><h3>Weekly digest</h3><p>A Monday email covering the coming week for every club and sport a shooter follows.</p></article>
+      <article class="card"><h3>Pro alerts</h3><p>Pro followers of the host club get a push when a new event is published and when entries open.</p></article>
     </div>
   </section>
 
-  <section class="slide" data-notes="Free means the public match page, the calendar, and a link to whatever entry form they already use. Do not promise Paystack or on-site registration on this slide.">
-    <p class="eyebrow">No fee</p>
-    <h2>Already free for the match</h2>
+  {{-- 3. Free listing. --------------------------------------- --}}
+  <section class="slide" data-notes="Free means the public match page, the calendar placement, and a link to whatever entry form they already use. Do not promise Paystack entries or on-site registration on this slide — those are what the once-off unlocks.">
+    <p class="eyebrow">A free listing</p>
+    <h2>Getting your event noticed costs nothing.</h2>
+    <p class="lede">Already have an entry system? Keep using it. You can publish your event on ShootingSports without changing your existing registration or payment process.</p>
     <div class="grid cards-4">
-      <article class="card">
-        <h3>The match page</h3>
-        <p>A public page for this event, with the date, the venue and how to enter.</p>
-      </article>
-      <article class="card">
-        <h3>The calendar</h3>
-        <p>The match shows on the national calendar, the map, and the sport pages.</p>
-      </article>
-      <article class="card">
-        <h3>Your own form</h3>
-        <p>Keep the link to the entry system you already use. That link stays free.</p>
-      </article>
-      <article class="card">
-        <h3>A feed</h3>
-        <p>An iCal feed for this match, so shooters can add it to their own calendar.</p>
-      </article>
+      <article class="card"><h3>The match page</h3><p>A public page for this event, with date, venue, sport and divisions.</p></article>
+      <article class="card"><h3>The calendar</h3><p>Automatic placement on the national calendar, the map and the sport pages.</p></article>
+      <article class="card"><h3>Your own form</h3><p>Keep the link to whatever entry system you already use. That link stays free.</p></article>
+      <article class="card"><h3>An iCal feed</h3><p>Shooters can subscribe to this match from their own calendar.</p></article>
     </div>
+    <p class="fine">A public event listing is free. There is no requirement to pay simply to appear on the calendar.</p>
   </section>
 
+  {{-- 3b. What a shooter actually sees on the site today. --- --}}
   @include('presentations.partials.looks')
 
-  <section class="slide" data-notes="Name the four things the once-off actually opens. Team entries only if they turn them on for the match. Shooter entry fees are a separate charge. DeadCenter offline scoring is included for match day.">
-    <p class="eyebrow">Once-off fee</p>
-    <h2>What R1 000 opens for this event</h2>
+  {{-- 4. Event unlock pitch. --------------------------------- --}}
+  <section class="slide" data-notes="This is the pitch for the once-off. Name what R1 000 actually opens, no more. Paystack entries, on-site registration, DeadCenter for supported disciplines, direct settlements. Shooter entry fees are separate.">
+    <p class="eyebrow">The once-off event unlock</p>
+    <h2>Unlock more when you need it.</h2>
+    <p class="lede">Switch on integrated event management for a single event — without taking a club subscription.</p>
     <div class="grid cards-4">
-      <article class="card">
-        <h3>Paystack entries</h3>
-        <p>Shooters enter this match on the platform. Their entry fees are a separate charge.</p>
-      </article>
-      <article class="card">
-        <h3>On the day</h3>
-        <p>On-site registration for this match, without a club subscription.</p>
-      </article>
-      <article class="card">
-        <h3>Teams</h3>
-        <p>Team entries for this match, when you open them.</p>
-      </article>
-      <article class="card">
-        <h3>Match day</h3>
-        <p>DeadCenter offline scoring is included for the day.</p>
-      </article>
+      <article class="card"><h3>Paystack entries</h3><p>Shooters register and pay through the match page. Entry fees settle directly to you.</p></article>
+      <article class="card"><h3>On the day</h3><p>On-site registration for walk-ups, without a monthly plan.</p></article>
+      <article class="card"><h3>Team entries</h3><p>Open team entries for this match when you want them.</p></article>
+      <article class="card"><h3>Offline scoring</h3><p>DeadCenter offline scoring for supported event formats, syncing when you reconnect.</p></article>
+    </div>
+    <div class="price">
+      <b>R{{ \App\Support\PresentationPricing::eventUnlockRand() }}</b>
+      <span>once per event. No subscription. 0% transaction commission.</span>
     </div>
   </section>
 
-  <section class="slide slide--forest" data-notes="R1 000 once is the configured price. It is one event, not a subscription. Say again that listing the match is free. If they run a club’s whole year, point them at R500 a month.">
-    <p class="eyebrow">Price</p>
-    <h2>R1 000 once. The listing stays free.</h2>
-    <div class="price"><b>R1 000</b><span>once, for this event.</span></div>
-    <ul class="includes">
-      <li>Paystack entries</li>
-      <li>On-site registration</li>
-      <li>Team entries, when you open them</li>
-      <li>DeadCenter on match day</li>
-    </ul>
-    <p class="fine">Listing the match, and a link to your own entry form, do not need this fee. A club that wants every match covered, plus members and invoices, is <a href="{{ route('presentations.clubs') }}">R500 a month</a>.</p>
-  </section>
-
-  <section class="slide" data-notes="Two prices, two jobs. Do not let a one-match host think they must subscribe, and do not let a club think the once-off replaces the member desk.">
-    <p class="eyebrow">Which fee</p>
-    <h2>One match, or the whole club</h2>
-    <div class="grid grid-2">
-      <article class="card">
-        <span class="num">This event</span>
-        <h3>R1 000 once</h3>
-        <p>Paystack and on-site entries for this match, and DeadCenter on the day. Nothing renews.</p>
-      </article>
-      <article class="card">
-        <span class="num">The club</span>
-        <h3>R500 a month</h3>
-        <p>On-site entries for every match, plus members, invoices, guest days, reports and the calendar embed. Cancel any time.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="slide" data-notes="The match must have a host club they can manage, or the once-off cannot be paid. Register is free. A claim waits for approval. A new listing stays private until staff publish it. The pay button lives on that match in the desk.">
-    <p class="eyebrow">Start</p>
-    <h2>Three steps</h2>
-    <ol class="steps">
-      <li class="step">
-        <span class="num">01</span>
-        <h3>Register</h3>
-        <p>Create an account. Free. No approval needed just to sign up.</p>
-      </li>
-      <li class="step">
-        <span class="num">02</span>
-        <h3>Add the match</h3>
-        <p>Put it under a host club you manage. Claim that club first if it is not yours yet. A new listing stays private until it is published.</p>
-      </li>
-      <li class="step">
-        <span class="num">03</span>
-        <h3>Pay once</h3>
-        <p>From that match on the desk, pay R1 000 when you want entries on the platform.</p>
-      </li>
+  {{-- 5. Entry journey. -------------------------------------- --}}
+  <section class="slide" data-notes="Follow the shooter from discovery to registration. The point is that the path is short and the organiser gets a clean participant list at the end of it — no DMs, no email threads.">
+    <p class="eyebrow">The entry journey</p>
+    <h2>Turn interest into entries.</h2>
+    <p class="lede">Give shooters a clear path from discovering your event to completing their registration.</p>
+    <ol class="steps steps-5">
+      <li class="step"><span class="num">01</span><h3>Discover</h3><p>On the calendar, on the map, through a club or sport page.</p></li>
+      <li class="step"><span class="num">02</span><h3>Open the match</h3><p>Public page: date, venue, divisions, fees.</p></li>
+      <li class="step"><span class="num">03</span><h3>Register</h3><p>Sign in, pick a division, submit the entry.</p></li>
+      <li class="step"><span class="num">04</span><h3>Pay</h3><p>Paystack settles directly to the organiser's bank account.</p></li>
+      <li class="step"><span class="num">05</span><h3>Confirmation</h3><p>Shooter receives a receipt; organiser sees them in the entries list.</p></li>
     </ol>
   </section>
 
-  @include('presentations.partials.settlement', ['audience' => 'organisers'])
-
-  <section class="slide slide--forest" data-notes="Stop on the ask. List the match this week. The once-off is only if they want entries taken here. If they run the club, hand them the club deck.">
-    <img class="logo" src="/ShootingSports-media-pack/logos/horizontal/ShootingSports-horizontal-reversed.png" alt="ShootingSports">
-    <div class="grow">
-      <p class="eyebrow">Next</p>
-      <h1>List the match. Pay once if you want entries here.</h1>
-      <p class="lede">The calendar listing is free. The once-off is only for taking entries on this event.</p>
-    </div>
-    <div class="pair">
-      <a href="{{ route('claim') }}">shootingsports.co.za/claim</a>
-      <a href="{{ route('contact') }}">shootingsports.co.za/contact</a>
-      <a href="{{ route('presentations.clubs') }}">For the whole club</a>
+  {{-- 6. Entries management. --------------------------------- --}}
+  <section class="slide" data-notes="This is the organiser's Desk view of a single event's entries. Participant information, payment status, on-site adds, attendance confirmation, full-match flag. Lean on the real screenshot.">
+    <p class="eyebrow">Stay in control</p>
+    <h2>Know who is coming before match day.</h2>
+    <p class="lede">Manage your participants through the organiser's Desk — one list, searchable, with every status in view.</p>
+    <div class="grid cards-6">
+      <article class="card"><h3>Participants</h3><p>Name, division, email and payment status on every row.</p></article>
+      <article class="card"><h3>On-site adds</h3><p>Register walk-ups from the same list on the day.</p></article>
+      <article class="card"><h3>Payment status</h3><p>Paid, Pending, or Pay the club — nothing is hidden from the organiser.</p></article>
+      <article class="card"><h3>Attendance</h3><p>Confirm a shooter attended with one click.</p></article>
+      <article class="card"><h3>Bulk confirm</h3><p>Select a whole squad and confirm attendance in one action.</p></article>
+      <article class="card"><h3>Capacity</h3><p>Mark the match full and the Enter button suppresses on the public page.</p></article>
     </div>
   </section>
+
+  {{-- 7. Match day. ------------------------------------------ --}}
+  <section class="slide" data-notes="Match day is when the admin needs to disappear. On-site registration, attendance in one click, DeadCenter for supported disciplines. Do not imply every sport is covered by DeadCenter — qualify.">
+    <p class="eyebrow">Match day</p>
+    <h2>Spend match day running the event.</h2>
+    <p class="lede">Keep registrations, participant information and match-day administration connected.</p>
+    <div class="grid cards-4">
+      <article class="card"><h3>On-site entries</h3><p>Register walk-ups from the Desk without a monthly subscription.</p></article>
+      <article class="card"><h3>One list</h3><p>Entries from online registration and on-site walk-ups appear together.</p></article>
+      <article class="card"><h3>Attendance</h3><p>Confirm who turned up, individually or in bulk.</p></article>
+      <article class="card"><h3>Offline scoring</h3><p>DeadCenter runs without a signal, syncing when you reconnect — for supported formats.</p></article>
+    </div>
+    <p class="fine">DeadCenter integration covers the disciplines it formally supports. Verify the supported scoring formats before publicising this on a specific event.</p>
+  </section>
+
+  {{-- 8. Finish the event properly. -------------------------- --}}
+  <section class="slide" data-notes="Upload results, confirm attendance, log entries land on each matched shooter's /me/log. The event does not end with the last shot — the record it leaves behind is what shooters value.">
+    <p class="eyebrow">Finish the event properly</p>
+    <h2>The event doesn't end with the last shot.</h2>
+    <p class="lede">Upload your results and confirm attendance so participants retain an accurate record of their involvement.</p>
+    <div class="grid cards-4">
+      <article class="card"><h3>Results CSV</h3><p>Download the template, drag your sheet onto the Results tab in the Desk.</p></article>
+      <article class="card"><h3>Director-confirmed</h3><p>Every matched shooter lands on their /me/log with your confirmation stamped on it.</p></article>
+      <article class="card"><h3>Attendance without a score</h3><p>Shooters who did not finish on the sheet can still be ticked attended.</p></article>
+      <article class="card"><h3>Idempotent</h3><p>Re-upload the sheet to correct a row; no duplicates, no orphaned logs.</p></article>
+    </div>
+  </section>
+
+  {{-- 9. Payments + settlement. ------------------------------ --}}
+  @include('presentations.partials.settlement', ['audience' => 'organisers'])
+
+  {{-- 10. Per-participant pricing table. --------------------- --}}
+  <section class="slide slide--forest" data-notes="The once-off becomes smaller per participant as the event grows. R1 000 across 100 shooters is R10 per head. Then open the calculator for custom numbers. Paystack is additional.">
+    <p class="eyebrow">Per-participant cost</p>
+    <h2>One event. One fee.</h2>
+    <div class="price">
+      <b>R{{ \App\Support\PresentationPricing::eventUnlockRand() }}</b>
+      <span>once per event. No subscription. 0% transaction commission.</span>
+    </div>
+    <table class="cost-table" style="color:#fff">
+      <thead><tr><th style="color:var(--control)">Participants</th><th style="color:var(--control)">Unlock cost per participant</th></tr></thead>
+      <tbody>
+        <tr><td>25 participants</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::eventUnlockPerParticipant(25)) }}</td></tr>
+        <tr><td>50 participants</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::eventUnlockPerParticipant(50)) }}</td></tr>
+        <tr><td>100 participants</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::eventUnlockPerParticipant(100)) }}</td></tr>
+        <tr><td>150 participants</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::eventUnlockPerParticipant(150)) }}</td></tr>
+        <tr><td>200 participants</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::eventUnlockPerParticipant(200)) }}</td></tr>
+        <tr><td>300 participants</td><td>{{ \App\Support\PresentationPricing::formatRand(\App\Support\PresentationPricing::eventUnlockPerParticipant(300)) }}</td></tr>
+      </tbody>
+    </table>
+    <p class="fine" style="color:var(--control)">Paystack processing is additional: 2.9% + R1 per transaction, excluding VAT. Remaining revenue is not profit — it excludes your event's other expenses.</p>
+  </section>
+
+  {{-- 11. Worked example + calculator. ----------------------- --}}
+  <section class="slide" data-notes="This is the worked example from the brief. 100 participants, R650 entry. Unlock is R1 000, Paystack is R1 985, total is R2 985 — about 4.59% of entry revenue. Adjust live on the calculator.">
+    <p class="eyebrow">A worked example</p>
+    <h2>See what it costs your event.</h2>
+    <p class="lede">Know your costs before entries open. Adjust participant numbers and entry fees below; the ShootingSports fee stays flat while Paystack scales with revenue.</p>
+    @include('presentations.partials.calculator-event')
+  </section>
+
+  {{-- 12. Comparison matrix. --------------------------------- --}}
+  <section class="slide slide--scroll" data-notes="This is the full comparison between Free listing, Event unlock and Club subscription. Walk the rows that matter for the audience in the room — do not read every line. Entitlements are pulled from config, not invented.">
+    <p class="eyebrow">Choose what works</p>
+    <h2>From a single event to an entire club.</h2>
+    <p class="lede">Start where you are. Upgrade when you need more. The three tiers share the same free listing and same 0% ShootingSports commission.</p>
+    @include('presentations.partials.comparison')
+  </section>
+
+  {{-- 13. Closing CTA. --------------------------------------- --}}
+  <section class="slide slide--forest" data-notes="Close on the ask. Publish the event this week. The once-off is only if they want entries taken on the platform. Point clubs to the club deck.">
+    <img class="logo" src="/ShootingSports-media-pack/logos/horizontal/ShootingSports-horizontal-reversed.png" alt="ShootingSports">
+    <div class="grow">
+      <p class="eyebrow">Get started</p>
+      <h1>Your next event starts here.</h1>
+      <p class="lede">Start with a free listing. Unlock integrated event management when you need it.</p>
+      <ul class="includes">
+        <li>Publish for free on the national calendar</li>
+        <li>Unlock integrated entries for R{{ \App\Support\PresentationPricing::eventUnlockRand() }} per event</li>
+        <li>0% ShootingSports transaction commission</li>
+        <li>Direct Paystack settlement to your bank</li>
+      </ul>
+    </div>
+    <div class="pair">
+      <a href="{{ route('events.submit') }}">Publish your event → shootingsports.co.za/events/submit</a>
+      <a href="{{ route('contact') }}">Request a demonstration</a>
+      <a href="{{ route('presentations.clubs') }}">Looking for ongoing club management?</a>
+    </div>
+  </section>
+
 @endsection
