@@ -67,6 +67,7 @@ class ManageMailSettings extends Page implements HasForms
         return $schema
             ->components([
                 Section::make('Delivery')
+                    ->columnSpanFull()
                     ->description('How the site sends mail. Changes apply immediately — no redeploy.')
                     ->columns(2)
                     ->schema([
@@ -91,6 +92,7 @@ class ManageMailSettings extends Page implements HasForms
                     ]),
 
                 Section::make('Mailgun')
+                    ->columnSpanFull()
                     ->description('From your Mailgun dashboard. Secret is stored encrypted.')
                     ->columns(2)
                     ->visible(fn (Get $get): bool => $get('mailer') === 'mailgun')
@@ -115,6 +117,7 @@ class ManageMailSettings extends Page implements HasForms
                     ]),
 
                 Section::make('Cloudflare Turnstile')
+                    ->columnSpanFull()
                     ->description('Bot protection for the coming-soon interest form. Keys from the Cloudflare Turnstile dashboard. Secret is stored encrypted. Leave both blank locally to skip the widget.')
                     ->columns(2)
                     ->schema([

@@ -53,6 +53,7 @@ class PlacementResource extends Resource
         return $schema
             ->components([
                 Section::make('Booking')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('provider_id')
@@ -107,6 +108,7 @@ class PlacementResource extends Resource
                             ]),
                     ]),
                 Section::make('Creative')
+                    ->columnSpanFull()
                     ->description('One creative swap per calendar month on the rate-card slots. The swap is detected by comparing image, headline, body, and click URL against the saved booking; changing any one of them restamps "Creative last replaced on" and locks further swaps until the next month starts.')
                     ->columns(2)
                     ->schema([
@@ -128,6 +130,7 @@ class PlacementResource extends Resource
                             ->helperText('Stamped automatically when any creative field changes on a rate-card slot.'),
                     ]),
                 Section::make('Counters')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->collapsed()
                     ->schema([

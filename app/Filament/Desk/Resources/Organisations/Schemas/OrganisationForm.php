@@ -56,6 +56,7 @@ class OrganisationForm
         return $schema
             ->components([
                 Section::make('Listing')
+                    ->columnSpanFull()
                     ->description('New listings are saved as draft. Staff publish them to the public directory.')
                     ->columns(2)
                     ->schema([
@@ -97,6 +98,7 @@ class OrganisationForm
                     ]),
 
                 Section::make('Contact')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('email')
@@ -125,6 +127,7 @@ class OrganisationForm
                     ]),
 
                 Section::make('Membership register')
+                    ->columnSpanFull()
                     ->description('Turn on to manage members for this club in Desk. Applications only open when both switches are on.')
                     ->columns(2)
                     ->visible(function (?Organisation $record): bool {
@@ -170,6 +173,7 @@ class OrganisationForm
                     ]),
 
                 Section::make('Membership fees')
+                    ->columnSpanFull()
                     ->description('Prices per category. Issued invoices snapshot the amount at the moment of issue, so later changes do not rewrite history.')
                     ->visible(function (?Organisation $record): bool {
                         $user = Auth::user();
@@ -217,6 +221,7 @@ class OrganisationForm
                     ]),
 
                 Section::make('Custom membership fields')
+                    ->columnSpanFull()
                     ->description('Extra data you want to collect on every member — e.g. SA ID, dietary notes, firearms status. Shown on the apply form and the member edit screen.')
                     ->visible(function (?Organisation $record): bool {
                         $user = Auth::user();
@@ -260,6 +265,7 @@ class OrganisationForm
                     ]),
 
                 Section::make('Logo')
+                    ->columnSpanFull()
                     ->description('Stored on the media volume (extra HDD in production). Square PNG or JPEG works best.')
                     ->schema([
                         FileUpload::make('logo_path')

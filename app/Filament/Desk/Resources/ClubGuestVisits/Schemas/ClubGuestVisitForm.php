@@ -20,6 +20,7 @@ class ClubGuestVisitForm
         return $schema
             ->components([
                 Section::make('Guest')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('organisation_id')
@@ -74,6 +75,7 @@ class ClubGuestVisitForm
                     ]),
 
                 Section::make('Notes')
+                    ->columnSpanFull()
                     ->schema([
                         Textarea::make('notes')
                             ->rows(3)

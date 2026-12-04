@@ -19,6 +19,7 @@ class VenueForm
         return $schema
             ->components([
                 Section::make('Listing')
+                    ->columnSpanFull()
                     ->description('What the public sees on your range page.')
                     ->columns(2)
                     ->schema([
@@ -54,6 +55,7 @@ class VenueForm
                     ]),
 
                 Section::make('Range capability')
+                    ->columnSpanFull()
                     ->description('Help shooters work out if the range suits what they shoot.')
                     ->columns(3)
                     ->schema([
@@ -88,6 +90,7 @@ class VenueForm
                     ]),
 
                 Section::make('Location')
+                    ->columnSpanFull()
                     ->description('Coordinates are set by staff after verification. If anything looks wrong, update the address and let us know.')
                     ->columns(2)
                     ->schema([
@@ -104,6 +107,7 @@ class VenueForm
                     ]),
 
                 Section::make('Logo')
+                    ->columnSpanFull()
                     ->description('Square PNG or JPEG works best. Stored on the media volume.')
                     ->schema([
                         FileUpload::make('logo_path')

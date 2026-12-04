@@ -25,6 +25,7 @@ class MagazineIssueForm
         return $schema
             ->components([
                 Section::make('Issue')
+                    ->columnSpanFull()
                     ->description('New issues are saved as drafts. Set a publish time to go live.')
                     ->columns(2)
                     ->schema([
@@ -114,6 +115,7 @@ class MagazineIssueForm
                     ]),
 
                 Section::make('Files')
+                    ->columnSpanFull()
                     ->description('Stored on the media volume. Keep PDFs under 60 MB.')
                     ->columns(2)
                     ->schema([

@@ -24,6 +24,7 @@ class MembershipInvoiceForm
         return $schema
             ->components([
                 Section::make('Invoice')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('organisation_id')
@@ -90,6 +91,7 @@ class MembershipInvoiceForm
                     ]),
 
                 Section::make('Payment')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('payment_method')
@@ -103,6 +105,7 @@ class MembershipInvoiceForm
                     ]),
 
                 Section::make('Notes')
+                    ->columnSpanFull()
                     ->schema([
                         Textarea::make('notes')
                             ->rows(3)

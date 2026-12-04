@@ -76,6 +76,7 @@ class OrganisationResource extends Resource
         return $schema
             ->components([
                 Section::make('Listing')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('name')
@@ -145,6 +146,7 @@ class OrganisationResource extends Resource
                     ]),
 
                 Section::make('Contact')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('email')->email(),
@@ -165,6 +167,7 @@ class OrganisationResource extends Resource
                     ]),
 
                 Section::make('Logo')
+                    ->columnSpanFull()
                     ->schema([
                         FileUpload::make('logo_path')
                             ->label('Logo')
@@ -181,6 +184,7 @@ class OrganisationResource extends Resource
                     ]),
 
                 Section::make('Staff meta')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->collapsed()
                     ->schema([
