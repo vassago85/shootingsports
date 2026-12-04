@@ -10,8 +10,8 @@ use RuntimeException;
 
 /**
  * On Target Africa issues. Reading stays on this site.
- * Issues 88 and 89 ship with the app and are copied onto the media disk.
- * Issues 90 and 91 are added from /admin.
+ * Issues 88, 89, and 90 ship with the app and are copied onto the media disk.
+ * Later issues are added from /admin.
  */
 class OnTargetAfricaSeeder extends Seeder
 {
@@ -76,6 +76,7 @@ class OnTargetAfricaSeeder extends Seeder
             $this->issue(87, '2026-08-01', 'August 2026'),
             $this->issue(88, '2026-09-01', 'September 2026'),
             $this->issue(89, '2026-10-01', 'October 2026'),
+            $this->issue(90, '2026-11-01', 'November 2026'),
         ];
     }
 

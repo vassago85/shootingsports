@@ -57,12 +57,19 @@ it('keeps On Target Africa issues on this site', function () {
         ->and(MagazineIssue::query()->where('slug', 'on-target-africa-89')->value('pdf_path'))->toBe('magazines/pdf/on-target-africa-89.pdf')
         ->and(MagazineIssue::query()->where('slug', 'on-target-africa-89')->value('cover_path'))->toBe('magazines/covers/on-target-africa-89.jpg')
         ->and(Storage::disk('media')->exists('magazines/pdf/on-target-africa-89.pdf'))->toBeTrue()
-        ->and(Storage::disk('media')->exists('magazines/covers/on-target-africa-89.jpg'))->toBeTrue();
+        ->and(Storage::disk('media')->exists('magazines/covers/on-target-africa-89.jpg'))->toBeTrue()
+        ->and(MagazineIssue::query()->where('slug', 'on-target-africa-90')->value('pdf_path'))->toBe('magazines/pdf/on-target-africa-90.pdf')
+        ->and(MagazineIssue::query()->where('slug', 'on-target-africa-90')->value('cover_path'))->toBe('magazines/covers/on-target-africa-90.jpg')
+        ->and(MagazineIssue::query()->where('slug', 'on-target-africa-90')->value('issue_label'))->toBe('Issue 90 · November 2026')
+        ->and(Storage::disk('media')->exists('magazines/pdf/on-target-africa-90.pdf'))->toBeTrue()
+        ->and(Storage::disk('media')->exists('magazines/covers/on-target-africa-90.jpg'))->toBeTrue();
 
     $this->get(route('magazines.index'))
         ->assertOk()
         ->assertSee(route('magazines.show', 'on-target-africa-89'), false)
+        ->assertSee(route('magazines.show', 'on-target-africa-90'), false)
         ->assertSee('magazines/covers/on-target-africa-89.jpg', false)
+        ->assertSee('magazines/covers/on-target-africa-90.jpg', false)
         ->assertDontSee('yumpu.com', false);
 
     $this->get(route('magazines.show', 'on-target-africa-89'))
