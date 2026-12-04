@@ -238,13 +238,6 @@
     cursor: pointer;
   }
   .dots button[aria-current="true"] { background: var(--lime); width: 22px; }
-  @media (max-width: 900px) {
-    .slide { padding: 32px 24px 96px; }
-    .grid-3, .cards-6, ol.steps, .grid-2, .cards-4, .includes, .shots { grid-template-columns: 1fr; }
-    .shots img { max-height: 220px; }
-    h1 { font-size: 48px; }
-    .price b { font-size: 72px; }
-  }
   @media print {
     html, body, .deck { height: auto; background: #fff; }
     .slide { display: flex !important; height: 100vh; break-after: page; page-break-after: always; }
@@ -323,6 +316,48 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--lime);
+  }
+  /*
+   * Mobile overrides. MUST stay at the end of this <style> tag:
+   * CSS cascade honours source order when specificity is equal, so
+   * any base rule defined after this block would otherwise win at
+   * every viewport. That's the trap that was shipping .shots as a
+   * 3-column strip of unreadable thumbnails on phones.
+   */
+  @media (max-width: 900px) {
+    /* Let the body scroll on mobile so slides with four cards or
+       three screenshots are not clipped by a locked 100vh frame. */
+    html, body, .deck { height: auto; }
+    .slide {
+      padding: 32px 24px 128px;
+      height: auto;
+      min-height: 100vh;
+    }
+    .grid-3, .cards-6, ol.steps, .grid-2, .cards-4, .includes, .shots {
+      grid-template-columns: 1fr;
+    }
+    /* Desk screenshots full-width at native proportions, not cropped
+       to the top-left of a tiny thumb. */
+    .shots img {
+      object-fit: contain;
+      max-height: none;
+      height: auto;
+    }
+    h1 { font-size: 48px; }
+    .price b { font-size: 72px; }
+    /* 18 dots never fit on a 390px bar — prev / counter / next is
+       enough wayfinding on a phone. */
+    .dots { display: none; }
+    /* Dark gradient under the fixed chrome so a long slide's bottom
+       card does not bleed through the nav row. */
+    .chrome {
+      padding: 56px 20px 18px;
+      color: #fff;
+      background: linear-gradient(to top,
+        rgba(7, 22, 16, 0.94) 0%,
+        rgba(7, 22, 16, 0.82) 55%,
+        rgba(7, 22, 16, 0) 100%);
+    }
   }
 </style>
 </head>
