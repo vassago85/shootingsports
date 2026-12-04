@@ -1,6 +1,8 @@
+  @include('presentations.partials.payment-flow', ['audience' => $audience])
+
   <section class="slide" data-notes="We are the only Paystack merchant. The club is a subaccount: a settlement instruction, not a Paystack login. Money goes to their bank. We do not hold it and pay it on. Shooters can pay on the site only after staff mark the payout account Active. A bank change after that goes through the contact form on the site.">
     <p class="eyebrow">How you get paid</p>
-    <h2>Your money stays yours.</h2>
+    <h2>How it is set up.</h2>
     <div class="grid cards-4">
       <article class="card">
         <h3>One merchant</h3>

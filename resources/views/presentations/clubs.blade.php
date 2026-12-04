@@ -61,10 +61,10 @@
     <h2>Put your club on the national map.</h2>
     <p class="lede">Your club becomes part of South Africa's national shooting-sports directory. Shooters find you by sport, by province, on the calendar and on the map — without you joining a federation or paying a listing fee.</p>
     <div class="grid cards-4">
-      <article class="card"><h3>Your club page</h3><p>A public page with your sports, your ranges, your contact and your upcoming matches.</p></article>
-      <article class="card"><h3>The directory</h3><p>Listed alongside every other club on the same terms, searchable by name, town or sport.</p></article>
-      <article class="card"><h3>Your matches</h3><p>Every event you publish lands on the national calendar, the month view and the map.</p></article>
-      <article class="card"><h3>Followers &amp; enquiries</h3><p>Shooters follow the club and reach out through the listing's contact address.</p></article>
+      <article class="card"><x-ss-icon name="globe" /><h3>Your club page</h3><p>A public page with your sports, your ranges, your contact and your upcoming matches.</p></article>
+      <article class="card"><x-ss-icon name="users" /><h3>The directory</h3><p>Listed alongside every other club on the same terms, searchable by name, town or sport.</p></article>
+      <article class="card"><x-ss-icon name="calendar-check" /><h3>Your matches</h3><p>Every event you publish lands on the national calendar, the month view and the map.</p></article>
+      <article class="card"><x-ss-icon name="envelope" /><h3>Followers &amp; enquiries</h3><p>Shooters follow the club and reach out through the listing's contact address.</p></article>
     </div>
     <p class="fine">A public club listing is free. There is no requirement to subscribe simply to appear on ShootingSports.</p>
   </section>
@@ -123,12 +123,12 @@
     <h2>From publishing your match to closing entries.</h2>
     <p class="lede">Manage your club's events from the same platform that manages your membership.</p>
     <div class="grid cards-6">
-      <article class="card"><h3>Publish</h3><p>Create and publish a match with date, venue, sport and divisions.</p></article>
-      <article class="card"><h3>Fees</h3><p>Set an entry fee per division. Each entry snapshots the amount.</p></article>
-      <article class="card"><h3>Entries</h3><p>Shooters register and pay through the match page, or on-site on the day.</p></article>
-      <article class="card"><h3>Capacity</h3><p>Mark a match full and the Enter button suppresses on the public page.</p></article>
-      <article class="card"><h3>Updates</h3><p>Edit a match once; followers who saved it get a change alert.</p></article>
-      <article class="card"><h3>Participants</h3><p>One list, searchable, with payment status and division.</p></article>
+      <article class="card"><x-ss-icon name="calendar-check" /><h3>Publish</h3><p>Create and publish a match with date, venue, sport and divisions.</p></article>
+      <article class="card"><x-ss-icon name="receipt" /><h3>Fees</h3><p>Set an entry fee per division. Each entry snapshots the amount.</p></article>
+      <article class="card"><x-ss-icon name="credit-card" /><h3>Entries</h3><p>Shooters register and pay through the match page, or on-site on the day.</p></article>
+      <article class="card"><x-ss-icon name="shield-check" /><h3>Capacity</h3><p>Mark a match full and the Enter button suppresses on the public page.</p></article>
+      <article class="card"><x-ss-icon name="envelope" /><h3>Updates</h3><p>Edit a match once; followers who saved it get a change alert.</p></article>
+      <article class="card"><x-ss-icon name="users" /><h3>Participants</h3><p>One list, searchable, with payment status and division.</p></article>
     </div>
   </section>
 
@@ -174,10 +174,10 @@
     <h2>Give your members a record they can rely on.</h2>
     <p class="lede">Match directors can confirm attendance through an uploaded results CSV or directly from the match entries list. Confirmed participation appears in the shooter's personal ShootingSports log.</p>
     <div class="grid cards-4">
-      <article class="card"><h3>Director-confirmed</h3><p>The organiser's confirmation is stamped on the shooter's log with the organiser's name and date.</p></article>
-      <article class="card"><h3>Attendance without a score</h3><p>Shooters who turned up but did not finish on the sheet can still be ticked attended.</p></article>
-      <article class="card"><h3>Kept for the long term</h3><p>Confirmed records are kept regardless of the shooter's plan. Match snapshots survive event edits.</p></article>
-      <article class="card"><h3>Exports where supported</h3><p>Dedicated-status exports feed NATSHOOT and SA Hunters from director-confirmed rows only; NRAPA and FOSA follow their existing supported export rules.</p></article>
+      <article class="card"><x-ss-icon name="check-circle" /><h3>Director-confirmed</h3><p>The organiser's confirmation is stamped on the shooter's log with the organiser's name and date.</p></article>
+      <article class="card"><x-ss-icon name="clipboard-check" /><h3>Attendance without a score</h3><p>Shooters who turned up but did not finish on the sheet can still be ticked attended.</p></article>
+      <article class="card"><x-ss-icon name="trophy" /><h3>Kept for the long term</h3><p>Confirmed records are kept regardless of the shooter's plan. Match snapshots survive event edits.</p></article>
+      <article class="card"><x-ss-icon name="chart-bar" /><h3>Exports where supported</h3><p>Dedicated-status exports feed NATSHOOT and SA Hunters from director-confirmed rows only; NRAPA and FOSA follow their existing supported export rules.</p></article>
     </div>
     <p class="fine">Dedicated-status recognition and renewal requirements remain subject to each association's own rules. ShootingSports stores the record; the association issues the status.</p>
   </section>

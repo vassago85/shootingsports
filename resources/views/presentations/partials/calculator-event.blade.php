@@ -7,7 +7,10 @@
   <div class="calc-inputs">
     <label>
       <span>Participants</span>
-      <input type="number" min="0" step="1" value="100" data-field="participants" inputmode="numeric">
+      <div class="slider-row">
+        <input type="range" min="0" max="500" step="5" value="100" data-slider-for="participants" aria-label="Participants (drag to adjust)">
+        <input type="number" min="0" step="1" value="100" data-field="participants" inputmode="numeric">
+      </div>
     </label>
     <label>
       <span>Entry fee (R)</span>

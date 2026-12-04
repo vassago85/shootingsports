@@ -240,6 +240,140 @@
   .slide--forest .fact p,
   .slide--split .fact p { color: #fff; }
 
+  /*
+   * Icon sizing. One SVG set with three sizes so cards feel the same
+   * on every slide: a 32px lead icon on a feature card, a 28px node
+   * icon on a flow diagram, a 1em glyph for inline body text.
+   */
+  .ss-icon { color: currentColor; stroke-width: 1.6; }
+  .ss-icon--card {
+    display: block;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 14px;
+    color: var(--link);
+  }
+  .ss-icon--flow {
+    width: 32px;
+    height: 32px;
+    color: var(--link);
+  }
+  .ss-icon--inline {
+    width: 1.1em;
+    height: 1.1em;
+    display: inline-block;
+    vertical-align: -0.2em;
+  }
+  .slide--forest .ss-icon--card,
+  .slide--forest .ss-icon--flow,
+  .slide--split .ss-icon--card,
+  .slide--split .ss-icon--flow { color: var(--lime); }
+
+  /*
+   * Vertical payment-flow diagram. Three cards connected by down
+   * arrows. Collapses the cards' internal grid on mobile for a
+   * natural scroll.
+   */
+  .flow {
+    margin-top: 28px;
+    max-width: 560px;
+    display: grid;
+    gap: 10px;
+    grid-auto-rows: auto;
+  }
+  .flow-step {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 20px 22px;
+    text-align: center;
+  }
+  .flow-step h3 {
+    margin: 10px 0 6px;
+    font-family: var(--display);
+    font-size: 22px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .flow-step p { color: var(--muted); font-size: 15px; }
+  .slide--forest .flow-step,
+  .slide--split .flow-step {
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(197,224,122,0.22);
+    color: #fff;
+  }
+  .slide--forest .flow-step p,
+  .slide--split .flow-step p { color: var(--control); }
+  .flow-arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--muted);
+    opacity: 0.7;
+  }
+  .slide--forest .flow-arrow,
+  .slide--split .flow-arrow { color: var(--control); }
+  .flow-footer {
+    margin-top: 16px;
+    max-width: 560px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .flow-footer b {
+    font-family: var(--display);
+    font-size: 28px;
+    color: var(--link);
+  }
+  .slide--forest .flow-footer { border-top-color: rgba(255,255,255,0.14); color: var(--control); }
+  .slide--forest .flow-footer b { color: var(--lime); }
+
+  /*
+   * Slider paired with a numeric input. The range keeps the input's
+   * focus ring and value in lockstep so a presenter can drag live.
+   */
+  .slider-row {
+    display: grid;
+    grid-template-columns: 1fr 96px;
+    gap: 12px;
+    align-items: center;
+  }
+  .slider-row input[type="range"] {
+    width: 100%;
+    appearance: none;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--rule);
+    outline: none;
+    cursor: pointer;
+  }
+  .slider-row input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--link);
+    border: 3px solid var(--card);
+    box-shadow: 0 0 0 1px var(--link);
+    cursor: grab;
+  }
+  .slider-row input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; }
+  .slider-row input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--link);
+    border: 3px solid var(--card);
+    box-shadow: 0 0 0 1px var(--link);
+    cursor: grab;
+  }
+  .slider-row input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
+
   /* Numbered steps. Used on process diagrams. */
   ol.steps {
     list-style: none;
@@ -984,15 +1118,36 @@
       const kind = root.getAttribute('data-calc');
       const recalc = kind === 'event' ? recalcEvent : recalcClub;
       const defaults = {};
+
       root.querySelectorAll('[data-field]').forEach((input) => {
         defaults[input.getAttribute('data-field')] = input.value;
-        input.addEventListener('input', () => recalc(root));
+        input.addEventListener('input', () => {
+          // If a numeric input has a paired slider, drag the slider
+          // to match so the two stay in lockstep.
+          const field = input.getAttribute('data-field');
+          const slider = root.querySelector('[data-slider-for="' + field + '"]');
+          if (slider) slider.value = input.value;
+          recalc(root);
+        });
       });
+
+      root.querySelectorAll('[data-slider-for]').forEach((slider) => {
+        const field = slider.getAttribute('data-slider-for');
+        const input = root.querySelector('[data-field="' + field + '"]');
+        slider.addEventListener('input', () => {
+          if (input) input.value = slider.value;
+          recalc(root);
+        });
+      });
+
       const reset = root.querySelector('.calc-reset');
       if (reset) {
         reset.addEventListener('click', () => {
           root.querySelectorAll('[data-field]').forEach((input) => {
-            input.value = defaults[input.getAttribute('data-field')];
+            const field = input.getAttribute('data-field');
+            input.value = defaults[field];
+            const slider = root.querySelector('[data-slider-for="' + field + '"]');
+            if (slider) slider.value = defaults[field];
           });
           recalc(root);
         });

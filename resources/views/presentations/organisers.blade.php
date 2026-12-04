@@ -43,10 +43,10 @@
     <h2>Getting your event noticed costs nothing.</h2>
     <p class="lede">Already have an entry system? Keep using it. You can publish your event on ShootingSports without changing your existing registration or payment process.</p>
     <div class="grid cards-4">
-      <article class="card"><h3>The match page</h3><p>A public page for this event, with date, venue, sport and divisions.</p></article>
-      <article class="card"><h3>The calendar</h3><p>Automatic placement on the national calendar, the map and the sport pages.</p></article>
-      <article class="card"><h3>Your own form</h3><p>Keep the link to whatever entry system you already use. That link stays free.</p></article>
-      <article class="card"><h3>An iCal feed</h3><p>Shooters can subscribe to this match from their own calendar.</p></article>
+      <article class="card"><x-ss-icon name="map-pin" /><h3>The match page</h3><p>A public page for this event, with date, venue, sport and divisions.</p></article>
+      <article class="card"><x-ss-icon name="calendar-check" /><h3>The calendar</h3><p>Automatic placement on the national calendar, the map and the sport pages.</p></article>
+      <article class="card"><x-ss-icon name="arrow-right" /><h3>Your own form</h3><p>Keep the link to whatever entry system you already use. That link stays free.</p></article>
+      <article class="card"><x-ss-icon name="envelope" /><h3>An iCal feed</h3><p>Shooters can subscribe to this match from their own calendar.</p></article>
     </div>
     <p class="fine">A public event listing is free. There is no requirement to pay simply to appear on the calendar.</p>
   </section>
@@ -60,10 +60,10 @@
     <h2>Unlock more when you need it.</h2>
     <p class="lede">Switch on integrated event management for a single event — without taking a club subscription.</p>
     <div class="grid cards-4">
-      <article class="card"><h3>Paystack entries</h3><p>Shooters register and pay through the match page. Entry fees settle directly to you.</p></article>
-      <article class="card"><h3>On the day</h3><p>On-site registration for walk-ups, without a monthly plan.</p></article>
-      <article class="card"><h3>Team entries</h3><p>Open team entries for this match when you want them.</p></article>
-      <article class="card"><h3>Offline scoring</h3><p>DeadCenter offline scoring for supported event formats, syncing when you reconnect.</p></article>
+      <article class="card"><x-ss-icon name="credit-card" /><h3>Paystack entries</h3><p>Shooters register and pay through the match page. Entry fees settle directly to you.</p></article>
+      <article class="card"><x-ss-icon name="clipboard-check" /><h3>On the day</h3><p>On-site registration for walk-ups, without a monthly plan.</p></article>
+      <article class="card"><x-ss-icon name="users" /><h3>Team entries</h3><p>Open team entries for this match when you want them.</p></article>
+      <article class="card"><x-ss-icon name="trophy" /><h3>Offline scoring</h3><p>DeadCenter offline scoring for supported event formats, syncing when you reconnect.</p></article>
     </div>
     <div class="price">
       <b>R{{ \App\Support\PresentationPricing::eventUnlockRand() }}</b>
@@ -91,12 +91,12 @@
     <h2>Know who is coming before match day.</h2>
     <p class="lede">Manage your participants through the organiser's Desk — one list, searchable, with every status in view.</p>
     <div class="grid cards-6">
-      <article class="card"><h3>Participants</h3><p>Name, division, email and payment status on every row.</p></article>
-      <article class="card"><h3>On-site adds</h3><p>Register walk-ups from the same list on the day.</p></article>
-      <article class="card"><h3>Payment status</h3><p>Paid, Pending, or Pay the club — nothing is hidden from the organiser.</p></article>
-      <article class="card"><h3>Attendance</h3><p>Confirm a shooter attended with one click.</p></article>
-      <article class="card"><h3>Bulk confirm</h3><p>Select a whole squad and confirm attendance in one action.</p></article>
-      <article class="card"><h3>Capacity</h3><p>Mark the match full and the Enter button suppresses on the public page.</p></article>
+      <article class="card"><x-ss-icon name="users" /><h3>Participants</h3><p>Name, division, email and payment status on every row.</p></article>
+      <article class="card"><x-ss-icon name="cursor-arrow-ripple" /><h3>On-site adds</h3><p>Register walk-ups from the same list on the day.</p></article>
+      <article class="card"><x-ss-icon name="credit-card" /><h3>Payment status</h3><p>Paid, Pending, or Pay the club — nothing is hidden from the organiser.</p></article>
+      <article class="card"><x-ss-icon name="check-circle" /><h3>Attendance</h3><p>Confirm a shooter attended with one click.</p></article>
+      <article class="card"><x-ss-icon name="clipboard-check" /><h3>Bulk confirm</h3><p>Select a whole squad and confirm attendance in one action.</p></article>
+      <article class="card"><x-ss-icon name="shield-check" /><h3>Capacity</h3><p>Mark the match full and the Enter button suppresses on the public page.</p></article>
     </div>
   </section>
 
@@ -120,10 +120,10 @@
     <h2>The event doesn't end with the last shot.</h2>
     <p class="lede">Upload your results and confirm attendance so participants retain an accurate record of their involvement.</p>
     <div class="grid cards-4">
-      <article class="card"><h3>Results CSV</h3><p>Download the template, drag your sheet onto the Results tab in the Desk.</p></article>
-      <article class="card"><h3>Director-confirmed</h3><p>Every matched shooter lands on their /me/log with your confirmation stamped on it.</p></article>
-      <article class="card"><h3>Attendance without a score</h3><p>Shooters who did not finish on the sheet can still be ticked attended.</p></article>
-      <article class="card"><h3>Idempotent</h3><p>Re-upload the sheet to correct a row; no duplicates, no orphaned logs.</p></article>
+      <article class="card"><x-ss-icon name="receipt" /><h3>Results CSV</h3><p>Download the template, drag your sheet onto the Results tab in the Desk.</p></article>
+      <article class="card"><x-ss-icon name="check-circle" /><h3>Director-confirmed</h3><p>Every matched shooter lands on their /me/log with your confirmation stamped on it.</p></article>
+      <article class="card"><x-ss-icon name="clipboard-check" /><h3>Attendance without a score</h3><p>Shooters who did not finish on the sheet can still be ticked attended.</p></article>
+      <article class="card"><x-ss-icon name="trophy" /><h3>Idempotent</h3><p>Re-upload the sheet to correct a row; no duplicates, no orphaned logs.</p></article>
     </div>
   </section>
 
