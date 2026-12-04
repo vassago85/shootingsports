@@ -10,9 +10,9 @@
             <x-dir-hero page="matches" kicker="South Africa" title="Shooting events">
                 Every listed match on one calendar. Filter by sport, province and date.
             </x-dir-hero>
-            @if ($featuredDisciplines->isNotEmpty())
+            @if ($weekendDisciplines->isNotEmpty())
                 <p>
-                    @foreach ($featuredDisciplines as $hub)
+                    @foreach ($weekendDisciplines as $hub)
                         <a href="{{ route('disciplines.show', $hub->slug) }}">{{ $hub->name }} matches</a>@if (! $loop->last) · @endif
                     @endforeach
                 </p>

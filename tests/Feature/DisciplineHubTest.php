@@ -128,28 +128,118 @@ it('keeps a province slice indexable once it has at least one upcoming match', f
     expect($xml)->toContain(route('disciplines.province', [$discipline->slug, 'gauteng']));
 });
 
-it('links the homepage and calendar to the PRS and PR22 hubs', function () {
-    Discipline::factory()->create([
-        'slug' => 'precision-rifle',
-        'name' => 'Precision Rifle',
-        'is_published' => true,
-    ]);
-    Discipline::factory()->create([
-        'slug' => 'pr22-rimfire',
-        'name' => 'PR22 Rimfire',
-        'is_published' => true,
-    ]);
+it('lists every sport shooting this weekend and leaves the others off', function () {
+    $clay = Discipline::factory()->create(['name' => 'Clay Target', 'slug' => 'clay-target']);
+    $ipsc = Discipline::factory()->create(['name' => 'IPSC', 'slug' => 'ipsc']);
+    $later = Discipline::factory()->create(['name' => 'Precision Rifle', 'slug' => 'precision-rifle']);
 
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('>Precision Rifle matches<', false)
-        ->assertSee(route('disciplines.show', 'precision-rifle'), false)
-        ->assertSee('>PR22 Rimfire matches<', false);
+    $clayMatch = Event::factory()->confirmed()->create([
+        'title' => 'Sunday Clay',
+        'starts_at' => Carbon::parse('2026-11-01 09:00:00', 'Africa/Johannesburg'),
+    ]);
+    $clayMatch->attachDiscipline($clay, true);
+
+    $ipscMatch = Event::factory()->confirmed()->create([
+        'title' => 'Sunday IPSC',
+        'starts_at' => Carbon::parse('2026-11-01 10:00:00', 'Africa/Johannesburg'),
+    ]);
+    $ipscMatch->attachDiscipline($ipsc, true);
+
+    $december = Event::factory()->confirmed()->create([
+        'title' => 'December Rifle',
+        'starts_at' => Carbon::parse('2026-12-05 09:00:00', 'Africa/Johannesburg'),
+    ]);
+    $december->attachDiscipline($later, true);
+
+    $home = $this->get('/');
+
+    $home->assertSee('>Clay Target matches<', false)
+        ->assertSee(route('disciplines.show', 'clay-target'), false)
+        ->assertSee('>IPSC matches<', false)
+        ->assertDontSee('>Precision Rifle matches<', false);
+
+    $clayAt = strpos($home->getContent(), '>Clay Target matches<');
+    $ipscAt = strpos($home->getContent(), '>IPSC matches<');
+
+    expect($clayAt)->toBeInt()->toBeLessThan($ipscAt);
 
     $this->get('/calendar')
-        ->assertOk()
-        ->assertSee(route('disciplines.show', 'pr22-rimfire'), false)
-        ->assertSee('>PR22 Rimfire matches<', false);
+        ->assertSee('>Clay Target matches<', false)
+        ->assertSee('>IPSC matches<', false)
+        ->assertDontSee('>Precision Rifle matches<', false);
+});
+
+it('links a weekend match tagged with an unpublished child to the published sport', function () {
+    $parent = Discipline::factory()->create([
+        'name' => 'Precision Rifle',
+        'slug' => 'precision-rifle',
+        'is_published' => true,
+    ]);
+    $child = Discipline::factory()->create([
+        'name' => 'PRS',
+        'slug' => 'prs',
+        'parent_id' => $parent->id,
+        'is_published' => false,
+    ]);
+    $event = Event::factory()->confirmed()->create([
+        'starts_at' => Carbon::parse('2026-11-01 09:00:00', 'Africa/Johannesburg'),
+    ]);
+    $event->attachDiscipline($child, true);
+
+    $this->get('/')
+        ->assertSee('>Precision Rifle matches<', false)
+        ->assertSee(route('disciplines.show', 'precision-rifle'), false)
+        ->assertDontSee(route('disciplines.show', 'prs'), false);
+});
+
+it('uses next weekend sports when nothing is listed this weekend', function () {
+    $clay = Discipline::factory()->create(['name' => 'Clay Target', 'slug' => 'clay-target']);
+    $parked = Discipline::factory()->create(['name' => 'PR22 Rimfire', 'slug' => 'pr22-rimfire']);
+
+    $next = Event::factory()->confirmed()->create([
+        'title' => 'Next Friday Clay',
+        'starts_at' => Carbon::parse('2026-11-06 09:00:00', 'Africa/Johannesburg'),
+    ]);
+    $next->attachDiscipline($clay, true);
+
+    $later = Event::factory()->confirmed()->create([
+        'starts_at' => Carbon::parse('2026-12-12 09:00:00', 'Africa/Johannesburg'),
+    ]);
+    $later->attachDiscipline($parked, true);
+
+    $this->get('/')
+        ->assertSee('Next weekend')
+        ->assertSee('>Clay Target matches<', false)
+        ->assertDontSee('>PR22 Rimfire matches<', false);
+
+    $this->get('/calendar')
+        ->assertSee('>Clay Target matches<', false)
+        ->assertDontSee('>PR22 Rimfire matches<', false);
+});
+
+it('does not pin sports when no weekend has a match', function () {
+    $rifle = Discipline::factory()->create(['name' => 'Precision Rifle', 'slug' => 'precision-rifle']);
+    $pr22 = Discipline::factory()->create(['name' => 'PR22 Rimfire', 'slug' => 'pr22-rimfire']);
+    $event = Event::factory()->confirmed()->create([
+        'starts_at' => Carbon::parse('2026-12-12 09:00:00', 'Africa/Johannesburg'),
+    ]);
+    $event->attachDiscipline($rifle, true);
+    $event->attachDiscipline($pr22, true);
+
+    $this->get('/')
+        ->assertSee('Next up')
+        ->assertDontSee('>Precision Rifle matches<', false)
+        ->assertDontSee('>PR22 Rimfire matches<', false);
+});
+
+it('ignores a sport whose only weekend match is cancelled', function () {
+    $clay = Discipline::factory()->create(['name' => 'Clay Target', 'slug' => 'clay-target']);
+    $event = Event::factory()->cancelled()->create([
+        'starts_at' => Carbon::parse('2026-11-01 09:00:00', 'Africa/Johannesburg'),
+    ]);
+    $event->attachDiscipline($clay, true);
+
+    $this->get('/')->assertDontSee('>Clay Target matches<', false);
 });
 
 it('pings the discipline hub and province page when an event changes', function () {

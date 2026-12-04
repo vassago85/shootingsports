@@ -22,6 +22,7 @@ class HomeController extends Controller
 
         [$weekendFrom, $weekendTo] = HomeWindows::weekend();
         $weekend = $this->railEventsBetween($weekendFrom, $weekendTo);
+        $sportEvents = $weekend;
 
         if ($weekend->isNotEmpty()) {
             $rail = $weekend->take(3);
@@ -35,6 +36,7 @@ class HomeController extends Controller
             if ($nextWeekend->isNotEmpty()) {
                 $rail = $nextWeekend->take(3);
                 $railLabel = 'Next weekend';
+                $sportEvents = $nextWeekend;
             } else {
                 $rail = Event::query()
                     ->upcoming()
@@ -43,6 +45,7 @@ class HomeController extends Controller
                     ->limit(3)
                     ->get();
                 $railLabel = 'Next up';
+                $sportEvents = collect();
             }
         }
 
@@ -62,7 +65,7 @@ class HomeController extends Controller
             'railLabel' => $railLabel,
             'upcoming' => $upcoming,
             'articles' => Article::query()->published()->with('author')->orderByDesc('published_at')->limit(3)->get(),
-            'featuredDisciplines' => Discipline::featuredHubs(),
+            'weekendDisciplines' => Discipline::hubsOn($sportEvents),
         ]);
     }
 
@@ -73,7 +76,7 @@ class HomeController extends Controller
     {
         return Event::query()
             ->upcoming()
-            ->with(['hostOrganisation.parent', 'venue', 'disciplines'])
+            ->with(['hostOrganisation.parent', 'venue', 'disciplines.parent'])
             ->overlapping($from, $to)
             ->orderBy('starts_at')
             ->get();

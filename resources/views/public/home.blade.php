@@ -13,9 +13,9 @@
                     <p class="hero-weekend">
                         <a class="btn lime" href="{{ route('calendar', ['weekend' => 1]) }}">What's shooting this weekend?</a>
                     </p>
-                    @if ($featuredDisciplines->isNotEmpty())
+                    @if ($weekendDisciplines->isNotEmpty())
                         <p class="hero-hubs">
-                            @foreach ($featuredDisciplines as $hub)
+                            @foreach ($weekendDisciplines as $hub)
                                 <a href="{{ route('disciplines.show', $hub->slug) }}">{{ $hub->name }} matches</a>
                             @endforeach
                         </p>

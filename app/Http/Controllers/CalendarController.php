@@ -100,7 +100,7 @@ class CalendarController extends Controller
             'novice' => $request->boolean('novice'),
             'confirmed' => $request->boolean('confirmed'),
             'weekend' => $request->boolean('weekend'),
-            'featuredDisciplines' => Discipline::featuredHubs(),
+            'weekendDisciplines' => Discipline::weekendHubs(),
             'seoTitle' => $seoTitle,
             'seoDescription' => $seoDescription,
             'canonical' => $page->canonical,

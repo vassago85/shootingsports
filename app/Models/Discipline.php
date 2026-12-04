@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\DisciplineFamily;
 use App\Enums\Division;
 use App\Support\DivisionCatalog;
+use App\Support\ThisWeekend;
 use Database\Factories\DisciplineFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
@@ -135,6 +137,74 @@ class Discipline extends Model
     }
 
     /**
+     * Sports with a public page that have a match in the window the home
+     * rail is showing: this weekend, or the next weekend when this one
+     * has no matches. Alphabetical, so no sport stays pinned first.
+     *
+     * @return Collection<int, self>
+     */
+    public static function weekendHubs(): Collection
+    {
+        [$from, $to] = ThisWeekend::range();
+        $events = self::eventsOverlapping($from, $to);
+
+        if ($events->isEmpty()) {
+            [$from, $to] = ThisWeekend::nextRange();
+            $events = self::eventsOverlapping($from, $to);
+        }
+
+        return self::hubsOn($events);
+    }
+
+    /**
+     * Published sports represented by these events. An unpublished child
+     * such as the `prs` slug rolls up to its published parent, because
+     * that child has no public page.
+     *
+     * @param  Collection<int, Event>  $events
+     * @return Collection<int, self>
+     */
+    public static function hubsOn(Collection $events): Collection
+    {
+        if ($events->isEmpty()) {
+            return new Collection;
+        }
+
+        $events->loadMissing('disciplines.parent');
+
+        return $events
+            ->flatMap(fn (Event $event) => $event->disciplines)
+            ->map(fn (self $discipline): ?self => self::publishedHub($discipline))
+            ->filter()
+            ->unique(fn (self $discipline): int => (int) $discipline->getKey())
+            ->sortBy(fn (self $discipline): string => mb_strtolower($discipline->name))
+            ->values();
+    }
+
+    /**
+     * @return Collection<int, Event>
+     */
+    private static function eventsOverlapping(Carbon $from, Carbon $to): Collection
+    {
+        return Event::query()
+            ->upcoming()
+            ->overlapping($from, $to)
+            ->with('disciplines.parent')
+            ->get();
+    }
+
+    private static function publishedHub(self $discipline): ?self
+    {
+        if ($discipline->is_published) {
+            return $discipline;
+        }
+
+        $parent = $discipline->parent;
+
+        return $parent !== null && $parent->is_published ? $parent : null;
+    }
+
+    /**
      * Human-facing name for cards, chips, filters and detail rows.
      *
      * Child disciplines (e.g. the "PRS" slug nested under "Precision
@@ -147,24 +217,6 @@ class Discipline extends Model
      * ad-hoc queries) that build Discipline instances without eager-
      * loading `parent`.
      */
-    /**
-     * Published hubs named on the homepage and calendar. Centrefire PRS
-     * is the precision-rifle page; the unpublished `prs` child is not a URL.
-     *
-     * @return Collection<int, self>
-     */
-    public static function featuredHubs(): Collection
-    {
-        $order = ['precision-rifle' => 0, 'pr22-rimfire' => 1];
-
-        return self::query()
-            ->where('is_published', true)
-            ->whereIn('slug', array_keys($order))
-            ->get()
-            ->sortBy(fn (self $discipline): int => $order[$discipline->slug] ?? 9)
-            ->values();
-    }
-
     public function displayName(): string
     {
         if ($this->parent_id === null) {
