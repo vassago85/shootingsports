@@ -10,25 +10,37 @@
     <label>
       <span>Members</span>
       <div class="slider-row">
-        <input type="range" min="0" max="500" step="5" value="100" data-slider-for="members" aria-label="Members (drag to adjust)">
+        <input type="range" min="0" max="300" step="5" value="100" data-slider-for="members" aria-label="Members (drag to adjust)">
         <input type="number" min="0" step="1" value="100" data-field="members" inputmode="numeric">
       </div>
     </label>
     <label>
       <span>Annual membership fee (R)</span>
-      <input type="number" min="0" step="10" value="600" data-field="memberFee" inputmode="numeric">
+      <div class="slider-row">
+        <input type="range" min="0" max="1500" step="25" value="600" data-slider-for="memberFee" aria-label="Annual membership fee (drag to adjust)">
+        <input type="number" min="0" step="10" value="600" data-field="memberFee" inputmode="numeric">
+      </div>
     </label>
     <label>
       <span>Matches per year</span>
-      <input type="number" min="0" step="1" value="6" data-field="matches" inputmode="numeric">
+      <div class="slider-row">
+        <input type="range" min="0" max="12" step="1" value="6" data-slider-for="matches" aria-label="Matches per year (drag to adjust)">
+        <input type="number" min="0" step="1" value="6" data-field="matches" inputmode="numeric">
+      </div>
     </label>
     <label>
       <span>Average entries per match</span>
-      <input type="number" min="0" step="1" value="40" data-field="entries" inputmode="numeric">
+      <div class="slider-row">
+        <input type="range" min="0" max="120" step="5" value="40" data-slider-for="entries" aria-label="Average entries per match (drag to adjust)">
+        <input type="number" min="0" step="1" value="40" data-field="entries" inputmode="numeric">
+      </div>
     </label>
     <label>
       <span>Average match entry fee (R)</span>
-      <input type="number" min="0" step="10" value="450" data-field="entryFee" inputmode="numeric">
+      <div class="slider-row">
+        <input type="range" min="0" max="1000" step="25" value="450" data-slider-for="entryFee" aria-label="Average match entry fee (drag to adjust)">
+        <input type="number" min="0" step="10" value="450" data-field="entryFee" inputmode="numeric">
+      </div>
     </label>
     <button type="button" class="calc-reset">Reset to example</button>
   </div>

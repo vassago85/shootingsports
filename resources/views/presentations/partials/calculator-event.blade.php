@@ -8,13 +8,16 @@
     <label>
       <span>Participants</span>
       <div class="slider-row">
-        <input type="range" min="0" max="500" step="5" value="100" data-slider-for="participants" aria-label="Participants (drag to adjust)">
+        <input type="range" min="0" max="300" step="5" value="100" data-slider-for="participants" aria-label="Participants (drag to adjust)">
         <input type="number" min="0" step="1" value="100" data-field="participants" inputmode="numeric">
       </div>
     </label>
     <label>
       <span>Entry fee (R)</span>
-      <input type="number" min="0" step="10" value="650" data-field="entryFee" inputmode="numeric">
+      <div class="slider-row">
+        <input type="range" min="0" max="1500" step="25" value="650" data-slider-for="entryFee" aria-label="Entry fee (drag to adjust)">
+        <input type="number" min="0" step="10" value="650" data-field="entryFee" inputmode="numeric">
+      </div>
     </label>
     <button type="button" class="calc-reset">Reset to example</button>
   </div>
