@@ -143,6 +143,7 @@ it('lists False Bay Sports Shooting Club, its quarry range, and the published ca
         ->assertSee('clay pigeon shooting')
         ->assertSee('bloodpack T-shirt target is back')
         ->assertSee('axe throwing')
-        ->assertSee('page-hero-poster', false)
+        ->assertSee('match-poster', false)
+        ->assertDontSee('page-hero-poster', false)
         ->assertSee('/media/event-banners/fbssc-open-day-2026-12-05.png', false);
 });
