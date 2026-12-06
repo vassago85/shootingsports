@@ -3,9 +3,11 @@
 use App\Enums\EventLevel;
 use App\Enums\EventStatus;
 use App\Enums\OrganisationType;
+use App\Enums\OrganisationUserRole;
 use App\Enums\Province;
 use App\Models\Event;
 use App\Models\Organisation;
+use App\Models\User;
 use Database\Seeders\DisciplineSeeder;
 use Database\Seeders\NrlHunterEventsSeeder;
 
@@ -81,7 +83,52 @@ it('seeds NRL Hunter SA and the Season 6 matches from the posters', function () 
         ->and($kwaThabileng->venue?->town)->toBe('Reitz')
         ->and($kwaThabileng->venue?->province)->toBe(Province::FreeState);
 
+    $summerhill = Event::query()->where('slug', 'nrl-hunter-summerhill-steel-safari-2027')->first();
+
+    expect($summerhill)->not->toBeNull()
+        ->and($summerhill->title)->toBe('Summerhill Steel Safari')
+        ->and($summerhill->starts_at->toDateString())->toBe('2027-05-01')
+        ->and($summerhill->status)->toBe(EventStatus::Confirmed)
+        ->and($summerhill->banner_path)->toBe('event-banners/nrl-hunter-summerhill-steel-safari-2027.jpg')
+        ->and($summerhill->venue?->name)->toBe('Summerhill')
+        ->and($summerhill->venue?->town)->toBe('Gariep Dam')
+        ->and($summerhill->venue?->province)->toBe(Province::FreeState);
+
     $this->get(route('events.show', 'nrl-hunter-kwa-thabileng-2027'))
         ->assertOk()
         ->assertSee('/media/event-banners/nrl-hunter-kwa-thabileng-2027.png', false);
+});
+
+it('hands Summerhill Steel Safari to Dawie Lubbe when his account exists', function () {
+    $this->seed(DisciplineSeeder::class);
+
+    $dawie = User::factory()->create([
+        'name' => 'Dawie Lubbe',
+        'email' => 'dawieherculaas@gmail.com',
+    ]);
+
+    $this->seed(NrlHunterEventsSeeder::class);
+
+    $host = Organisation::query()->where('slug', 'nrl-hunter-sa')->firstOrFail();
+
+    $pivot = $host->users()->whereKey($dawie->id)->first()?->pivot;
+    $role = $pivot?->role instanceof OrganisationUserRole
+        ? $pivot->role
+        : OrganisationUserRole::tryFrom((string) $pivot?->role);
+
+    expect($pivot)->not->toBeNull()
+        ->and($role)->toBe(OrganisationUserRole::MatchDirector);
+
+    $event = Event::query()->where('slug', 'nrl-hunter-summerhill-steel-safari-2027')->firstOrFail();
+
+    expect($event->created_by)->toBe($dawie->id);
+});
+
+it('still seeds Summerhill Steel Safari with no owner when Dawie has no account', function () {
+    $this->seed(DisciplineSeeder::class);
+    $this->seed(NrlHunterEventsSeeder::class);
+
+    $event = Event::query()->where('slug', 'nrl-hunter-summerhill-steel-safari-2027')->firstOrFail();
+
+    expect($event->created_by)->toBeNull();
 });
