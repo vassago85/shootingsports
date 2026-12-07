@@ -2,7 +2,7 @@
 <!--
     Brand palette. Values match docs/build-pack/design/tokens.json
     exactly. Compose reads the same values from
-    com.shootingsports.android.ui.theme.Color; this XML copy is for
+    za.co.shootingsports.ui.theme.Color; this XML copy is for
     the system window chrome (status/nav bars, splash background, launcher).
 -->
 <resources>

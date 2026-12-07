@@ -11,13 +11,13 @@ plugins {
 }
 
 android {
-    namespace = "com.shootingsports.android"
+    namespace = "za.co.shootingsports"
     compileSdk = 35
 
     defaultConfig {
-        // Co-exist with the Expo build's com.shootingsports.app until
-        // the Play Console migration decision is made (brief §6).
-        applicationId = "com.shootingsports.android"
+        // Reverse-DNS of the production domain shootingsports.co.za,
+        // matching the platform owner's convention (e.g. za.co.deadcenter).
+        applicationId = "za.co.shootingsports"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

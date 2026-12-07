@@ -7,7 +7,7 @@ The full product and design brief lives in the Project agent store at `/cursor/s
 ## What's shipped
 
 - Gradle project (Kotlin DSL) with a version catalog at `gradle/libs.versions.toml`.
-- Material 3 theme in `app/src/main/kotlin/com/shootingsports/android/ui/theme/` built from brief §3 — Forest / Lime / Ink / Page palette (light) plus a hand-tuned dark palette (Lime stays primary, Forest becomes `primaryContainer`, `InkNightBg #0B1F19` is the deepest background). Saira Condensed + IBM Plex Sans + IBM Plex Mono via the Google Fonts Compose provider; radii and shapes from `docs/build-pack/design/tokens.json`.
+- Material 3 theme in `app/src/main/kotlin/za/co/shootingsports/ui/theme/` built from brief §3 — Forest / Lime / Ink / Page palette (light) plus a hand-tuned dark palette (Lime stays primary, Forest becomes `primaryContainer`, `InkNightBg #0B1F19` is the deepest background). Saira Condensed + IBM Plex Sans + IBM Plex Mono via the Google Fonts Compose provider; radii and shapes from `docs/build-pack/design/tokens.json`.
 - Root navigation (`ui/nav/RootNavigation.kt`) with one nested `NavHost` per tab so each tab preserves its own back stack. Home · Calendar · Find · Me are the four fixed tabs.
 - Full set of screens wired to the live API at `https://shootingsports.co.za/api/v1/*`:
   - **M1 — Login** (Sanctum personal access tokens, bearer auth, password reset / register on the website via Custom Tabs).
@@ -37,7 +37,7 @@ The Maps SDK needs a restricted Android API key at manifest-merge time. The key 
 
 1. In Google Cloud Console → **APIs & Services → Credentials**, create an **API key**.
 2. Click the key and set **Application restrictions → Android apps**, then add one entry per signing certificate:
-   - Package name: `com.shootingsports.android` (and `.debug` for the debug variant).
+   - Package name: `za.co.shootingsports` (and `.debug` for the debug variant).
    - SHA-1 certificate fingerprint: your debug keystore's SHA-1 for dev, the Play Signing SHA-1 for production (Play Console → Setup → App signing).
 3. Under **API restrictions**, limit the key to **Maps SDK for Android** only.
 4. Paste the key into `apps/android-native/local.properties`:
@@ -60,7 +60,7 @@ The manifest declares `android:autoVerify="true"` on the HTTPS intent filter for
 2. Replace `REPLACE_WITH_PLAY_UPLOAD_SHA256` with the **SHA-256** fingerprint of your Play Signing certificate (Play Console → Setup → App signing → App signing key certificate → SHA-256).
 3. Add any extra signing fingerprints (upload key, your debug keystore if you want link verification during development) to the `sha256_cert_fingerprints` array.
 4. Host the final file at `https://shootingsports.co.za/.well-known/assetlinks.json` (HTTPS only, `Content-Type: application/json`, no redirects).
-5. Verify with Google's checker — `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://shootingsports.co.za&relation=delegate_permission/common.handle_all_urls` — or `adb shell pm verify-app-links --re-verify com.shootingsports.android` on a device.
+5. Verify with Google's checker — `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://shootingsports.co.za&relation=delegate_permission/common.handle_all_urls` — or `adb shell pm verify-app-links --re-verify za.co.shootingsports` on a device.
 
 Until the file is live the links still route to the app on tap, but the OS shows the "Open with…" chooser the first time.
 
@@ -83,4 +83,6 @@ Night mode ships at launch. Palette tuned in `ui/theme/Theme.kt` + `ui/theme/Col
 
 ## Package id
 
-`com.shootingsports.android` — nothing is published yet; this id keeps a clean separation from the Expo Android build (`com.shootingsports.app`) during the transition. Change to `com.shootingsports.app` once the Expo Android build is retired if you want unified Play Console analytics.
+`za.co.shootingsports` — strict reverse-DNS of the production domain `shootingsports.co.za`, matching the platform owner's convention (sibling apps follow the same `za.co.<brand>` shape). Debug builds suffix `.debug` so the two variants install side-by-side.
+
+If you ever consolidate with the Expo Android build (`com.shootingsports.app`), do it in a dedicated Play Console release because changing an `applicationId` is a new app listing, not an upgrade of the old one.

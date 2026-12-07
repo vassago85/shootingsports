@@ -2,7 +2,7 @@
 <!--
     XML theme used only for the splash screen and as the activity's
     pre-Compose theme. The in-app surface is themed through
-    `com.shootingsports.android.ui.theme.ShootingSportsTheme` in Compose.
+    `za.co.shootingsports.ui.theme.ShootingSportsTheme` in Compose.
 
     AppCompat / Material Components are NOT in the dependency list;
     inheriting from android:Theme.Material.* keeps this scaffold free
