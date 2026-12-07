@@ -92,7 +92,9 @@
     <h2>Know who your members are.</h2>
     <p class="lede">Give your committee a clear, accurate view of your club's membership without maintaining separate spreadsheets.</p>
     <div class="big-shot">
-      <img src="/presentations/desk-members.png" alt="The Members register in the Club Desk, showing status and category badges on every row.">
+      <div class="shot-frame">
+        <img src="/presentations/desk-members.png" alt="The Members register in the Club Desk, showing status and category badges on every row.">
+      </div>
       <div class="annotations">
         <div><span>Status</span><p>Active, Expiring, Lapsed, Applied — every row carries a badge.</p></div>
         <div><span>Categories</span><p>Senior, Junior, Life, Honorary — set your own, with a fee per category.</p></div>
@@ -190,7 +192,9 @@
     <h2>Give your committee visibility.</h2>
     <p class="lede">Authorised committee members see accurate information without asking the secretary for a spreadsheet.</p>
     <div class="big-shot">
-      <img src="/presentations/desk-reports.png" alt="The membership reports page, showing revenue, open invoices, renewals due and active-member tiles, with status and category breakdowns.">
+      <div class="shot-frame">
+        <img src="/presentations/desk-reports.png" alt="The membership reports page, showing revenue, open invoices, renewals due and active-member tiles, with status and category breakdowns.">
+      </div>
       <div class="annotations">
         <div><span>Headline tiles</span><p>Revenue, open invoices, renewals due, active members — all against the current year.</p></div>
         <div><span>By status</span><p>Active, Expiring, Lapsed, Resigned, Applied — counted honestly.</p></div>

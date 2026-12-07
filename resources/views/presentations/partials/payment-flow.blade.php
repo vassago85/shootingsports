@@ -1,5 +1,5 @@
 {{--
-    Where an entry fee actually goes. Three vertical cards —
+    Where an entry fee actually goes. Three steps —
     Participant → Paystack → Club bank account — with arrow nodes
     between them and a footer row that pins "0% to ShootingSports"
     on every rendering. Audience is passed so the wording stays
