@@ -300,6 +300,20 @@ it('serves the terms of use page and links it from the public footer', function 
         ->assertSee(route('terms'), false);
 });
 
+it('serves the dedicated account deletion page required by the Play store listing', function () {
+    $this->get(route('account.delete'))
+        ->assertOk()
+        ->assertSee('Delete your ShootingSports account')
+        ->assertSee('privacy@shootingsports.co.za', false)
+        ->assertSee('mailto:privacy@shootingsports.co.za?subject=Delete%20my%20account', false)
+        ->assertSee('thirty (30) days', false)
+        ->assertSee('What gets deleted')
+        ->assertSee('What may be kept, and why')
+        ->assertSee(route('privacy'), false)
+        ->assertSee(route('terms'), false)
+        ->assertSee(route('contact'), false);
+});
+
 it('exposes the default share image', function () {
     expect(is_file(public_path('images/og-default.png')))->toBeTrue();
 });

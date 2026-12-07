@@ -21,6 +21,11 @@ class StaticPageController extends Controller
         return view('public.static.privacy');
     }
 
+    public function accountDeletion(): View
+    {
+        return view('public.static.account-delete');
+    }
+
     public function terms(): View
     {
         return view('public.static.terms');

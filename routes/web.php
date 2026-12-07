@@ -295,6 +295,7 @@ Route::view('/presentations/clubs', 'presentations.clubs')->name('presentations.
 Route::view('/presentations/organisers', 'presentations.organisers')->name('presentations.organisers');
 Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
+Route::get('/account/delete', [StaticPageController::class, 'accountDeletion'])->name('account.delete');
 Route::get('/payout-terms', [StaticPageController::class, 'payoutTerms'])->name('payout-terms');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
