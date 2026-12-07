@@ -30,91 +30,24 @@
     --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   }
   * { box-sizing: border-box; }
-  html, body {
-    margin: 0;
-    height: 100%;
-    overflow: hidden;
-    background: #071610;
-    color: var(--ink);
-    font-family: var(--body);
-  }
+  html, body { margin: 0; height: 100%; background: #071610; color: var(--ink); font-family: var(--body); }
   button { font: inherit; }
 
   /*
-   * Viewport shell. The header, the active slide and the footer each
-   * own a row. The page does not scroll. The active slide does, and
-   * its own background continues through that scroll.
+   * Slide frame. A deck is a stack of full-viewport sections; only
+   * .is-active is displayed at a time. On narrow screens the frame
+   * unlocks and content scrolls instead of being clipped.
    */
-  .deck-shell {
-    --chrome-bg: var(--page);
-    --chrome-fg: var(--ink);
-    --chrome-line: var(--rule);
-    --chrome-btn-bg: var(--forest);
-    --chrome-btn-fg: #fff;
-    --chrome-btn-line: var(--forest);
-    --dot: var(--muted);
-    --dot-current: var(--link);
-    height: 100vh;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    min-width: 0;
-    overflow: hidden;
-    background: var(--page);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-  }
-  .deck-shell.deck-on-forest {
-    --chrome-bg: var(--forest);
-    --chrome-fg: #fff;
-    --chrome-line: rgba(255, 255, 255, 0.18);
-    --chrome-btn-bg: rgba(255, 255, 255, 0.1);
-    --chrome-btn-fg: #fff;
-    --chrome-btn-line: rgba(255, 255, 255, 0.62);
-    --dot: rgba(255, 255, 255, 0.72);
-    --dot-current: var(--lime);
-    background: var(--forest);
-  }
-  .deck {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    min-width: 0;
-  }
+  .deck { height: 100%; }
   .slide {
     display: none;
-    padding: 28px 64px 36px;
+    height: 100%;
+    padding: 56px 72px 100px;
     background: var(--page);
     color: var(--ink);
     flex-direction: column;
-    min-width: 0;
   }
-  .slide.is-active {
-    display: flex;
-    position: absolute;
-    inset: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    scroll-padding: 20px;
-  }
-  .slide a,
-  .slide button,
-  .slide input,
-  .slide select,
-  .slide textarea {
-    scroll-margin: 20px;
-  }
-  .slide :focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: 3px;
-  }
-  .slide--forest :focus-visible,
-  .slide--split :focus-visible {
-    outline-color: var(--lime);
-  }
+  .slide.is-active { display: flex; }
   .slide--forest { background: var(--forest); color: #fff; }
   .slide--split {
     background: linear-gradient(90deg, var(--forest) 0 46%, var(--page) 46% 100%);
@@ -140,32 +73,27 @@
   .slide--split .eyebrow { color: var(--lime); }
   h1 {
     margin: 0;
-    max-width: 100%;
     font-family: var(--display);
     font-weight: 700;
     font-size: clamp(56px, 8vw, 104px);
     line-height: 0.9;
     letter-spacing: 0.005em;
     text-transform: uppercase;
-    text-wrap: balance;
   }
   h2 {
     margin: 0;
-    max-width: 100%;
     font-family: var(--display);
     font-weight: 700;
     font-size: clamp(36px, 4.6vw, 56px);
     line-height: 0.95;
     text-transform: uppercase;
-    text-wrap: balance;
   }
   .lede {
-    max-width: min(44rem, 100%);
+    max-width: 44rem;
     margin: 22px 0 0;
     font-size: 22px;
     line-height: 1.45;
     color: var(--muted);
-    text-wrap: balance;
   }
   .slide--forest .lede,
   .slide--split .lede { color: var(--control); }
@@ -203,31 +131,11 @@
     border-bottom: 1px solid rgba(197, 224, 122, 0.4);
     padding-bottom: 2px;
   }
-  .pair {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    margin-top: 28px;
-    max-width: 100%;
-  }
-  .grow:has(+ .pair) { flex: 0 1 auto; justify-content: flex-start; }
-  .pair a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
+  .pair { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: auto; }
   .pair a + a { border-bottom-color: rgba(197, 224, 122, 0.25); }
 
   /* Headline-price blocks used on pricing slides. */
-  .price {
-    margin-top: 28px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    max-width: 100%;
-  }
+  .price { margin-top: 28px; display: flex; align-items: flex-end; gap: 18px; }
   .price b {
     font-family: var(--display);
     font-size: clamp(72px, 10vw, 112px);
@@ -235,7 +143,7 @@
     line-height: 0.85;
     letter-spacing: -0.02em;
   }
-  .price span { font-size: 22px; line-height: 1.35; color: var(--control); padding-bottom: 0; max-width: 36rem; }
+  .price span { font-size: 22px; color: var(--control); padding-bottom: 10px; }
   .slide:not(.slide--forest) .price span { color: var(--muted); }
   .includes {
     margin: 28px 0 0;
@@ -265,11 +173,11 @@
   }
 
   /* Card grids. Used for feature lists, steps, before/after. */
-  .grid { display: grid; gap: 16px; margin-top: 32px; min-width: 0; }
-  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .grid-2 { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: start; }
-  .cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cards-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid { display: grid; gap: 16px; margin-top: 32px; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: 1.1fr 0.9fr; align-items: start; }
+  .cards-4 { grid-template-columns: 1fr 1fr; }
+  .cards-6 { grid-template-columns: repeat(3, 1fr); }
   .card {
     background: var(--card);
     border: 1px solid var(--rule);
@@ -331,13 +239,6 @@
   .fact p { margin: 0; font-size: 20px; line-height: 1.35; color: var(--ink); }
   .slide--forest .fact p,
   .slide--split .fact p { color: #fff; }
-  @media (max-width: 640px) {
-    .fact {
-      grid-template-columns: 1fr;
-      gap: 4px;
-      align-items: start;
-    }
-  }
 
   /*
    * Icon sizing. One SVG set with three sizes so cards feel the same
@@ -369,32 +270,24 @@
   .slide--split .ss-icon--flow { color: var(--lime); }
 
   /*
-   * Payment flow. Three steps in a row with sideways connectors when
-   * the row fits; a compact vertical sequence when it does not. The
-   * commission line is always its own row immediately after the steps.
+   * Vertical payment-flow diagram. Three cards connected by down
+   * arrows. Collapses the cards' internal grid on mobile for a
+   * natural scroll.
    */
   .flow {
     margin-top: 28px;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
+    max-width: 560px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-    align-items: stretch;
+    grid-auto-rows: auto;
   }
   .flow-step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 100%;
     background: var(--card);
     border: 1px solid var(--rule);
     border-radius: 12px;
     padding: 20px 22px;
     text-align: center;
   }
-  .flow-step .ss-icon--flow { display: block; }
   .flow-step h3 {
     margin: 10px 0 6px;
     font-family: var(--display);
@@ -421,15 +314,12 @@
   .slide--forest .flow-arrow,
   .slide--split .flow-arrow { color: var(--control); }
   .flow-footer {
-    grid-column: 1 / -1;
-    margin-top: 8px;
-    max-width: none;
-    width: 100%;
+    margin-top: 16px;
+    max-width: 560px;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 16px;
-    padding-top: 16px;
+    padding-top: 14px;
     border-top: 1px solid var(--rule);
     font-family: var(--mono);
     font-size: 13px;
@@ -442,16 +332,6 @@
   }
   .slide--forest .flow-footer { border-top-color: rgba(255,255,255,0.14); color: var(--control); }
   .slide--forest .flow-footer b { color: var(--lime); }
-  .flow-footer b { white-space: nowrap; }
-  @media (min-width: 901px) {
-    .flow {
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: 12px 16px;
-      align-items: stretch;
-    }
-    .flow-arrow { align-self: center; transform: rotate(-90deg); }
-    .flow-footer { margin-top: 12px; }
-  }
 
   /*
    * Slider paired with a numeric input. The range keeps the input's
@@ -459,14 +339,12 @@
    */
   .slider-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 96px;
+    grid-template-columns: 1fr 96px;
     gap: 12px;
     align-items: center;
-    min-width: 0;
   }
   .slider-row input[type="range"] {
     width: 100%;
-    min-width: 0;
     appearance: none;
     height: 4px;
     border-radius: 999px;
@@ -502,12 +380,11 @@
     margin: 28px 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 18px;
-    min-width: 0;
   }
-  ol.steps.steps-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  ol.steps.steps-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  ol.steps.steps-4 { grid-template-columns: repeat(4, 1fr); }
+  ol.steps.steps-5 { grid-template-columns: repeat(5, 1fr); }
   .step {
     background: var(--card);
     border-radius: 12px;
@@ -524,10 +401,9 @@
   /* Horizontal before/after. */
   .duo {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 1fr 1fr;
     gap: 24px;
     margin-top: 28px;
-    min-width: 0;
   }
   .duo-col {
     background: var(--card);
@@ -585,8 +461,7 @@
   /* Per-member / per-participant cost tables. */
   .cost-table {
     margin-top: 16px;
-    width: max-content;
-    max-width: 100%;
+    width: 100%;
     border-collapse: collapse;
     font-size: 16px;
   }
@@ -594,7 +469,6 @@
     padding: 10px 14px;
     border-bottom: 1px solid var(--rule);
   }
-  .cost-table td { white-space: nowrap; }
   .cost-table thead th {
     text-align: left;
     font-family: var(--mono);
@@ -604,29 +478,19 @@
     color: var(--muted);
     font-weight: 600;
   }
-  .cost-table th:first-child,
-  .cost-table td:first-child { width: 1%; white-space: nowrap; }
-  .cost-table td:last-child {
-    text-align: left;
-    padding-left: 36px;
-    font-variant-numeric: tabular-nums;
-    font-family: var(--mono);
-    white-space: nowrap;
-  }
-  .cost-table thead th:last-child { text-align: left; padding-left: 36px; max-width: 16rem; }
+  .cost-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+  .cost-table thead th:last-child { text-align: right; }
 
   /* Interactive pricing calculator. */
   .calc {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 1fr 1fr;
     gap: 28px;
     margin-top: 28px;
     padding: 24px;
     border: 1px solid var(--rule);
     border-radius: 14px;
-    background: var(--card);
-    min-width: 0;
-    max-width: 100%;
+    background: #fff;
   }
   .calc-inputs { display: grid; gap: 16px; align-content: start; }
   .calc-inputs label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
@@ -677,23 +541,16 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
     margin-top: 16px;
+    min-height: 0;
     min-width: 0;
-    align-items: start;
+    flex: 1;
   }
-  .shots figure { margin: 0; min-width: 0; display: flex; flex-direction: column; }
-  .shot-frame {
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-    border-radius: 12px;
-  }
-  .shots img,
-  .big-shot img {
-    display: block;
+  .shots figure { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+  .shots img {
     width: 100%;
-    height: auto;
-    max-height: none;
-    object-fit: contain;
+    height: 100%;
+    max-height: 440px;
+    object-fit: cover;
     object-position: top center;
     border-radius: 12px;
     border: 1px solid var(--rule);
@@ -711,13 +568,22 @@
   /* One-big-screenshot variant for the Members / Reports slides. */
   .big-shot {
     margin-top: 20px;
-    min-width: 0;
+    flex: 1;
+    min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    grid-template-columns: 2.4fr 1fr;
     gap: 20px;
-    align-items: start;
   }
-  .big-shot img { object-position: top left; }
+  .big-shot img {
+    width: 100%;
+    height: 100%;
+    max-height: 520px;
+    object-fit: cover;
+    object-position: top left;
+    border-radius: 12px;
+    border: 1px solid var(--rule);
+    background: var(--card);
+  }
   .big-shot .annotations { display: grid; gap: 14px; align-content: start; }
   .big-shot .annotations span {
     display: block;
@@ -733,37 +599,28 @@
   .slide--scroll { min-height: 0; }
 
   /*
-   * Deck chrome. Header and footer are layout rows, not overlays.
-   * Colours follow the active slide so the controls stay readable
-   * on both the light page and the forest slides.
+   * Deck chrome. Top bar carries the brand mark and controls that
+   * stay out of the way while reading. Bottom bar is prev / dots /
+   * counter / next for live presenting.
    */
-  .chrome-top, .chrome-bottom {
-    position: relative;
-    flex: 0 0 auto;
+  .chrome-top {
+    position: fixed;
+    top: 0; left: 0; right: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    background: var(--chrome-bg);
-    color: var(--chrome-fg);
+    padding: 10px 16px;
+    pointer-events: none;
     z-index: 10;
   }
-  .chrome-top {
-    padding: 8px 16px;
-    padding-top: max(8px, env(safe-area-inset-top));
-    border-bottom: 1px solid var(--chrome-line);
-  }
+  .chrome-top > * { pointer-events: auto; }
   .chrome-brand {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-width: 0;
-    max-width: calc(100% - 148px);
-    overflow: hidden;
-    white-space: nowrap;
     padding: 6px 10px;
-    background: var(--forest-ink);
-    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(7, 22, 16, 0.65);
+    border: 1px solid rgba(255,255,255,0.14);
     border-radius: 999px;
     color: var(--lime);
     font-family: var(--mono);
@@ -772,67 +629,60 @@
     text-transform: uppercase;
     text-decoration: none;
   }
-  .chrome-brand img { height: 18px; width: auto; flex: 0 0 auto; }
-  .chrome-controls { display: inline-flex; gap: 6px; flex: 0 0 auto; }
-  .chrome-controls button, .nav-btn {
-    width: 44px;
-    height: 44px;
+  .chrome-brand img { height: 18px; width: auto; }
+  .chrome-controls { display: inline-flex; gap: 6px; }
+  .chrome-controls button {
+    width: 36px;
+    height: 36px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--chrome-btn-line);
-    background: var(--chrome-btn-bg);
-    color: var(--chrome-btn-fg);
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(7, 22, 16, 0.65);
+    color: #fff;
     border-radius: 10px;
     cursor: pointer;
     padding: 0;
-    flex: 0 0 auto;
   }
   .chrome-controls button[aria-pressed="true"] { background: var(--lime); color: var(--forest-ink); border-color: var(--lime); }
-  .chrome-controls button:focus-visible,
-  .nav-btn:focus-visible,
-  .dots button:focus-visible,
-  .chrome-brand:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-  .deck-shell:not(.deck-on-forest) .chrome-controls button:focus-visible,
-  .deck-shell:not(.deck-on-forest) .nav-btn:focus-visible,
-  .deck-shell:not(.deck-on-forest) .dots button:focus-visible,
-  .deck-shell:not(.deck-on-forest) .chrome-brand:focus-visible { outline-color: var(--forest); }
+  .chrome-controls button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
   .chrome-controls button svg { width: 16px; height: 16px; stroke-width: 1.8; }
 
   .chrome-bottom {
-    padding: 8px 16px;
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-    border-top: 1px solid var(--chrome-line);
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px 16px;
+    color: var(--control);
     font-family: var(--mono);
     font-size: 13px;
+    pointer-events: none;
+    z-index: 10;
   }
-  .dots { display: flex; gap: 6px; align-items: center; justify-content: center; max-width: 60vw; flex-wrap: wrap; }
+  .chrome-bottom > * { pointer-events: auto; }
+  .nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(14, 51, 40, 0.72);
+    color: #fff;
+    cursor: pointer;
+  }
+  .nav-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+  .dots { display: flex; gap: 8px; align-items: center; justify-content: center; max-width: 60vw; flex-wrap: wrap; }
   .dots button {
-    width: 22px;
-    height: 22px;
+    width: 8px;
+    height: 8px;
     padding: 0;
     border: 0;
     border-radius: 99px;
-    background: transparent;
+    background: rgba(255,255,255,0.35);
     cursor: pointer;
-    position: relative;
   }
-  .dots button::before {
-    content: "";
-    position: absolute;
-    left: 7px;
-    top: 7px;
-    width: 8px;
-    height: 8px;
-    border-radius: 99px;
-    background: var(--dot);
-  }
-  .dots button[aria-current="true"] { width: 36px; }
-  .dots button[aria-current="true"]::before {
-    left: 7px;
-    width: 22px;
-    background: var(--dot-current);
-  }
+  .dots button[aria-current="true"] { background: var(--lime); width: 22px; }
 
   .progress {
     position: fixed;
@@ -844,24 +694,22 @@
     z-index: 20;
   }
 
-  /*
-   * Speaker notes. A bounded row between the slide and the footer,
-   * so the notes scroll on their own and the deck controls stay put.
-   */
+  /* Speaker notes. Hidden by default; press 's' or click the control. */
   .notes {
     display: none;
-    flex: 0 1 auto;
-    min-height: 0;
-    max-height: min(32dvh, 220px);
-    overflow-y: auto;
-    margin: 0 16px 8px;
-    padding: 14px 16px;
+    position: fixed;
+    left: 24px;
+    right: 24px;
+    bottom: 76px;
+    max-width: 760px;
+    padding: 16px 18px;
     background: var(--ink);
     color: #fff;
     border-radius: 12px;
     font-size: 15px;
     line-height: 1.45;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    z-index: 15;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
   }
   .notes.is-open { display: block; }
   .notes b {
@@ -955,86 +803,54 @@
    * disappear so a browser "Save as PDF" produces a clean deck.
    */
   @media print {
-    html, body { height: auto; overflow: visible; background: #fff; }
-    .deck-shell, .deck { display: block; height: auto; overflow: visible; background: #fff; }
-    .slide {
-      display: flex !important;
-      position: static !important;
-      height: auto;
-      min-height: 100vh;
-      overflow: visible !important;
-      break-after: page;
-      page-break-after: always;
-    }
-    .slide--scroll { min-height: 100vh; }
+    html, body, .deck { height: auto; background: #fff; }
+    .slide { display: flex !important; height: 100vh; break-after: page; page-break-after: always; }
+    .slide--scroll { height: auto !important; min-height: 100vh; }
     .chrome-top, .chrome-bottom, .notes, .overview, .progress { display: none !important; }
-    .shot-frame { overflow: visible; }
-    .shot-frame img { width: 100% !important; max-width: 100% !important; }
     .calc { break-inside: avoid; }
   }
 
   /*
-   * Responsive overrides. These stay at the end of this <style> tag
-   * so the cascade keeps the narrow layout.
+   * Mobile overrides. MUST stay at the end of this <style> tag so
+   * cascade order keeps the phone layout. On mobile the deck unlocks
+   * vertical scrolling and cards/calculators stack.
    */
-  @media (max-width: 1100px) {
-    ol.steps.steps-5, .cards-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
   @media (max-width: 900px) {
-    .slide { padding: 20px 20px 24px; }
+    html, body, .deck { height: auto; }
+    .slide {
+      padding: 68px 22px 128px;
+      height: auto;
+      min-height: 100vh;
+    }
     .slide--split { background: var(--forest); color: #fff; }
     .slide--split .split-right { color: #fff; }
-    .grid, ol.steps { gap: 12px; margin-top: 20px; }
     .grid-3, .cards-6, ol.steps, ol.steps.steps-4, ol.steps.steps-5,
     .grid-2, .cards-4, .includes, .shots, .duo, .calc, .big-shot {
       grid-template-columns: 1fr;
     }
-    .card, .step, .flow-step { padding: 16px; }
-    .fine { margin-top: 16px; }
-    .lede { margin-top: 14px; font-size: 18px; }
-    h1 { font-size: clamp(40px, 12vw, 48px); }
-    h2 { font-size: clamp(32px, 8vw, 40px); }
-    .price b { font-size: clamp(64px, 18vw, 72px); }
-    .logo { height: 26px; }
+    .shots img { object-fit: contain; max-height: none; height: auto; }
+    .big-shot img { max-height: none; height: auto; object-fit: contain; }
+    h1 { font-size: 48px; }
+    .price b { font-size: 72px; }
     .dots { display: none; }
     .chrome-controls button[data-ctrl="fullscreen"] { display: none; }
+    .chrome-bottom {
+      padding: 64px 18px 18px;
+      color: #fff;
+      background: linear-gradient(to top,
+        rgba(7, 22, 16, 0.94) 0%,
+        rgba(7, 22, 16, 0.82) 55%,
+        rgba(7, 22, 16, 0) 100%);
+    }
     .compare { font-size: 13px; }
     .compare th, .compare td { padding: 8px 10px; }
-    .cost-table { font-size: 14px; }
-    .cost-table th, .cost-table td { padding: 8px 8px; }
-    .cost-table td:last-child, .cost-table thead th:last-child { padding-left: 16px; }
-    .cost-table thead th { white-space: normal; }
-    .cost-table thead th:last-child { max-width: 9rem; }
-  }
-  @media (max-width: 700px) {
-    .shot-frame {
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      -webkit-overflow-scrolling: touch;
-    }
-    .shot-frame img {
-      width: 720px;
-      max-width: none;
-      height: auto;
-    }
-    .shots figcaption { position: sticky; left: 0; }
-  }
-  @media (max-height: 520px) {
-    .slide { padding: 16px 28px 18px; }
-    .lede { margin-top: 10px; font-size: 16px; }
-    h1 { font-size: clamp(32px, 6vw, 48px); }
-    h2 { font-size: clamp(28px, 4.2vw, 36px); }
-    .price { margin-top: 14px; }
-    .price b { font-size: clamp(52px, 8vw, 72px); }
-    .grid, ol.steps { margin-top: 14px; }
   }
 </style>
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
 
-<div class="deck-shell deck-on-forest">
-<header class="chrome-top">
+<div class="chrome-top">
   <a class="chrome-brand" href="{{ route('home') }}" title="Back to shootingsports.co.za">
     <img src="/ShootingSports-media-pack/logos/mark/ShootingSports-mark-mono-white.svg" alt="">
     shootingsports.co.za
@@ -1050,7 +866,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
   </div>
-</header>
+</div>
 
 <div class="deck" id="deck">
 @yield('slides')
@@ -1058,20 +874,19 @@
 
 <div class="notes" id="notes" hidden><b>Speaker notes</b><span id="notes-body"></span></div>
 
-<footer class="chrome-bottom">
-  <button class="nav-btn" type="button" id="prev" aria-label="Previous slide">←</button>
-  <div class="dots" id="dots" role="tablist" aria-label="Slides"></div>
-  <span id="counter" aria-live="polite">1</span>
-  <button class="nav-btn" type="button" id="next" aria-label="Next slide">→</button>
-</footer>
-</div>
-
 <div class="overview" id="overview" hidden aria-hidden="true">
   <div class="overview-header">
     <span>Overview</span>
     <span id="overview-count"></span>
   </div>
   <div class="overview-grid" id="overview-grid" role="list"></div>
+</div>
+
+<div class="chrome-bottom">
+  <button class="nav-btn" type="button" id="prev" aria-label="Previous slide">←</button>
+  <div class="dots" id="dots" role="tablist" aria-label="Slides"></div>
+  <span id="counter" aria-live="polite">1</span>
+  <button class="nav-btn" type="button" id="next" aria-label="Next slide">→</button>
 </div>
 
 <script>
@@ -1094,8 +909,6 @@
     const overview = document.getElementById('overview');
     const overviewGrid = document.getElementById('overview-grid');
     const overviewCount = document.getElementById('overview-count');
-    const shell = document.querySelector('.deck-shell');
-    const deck = document.getElementById('deck');
 
     // Populate bottom dots.
     slides.forEach((_, i) => {
@@ -1128,28 +941,16 @@
     function show(next, push) {
       index = (next + total) % total;
       slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
-      const active = slides[index];
-      active.scrollTop = 0;
-      if (shell) {
-        const forest = active.classList.contains('slide--forest') || active.classList.contains('slide--split');
-        shell.classList.toggle('deck-on-forest', forest);
-      }
       counter.textContent = (index + 1) + ' / ' + total;
-      notesBody.textContent = active.dataset.notes || '';
+      notesBody.textContent = slides[index].dataset.notes || '';
       Array.from(dots.children).forEach((dot, i) => dot.setAttribute('aria-current', i === index ? 'true' : 'false'));
       if (progress) progress.style.width = ((index + 1) / total * 100) + '%';
       if (push) {
         const hash = '#s' + (index + 1);
         if (location.hash !== hash) history.pushState(null, '', hash);
       }
+      window.scrollTo(0, 0);
     }
-
-    deck.addEventListener('focusin', (event) => {
-      const target = event.target;
-      if (target instanceof Element) {
-        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      }
-    });
 
     function openOverview() {
       overview.hidden = false;
