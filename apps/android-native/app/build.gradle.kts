@@ -113,6 +113,21 @@ android {
             if (releaseSigning != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            // Ship native debug symbols for any NDK code we ship so
+            // Play Console crash / ANR reports deobfuscate frames
+            // instead of showing hex offsets. "SYMBOL_TABLE" keeps
+            // function names; "FULL" also keeps debug info (larger
+            // AAB, deeper stacks).
+            //
+            // NOTE: this only affects native code THIS project compiles
+            // via the NDK. Transitive AAR .so files (androidx.graphics.
+            // path, datastore_shared_counter) ship pre-stripped by
+            // their publisher, so Play Console may still warn about
+            // missing symbols for those libs — informational only,
+            // non-blocking, and nothing the build can do about it.
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
         }
         debug {
             applicationIdSuffix = ".debug"

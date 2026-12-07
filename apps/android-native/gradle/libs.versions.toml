@@ -31,7 +31,7 @@ splashscreen = "1.0.1"
 mapsCompose = "6.6.0"
 playServicesMaps = "19.0.0"
 
-revenuecat = "8.10.0"
+revenuecat = "11.7.0"
 firebaseBom = "33.6.0"
 
 junit = "4.13.2"
