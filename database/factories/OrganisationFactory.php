@@ -28,7 +28,12 @@ class OrganisationFactory extends Factory
             'province' => fake()->randomElement(Province::cases()),
             'town' => fake()->city(),
             'email' => fake()->companyEmail(),
-            'phone' => fake()->optional()->phoneNumber(),
+            // Deterministic SA format instead of Faker's phoneNumber(),
+            // which randomly emits dots or "x1234" extensions that
+            // Filament's TextInput::make('phone')->tel() rejects on
+            // form re-validation, flaking any test that loads an
+            // Organisation into the Desk edit form.
+            'phone' => fake()->optional()->numerify('+27 ## ### ####'),
             'website_url' => fake()->optional()->url(),
             'description' => fake()->optional()->paragraph(),
             'accredited' => false,
