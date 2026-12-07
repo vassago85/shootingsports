@@ -24,18 +24,44 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.ShootingSports.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Android App Links on the production domain (per the
+                 open-questions answer: App Links, not a custom scheme).
+                 autoVerify=true only takes effect once the server
+                 hosts the matching assetlinks.json at
+                 https://shootingsports.co.za/.well-known/assetlinks.json
+                 with this app's package name AND its signing SHA-256.
+                 Until then the OS shows the system chooser for these
+                 links and the app still handles them — just without
+                 the "always open in Shooting Sports" default. See
+                 apps/android-native/README.md for the assetlinks.json
+                 template to host. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="shootingsports.co.za" />
+                <data android:pathPrefix="/matches/" />
+                <data android:pathPrefix="/calendar" />
+                <data android:pathPrefix="/clubs" />
+                <data android:pathPrefix="/ranges" />
+            </intent-filter>
         </activity>
 
         <!-- Google Maps API key is populated at build time from
              MAPS_API_KEY in local.properties or GOOGLE_MAPS_ANDROID_API_KEY
-             in the CI environment. See app/build.gradle.kts. The
-             Maps SDK accepts an empty string here but tiles won't
-             load until a real key is supplied. -->
+             in the CI environment. See app/build.gradle.kts and
+             apps/android-native/README.md for where to paste the key.
+             The Maps SDK accepts an empty string here but tiles won't
+             load until a real, restricted key is supplied. -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />

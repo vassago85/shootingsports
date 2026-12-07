@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
-import com.shootingsports.android.ui.nav.RootScaffold
+import com.shootingsports.android.ui.nav.RootNavigation
 import com.shootingsports.android.ui.theme.ShootingSportsTheme
 
 /**
@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ShootingSportsTheme {
-                RootScaffold()
+                RootNavigation()
             }
         }
     }

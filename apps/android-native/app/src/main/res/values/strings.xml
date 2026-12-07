@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    String catalogue. The vast majority of user copy lives in Kotlin
+    (closer to the composable that consumes it); the only strings
+    here are ones Android resolves itself: app label, tab labels,
+    launcher name.
+
+    Copy source of truth: docs/build-pack/BUILD_SPEC.md and the mobile
+    client at apps/mobile/. Keep "Sign in" and "Log out" exactly.
+-->
 <resources>
-    <!-- App chrome -->
     <string name="app_name">Shooting Sports</string>
 
-    <!-- Tab labels. Fixed order (BUILD_SPEC §3.1): Home, Calendar, Find, Me. -->
     <string name="tab_home">Home</string>
     <string name="tab_calendar">Calendar</string>
     <string name="tab_find">Find</string>
     <string name="tab_me">Me</string>
-
-    <!-- Placeholder copy — real spec copy arrives with each screen. -->
-    <string name="placeholder_screen_coming_soon">Coming soon</string>
 </resources>

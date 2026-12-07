@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Brand palette mirror. Source of truth is
-    /agent/repos/shootingsports/docs/build-pack/design/tokens.json;
-    these are duplicated into Android resources so native XML surfaces
-    (launcher, splash, system bars) can reference them without a round
-    trip through Compose.
+    Brand palette. Values match docs/build-pack/design/tokens.json
+    exactly. Compose reads the same values from
+    com.shootingsports.android.ui.theme.Color; this XML copy is for
+    the system window chrome (status/nav bars, splash background, launcher).
 -->
 <resources>
     <color name="forest">#FF0E3328</color>
@@ -16,5 +15,9 @@
     <color name="tint">#FFE7EFE8</color>
     <color name="muted">#FF52655E</color>
     <color name="link">#FF245D3F</color>
-    <color name="error">#FFB3261E</color>
+    <color name="error_red">#FFB3261E</color>
+
+    <!-- Night-mode system surfaces. Compose owns the in-app dark palette; -->
+    <!-- these are just for the Android window background and system bars. -->
+    <color name="ink_night_bg">#FF0B1F19</color>
 </resources>

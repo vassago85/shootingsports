@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Night-mode overrides. Only the system window chrome is themed in
+    XML — Compose owns the in-app palette through ShootingSportsTheme.
+    Keep the splash forest in both modes so cold launch always looks
+    like the forest HeroBand.
+-->
+<resources>
+    <style name="Theme.ShootingSports.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/forest</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.ShootingSports</item>
+    </style>
+
+    <style name="Theme.ShootingSports" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/forest</item>
+        <item name="android:navigationBarColor">@color/ink_night_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">@color/ink_night_bg</item>
+    </style>
+</resources>

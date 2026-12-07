@@ -11,32 +11,57 @@ import androidx.compose.ui.graphics.Color
  * See the Android brief at
  *   /cursor/stores/self/docs/android-native-brief.md §3
  * for the role each colour plays in the UI and the recommended
- * Material 3 mapping (see `Theme.kt`).
+ * Material 3 mapping (see `Theme.kt`). The dark-mode palette is a
+ * brand-faithful extension (see "Dark mode" in the brief) rather
+ * than a mechanical invert.
  */
 
-// ---- Brand surfaces ---------------------------------------------------
-val Forest = Color(0xFF0E3328)      // Header band, hero, tab bar, upsell, active chip, map pins
-val Lime = Color(0xFFC5E07A)        // Primary button fill, active tab, eyebrow + pill on forest
-val Ink = Color(0xFF10251F)         // Text on light; text on lime
-val Page = Color(0xFFF7F8F5)        // Screen background
-val Card = Color(0xFFFFFFFF)        // Cards, lists, chip strip, inputs
+// ---- Light surfaces (brand defaults) ----
+val Forest = Color(0xFF0E3328)
+val Lime = Color(0xFFC5E07A)
+val Ink = Color(0xFF10251F)
+val Page = Color(0xFFF7F8F5)
+val Card = Color(0xFFFFFFFF)
 
-// ---- Lines and muted surfaces ----------------------------------------
-val Rule = Color(0xFFDCE3DE)        // Card borders, dividers
-val ChipBorder = Color(0xFFD6DAD8)  // Resting chip border
-val Control = Color(0xFFC6CCC9)     // Input borders, empty-state icons, spinner track, muted on forest
-val Muted = Color(0xFF52655E)       // Meta and supporting text on light
-val Placeholder = Color(0xFF6B7C74) // Input placeholder text
+// ---- Lines and muted surfaces ----
+val Rule = Color(0xFFDCE3DE)
+val ChipBorder = Color(0xFFD6DAD8)
+val Control = Color(0xFFC6CCC9)
+val Muted = Color(0xFF52655E)
+val Placeholder = Color(0xFF6B7C74)
 
-// ---- Accents ---------------------------------------------------------
-val Link = Color(0xFF245D3F)        // Links, ghost buttons, section underline, eyebrow on light
-val Tint = Color(0xFFE7EFE8)        // Date blocks, icon tiles, map backdrop
+// ---- Accents ----
+val Link = Color(0xFF245D3F)
+val Tint = Color(0xFFE7EFE8)
 
-// ---- Errors (proposed — BUILD_SPEC §8.6 asks to confirm) -------------
+// ---- Error palette (proposed defaults, BUILD_SPEC §8.6) ----
 val ErrorRed = Color(0xFFB3261E)
 val ErrorBg = Color(0xFFFBEAEA)
 val ErrorBorder = Color(0xFFEBC1BE)
 
-// ---- Reverse surfaces on forest --------------------------------------
+// ---- Reverse surfaces on forest ----
 val OnForest = Color(0xFFFFFFFF)
 val OnForestMuted = Color(0xFFC6CCC9)
+
+// ---- Dark-mode palette ----
+// Rationale:
+//   - Keep Lime as the single bright brand accent so filled buttons
+//     stay recognisable; move it to `primary` because on dark it reads
+//     as the loudest signal on the page.
+//   - Forest becomes the deepest card surface, matching the forest
+//     HeroBand in light mode — same brand colour, now the darkest.
+//   - Backgrounds are a shade *under* the darkest brand green so the
+//     forest HeroBand still pops.
+val ForestNight = Color(0xFF0E3328)
+val ForestNightDeep = Color(0xFF0B1F19)
+val InkNightBg = Color(0xFF0B1F19)
+val InkNightSurface = Color(0xFF13302A)
+val InkNightSurfaceAlt = Color(0xFF184038)
+val InkNightRule = Color(0xFF26463D)
+val InkNightMuted = Color(0xFF9FB4AC)
+val InkNightText = Color(0xFFE8EEE9)
+val LinkNight = Color(0xFF8ED4A8)
+val TintNight = Color(0xFF1C3A32)
+val ErrorRedNight = Color(0xFFE78B85)
+val ErrorBgNight = Color(0xFF3A1A18)
+val ErrorBorderNight = Color(0xFF55282A)

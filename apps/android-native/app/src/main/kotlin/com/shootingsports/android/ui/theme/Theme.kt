@@ -1,42 +1,28 @@
 package com.shootingsports.android.ui.theme
 
+import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 /**
  * Material 3 theme for the native Android app.
  *
- * Mapping comes from `/cursor/stores/self/docs/android-native-brief.md`
- * §3 "Material 3 theme mapping":
+ * Brief (`/cursor/stores/self/docs/android-native-brief.md` §3) maps
+ * brand tokens to M3 colour roles. Both schemes below follow that
+ * mapping; dark mode uses the palette documented in `Color.kt`.
  *
- *   primary               = Forest  — top app bar, tab bar, hero chrome
- *   onPrimary             = white
- *   primaryContainer      = Lime    — filled buttons, active tab tint
- *   onPrimaryContainer    = Ink     — text on lime
- *   secondary             = Link    — ghost buttons, links, section underline
- *   onSecondary           = white
- *   secondaryContainer    = Tint    — date blocks, icon tiles, map backdrop
- *   onSecondaryContainer  = Link
- *   tertiary              = Lime    — accent-only
- *   background            = Page
- *   onBackground          = Ink
- *   surface               = Card
- *   onSurface             = Ink
- *   surfaceVariant        = Tint
- *   onSurfaceVariant      = Muted
- *   outline               = Rule
- *   outlineVariant        = Control
- *   error                 = ErrorRed  (proposed — BUILD_SPEC §8.6)
- *   onError               = white
- *   errorContainer        = ErrorBg
- *   onErrorContainer      = ErrorRed
- *
- * The product is light-only (BUILD_SPEC §2 and the live site); we
- * alias the dark scheme to the same light tokens until a proper dark
- * theme is confirmed. Dynamic Material You colouring is NOT used —
- * the brand owns the palette.
+ * Dynamic Material You colouring is NOT used — the brand owns the
+ * palette.
  */
 
 private val LightColours = lightColorScheme(
@@ -67,20 +53,91 @@ private val LightColours = lightColorScheme(
     scrim = Ink
 )
 
+private val DarkColours = darkColorScheme(
+    // Lime steps up to primary on dark — it's the loudest brand colour
+    // and reads as the clear call-to-action on an almost-black surface.
+    primary = Lime,
+    onPrimary = Ink,
+    primaryContainer = ForestNight,
+    onPrimaryContainer = OnForest,
+    secondary = LinkNight,
+    onSecondary = Ink,
+    secondaryContainer = TintNight,
+    onSecondaryContainer = LinkNight,
+    tertiary = Lime,
+    onTertiary = Ink,
+    background = InkNightBg,
+    onBackground = InkNightText,
+    surface = InkNightSurface,
+    onSurface = InkNightText,
+    surfaceVariant = InkNightSurfaceAlt,
+    onSurfaceVariant = InkNightMuted,
+    outline = InkNightRule,
+    outlineVariant = InkNightRule,
+    error = ErrorRedNight,
+    onError = Ink,
+    errorContainer = ErrorBgNight,
+    onErrorContainer = ErrorRedNight,
+    inverseSurface = OnForest,
+    inverseOnSurface = Ink,
+    scrim = ForestNightDeep
+)
+
 @Composable
 fun ShootingSportsTheme(
-    // Kept for the Compose convention / preview tooling. Dark mode is
-    // not implemented yet (see brief §6 open question "Dark theme"); we
-    // return the light palette regardless so system-dark devices stay
-    // on-brand instead of flashing an unthemed grey scheme.
     useDarkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    @Suppress("UNUSED_VARIABLE") val ignored = useDarkTheme
+    val colours = if (useDarkTheme) DarkColours else LightColours
+    SyncSystemBars(
+        statusBar = Forest, // HeroBand is always forest in both modes
+        navigationBar = if (useDarkTheme) InkNightBg else Page
+    )
     MaterialTheme(
-        colorScheme = LightColours,
+        colorScheme = colours,
         typography = ShootingSportsTypography,
         shapes = ShootingSportsShapes,
         content = content
     )
+}
+
+/**
+ * Keep the system status / nav bars in step with the Compose palette.
+ * The status bar matches the forest HeroBand; the nav bar matches
+ * whichever background colour the screen is painting underneath.
+ *
+ * Window colour setters are deprecated on Android 15+ in favour of
+ * edge-to-edge insets, but they're still the simplest working path on
+ * every version this app supports and don't interfere with
+ * `enableEdgeToEdge()` (which sets the appearance flags only).
+ */
+@Composable
+private fun SyncSystemBars(statusBar: Color, navigationBar: Color) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    val context = LocalContext.current
+    val activity = context.findActivity() ?: return
+    SideEffect {
+        @Suppress("DEPRECATION")
+        activity.window.statusBarColor = statusBar.toArgb()
+        @Suppress("DEPRECATION")
+        activity.window.navigationBarColor = navigationBar.toArgb()
+        val controller = WindowCompat.getInsetsController(activity.window, view)
+        controller.isAppearanceLightStatusBars = statusBar.luminance() > 0.5f
+        controller.isAppearanceLightNavigationBars = navigationBar.luminance() > 0.5f
+        @Suppress("UNUSED_VARIABLE") val unused = Build.VERSION.SDK_INT
+    }
+}
+
+private fun Color.toArgb(): Int = android.graphics.Color.argb(
+    (alpha * 255).toInt(),
+    (red * 255).toInt(),
+    (green * 255).toInt(),
+    (blue * 255).toInt()
+)
+
+private tailrec fun android.content.Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

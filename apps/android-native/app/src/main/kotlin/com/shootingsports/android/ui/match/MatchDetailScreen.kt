@@ -1,0 +1,314 @@
+package com.shootingsports.android.ui.match
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import com.shootingsports.android.data.dto.EventDetailDto
+import com.shootingsports.android.domain.formatMatchDateFull
+import com.shootingsports.android.domain.formatLocalTime
+import com.shootingsports.android.ui.components.Eyebrow
+import com.shootingsports.android.ui.components.GhostButton
+import com.shootingsports.android.ui.components.LoadingIndicator
+import com.shootingsports.android.ui.components.MetaText
+import com.shootingsports.android.ui.components.PrimaryButton
+import com.shootingsports.android.ui.components.SectionTitle
+import com.shootingsports.android.ui.theme.Forest
+import com.shootingsports.android.ui.theme.OnForest
+import com.shootingsports.android.ui.util.openMaps
+import com.shootingsports.android.ui.util.openUrl
+import com.shootingsports.android.ui.util.shareText
+
+/**
+ * M3h (Match Detail screen).
+ *
+ * Banner image (venue/host photo) with a HeroBand overlay containing
+ * title, date and primary actions. Save/Saved toggles inside the band
+ * when signed in; the signed-out state substitutes the spec's
+ * "Sign in to save matches" nudge in place of the button.
+ */
+@Composable
+fun MatchDetailScreen(
+    slug: String,
+    onBack: () -> Unit,
+    onSignIn: () -> Unit,
+    vm: MatchDetailViewModel = viewModel(factory = MatchDetailViewModel.Factory(slug))
+) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    when {
+        state.loading -> LoadingIndicator("Loading match")
+        state.detail == null -> Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                state.error ?: "Couldn't load this match.",
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(12.dp))
+            GhostButton(label = "Try again", onClick = vm::retry)
+            Spacer(Modifier.height(8.dp))
+            GhostButton(label = "Back", onClick = onBack)
+        }
+        else -> DetailBody(
+            detail = state.detail!!,
+            saved = state.saved,
+            signedIn = state.signedIn,
+            busySaving = state.busySaving,
+            error = state.error,
+            onBack = onBack,
+            onToggleSaved = vm::toggleSaved,
+            onSignIn = onSignIn,
+            onOpenUrl = { openUrl(context, it) },
+            onDirections = { v ->
+                val lat = v.lat
+                val lng = v.lng
+                if (lat != null && lng != null) {
+                    openMaps(context, lat, lng, v.name, v.address)
+                }
+            },
+            onShare = { detail ->
+                shareText(context, detail.title, "${detail.title}\n${detail.url}")
+            }
+        )
+    }
+}
+
+@Composable
+private fun DetailBody(
+    detail: EventDetailDto,
+    saved: Boolean,
+    signedIn: Boolean,
+    busySaving: Boolean,
+    error: String?,
+    onBack: () -> Unit,
+    onToggleSaved: () -> Unit,
+    onSignIn: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+    onDirections: (com.shootingsports.android.data.dto.EventVenueDto) -> Unit,
+    onShare: (EventDetailDto) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 32.dp)
+    ) {
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 11f)
+                    .background(Forest)
+            ) {
+                if (detail.bannerUrl != null) {
+                    AsyncImage(
+                        model = detail.bannerUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .alpha(0.65f)
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp, vertical = 16.dp)
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.Outlined.ArrowBack,
+                            contentDescription = "Back",
+                            tint = OnForest,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = formatMatchDateFull(detail.startsAt, detail.endsAt).uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = OnForest.copy(alpha = 0.85f)
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        detail.title,
+                        style = MaterialTheme.typography.displaySmall,
+                        color = OnForest
+                    )
+                    if (detail.locationLabel.isNotBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            detail.locationLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = OnForest.copy(alpha = 0.85f)
+                        )
+                    }
+                }
+            }
+        }
+
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (signedIn) {
+                    PrimaryButton(
+                        label = if (saved) "Saved" else "Save match",
+                        onClick = onToggleSaved,
+                        loading = busySaving,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    GhostButton(
+                        label = "Sign in to save matches",
+                        onClick = onSignIn,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                val venue = detail.venue
+                if (venue?.lat != null && venue.lng != null) {
+                    GhostButton(
+                        label = "Directions to ${venue.name}",
+                        onClick = { onDirections(venue) },
+                        leadingIcon = Icons.Outlined.Directions,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                if (detail.entryUrl != null) {
+                    GhostButton(
+                        label = "Enter on the website",
+                        onClick = { onOpenUrl(detail.entryUrl) },
+                        trailingIcon = Icons.Outlined.OpenInNew,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                GhostButton(
+                    label = "Open on the website",
+                    onClick = { onOpenUrl(detail.url) },
+                    trailingIcon = Icons.Outlined.OpenInNew,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                GhostButton(
+                    label = "Share",
+                    onClick = { onShare(detail) },
+                    leadingIcon = Icons.Outlined.Share,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        if (error != null) {
+            item {
+                Text(
+                    error,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+            }
+        }
+
+        item {
+            SectionTitle(text = "Details", modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+            Spacer(Modifier.height(10.dp))
+        }
+
+        item {
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                MetaText(
+                    "When · ${formatMatchDateFull(detail.startsAt, detail.endsAt)}" +
+                        (formatLocalTime(detail.startsAt)?.let { " · $it" } ?: "")
+                )
+                if (detail.level != null) MetaText("Level · ${detail.level}")
+                detail.disciplines.takeIf { it.isNotEmpty() }?.let { list ->
+                    MetaText("Disciplines · ${list.joinToString(", ") { it.displayName ?: it.name }}")
+                }
+                detail.host?.let { host ->
+                    MetaText("Host · ${host.organisation?.name ?: host.name}")
+                }
+                detail.entryFeeCents?.let { MetaText("Entry · R${"%.2f".format(it / 100.0)}") }
+                detail.memberFeeCents?.let { MetaText("Members · R${"%.2f".format(it / 100.0)}") }
+                detail.roundCount?.let { MetaText("Rounds · $it") }
+                detail.stageCount?.let { MetaText("Stages · $it") }
+                detail.targetCount?.let { MetaText("Targets · $it") }
+                if (detail.noviceFriendly == true) MetaText("Beginner-friendly")
+            }
+        }
+
+        detail.description?.let { description ->
+            item {
+                SectionTitle(text = "About", modifier = Modifier.padding(start = 16.dp, top = 24.dp))
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    description,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+
+        detail.resultsUrl?.let { url ->
+            item {
+                SectionTitle(text = "Results", modifier = Modifier.padding(start = 16.dp, top = 24.dp))
+                Spacer(Modifier.height(10.dp))
+                GhostButton(
+                    label = "Open results",
+                    onClick = { onOpenUrl(url) },
+                    trailingIcon = Icons.Outlined.OpenInNew,
+                    modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+                )
+            }
+        }
+    }
+}
+
+@Suppress("unused")
+private val IconsSentinel = Icons.Outlined.CalendarMonth
