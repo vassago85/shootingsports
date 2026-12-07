@@ -3,15 +3,21 @@
     <h2>This is what a shooter sees.</h2>
     <div class="shots">
       <figure>
-        <img src="/presentations/calendar.png" alt="The national calendar, filtered as a list of upcoming matches">
+        <div class="shot-frame">
+          <img src="/presentations/calendar.png" alt="The national calendar, filtered as a list of upcoming matches">
+        </div>
         <figcaption>The calendar</figcaption>
       </figure>
       <figure>
-        <img src="/presentations/club.png" alt="A public club page, with the club name, sports and a link to its own site">
+        <div class="shot-frame">
+          <img src="/presentations/club.png" alt="A public club page, with the club name, sports and a link to its own site">
+        </div>
         <figcaption>A club page</figcaption>
       </figure>
       <figure>
-        <img src="/presentations/match.png" alt="A public match page, with the date, the club and a map pin on the venue">
+        <div class="shot-frame">
+          <img src="/presentations/match.png" alt="A public match page, with the date, the club and a map pin on the venue">
+        </div>
         <figcaption>A match page</figcaption>
       </figure>
     </div>
