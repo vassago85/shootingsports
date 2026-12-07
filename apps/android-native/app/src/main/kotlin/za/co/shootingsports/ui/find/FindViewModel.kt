@@ -11,6 +11,8 @@ import za.co.shootingsports.data.dto.ProviderDto
 import za.co.shootingsports.data.dto.VenueDto
 import za.co.shootingsports.data.net.ApiException
 import za.co.shootingsports.data.repository.DiscoveryRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,6 +47,14 @@ class FindViewModel(private val discovery: DiscoveryRepository) : ViewModel() {
     private val _state = MutableStateFlow(FindUiState())
     val state: StateFlow<FindUiState> = _state.asStateFlow()
 
+    /**
+     * The most recent in-flight fetch. Cancelled at the top of every
+     * [loadMode] call so rapid filter changes (e.g. tapping province
+     * or category chips in quick succession) can't let an older,
+     * slower response overwrite a newer one.
+     */
+    private var loadJob: Job? = null
+
     init { loadMode(FindMode.EVENTS) }
 
     fun selectMode(mode: FindMode) {
@@ -74,7 +84,8 @@ class FindViewModel(private val discovery: DiscoveryRepository) : ViewModel() {
     fun refresh() = loadMode(_state.value.mode)
 
     private fun loadMode(mode: FindMode) {
-        viewModelScope.launch {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }
             try {
                 when (mode) {
@@ -98,6 +109,10 @@ class FindViewModel(private val discovery: DiscoveryRepository) : ViewModel() {
                         _state.update { it.copy(shops = list, loading = false) }
                     }
                 }
+            } catch (e: CancellationException) {
+                // Superseded by a newer loadMode() call — leave the
+                // loading flag alone; the newer coroutine owns it.
+                throw e
             } catch (e: ApiException) {
                 _state.update { it.copy(loading = false, error = e.message) }
             }

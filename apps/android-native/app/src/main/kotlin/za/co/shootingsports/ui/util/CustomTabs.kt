@@ -121,20 +121,34 @@ fun openEmail(context: Context, email: String, subject: String? = null) {
 }
 
 /**
- * Open a WhatsApp chat. Accepts either a full `https://wa.me/<digits>`
- * URL (what the backend stores in `whatsapp_url`) or a raw phone
- * number; the latter gets normalised into the wa.me format. Falls
- * back to the browser if WhatsApp is not installed.
+ * Open a WhatsApp chat or group invite.
+ *
+ * Accepts any shape admins can paste into the `whatsapp_url` field:
+ *   • `https://wa.me/<digits>`                 — direct chat
+ *   • `https://chat.whatsapp.com/<invite>`     — group invite
+ *   • `https://api.whatsapp.com/send?phone=…`  — chat with prefilled text
+ *   • `whatsapp://…`                           — scheme URL
+ *   • a raw phone number (`+27 82 123 4567`)   — normalised to wa.me/digits
+ *
+ * Only when the input has no URL scheme do we treat it as a phone
+ * number and strip non-digits — otherwise a group-invite code like
+ * `ABC123xyz` would be reduced to "123" and open the wrong chat.
  */
 fun openWhatsApp(context: Context, waUrlOrPhone: String) {
+    val trimmed = waUrlOrPhone.trim()
+    if (trimmed.isBlank()) {
+        Log.w(TAG, "Refusing to open WhatsApp with empty value")
+        return
+    }
+
     val url = when {
-        waUrlOrPhone.startsWith("https://wa.me/", ignoreCase = true) ||
-            waUrlOrPhone.startsWith("http://wa.me/", ignoreCase = true) -> waUrlOrPhone
-        waUrlOrPhone.startsWith("whatsapp:", ignoreCase = true) -> waUrlOrPhone
+        trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true) ||
+            trimmed.startsWith("whatsapp:", ignoreCase = true) -> trimmed
         else -> {
-            val digits = waUrlOrPhone.filter { it.isDigit() }
+            val digits = trimmed.filter { it.isDigit() }
             if (digits.isBlank()) {
-                Log.w(TAG, "Refusing to open WhatsApp with empty number")
+                Log.w(TAG, "Refusing to open WhatsApp with non-numeric non-URL value")
                 return
             }
             "https://wa.me/$digits"

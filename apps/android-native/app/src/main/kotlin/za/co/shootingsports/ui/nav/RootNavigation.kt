@@ -185,8 +185,11 @@ fun RootNavigation() {
                 SUPPLIER_DETAIL_ROUTE,
                 arguments = listOf(navArgument("slug") { type = NavType.StringType }),
                 deepLinks = listOf(
-                    navDeepLink { uriPattern = "https://shootingsports.co.za/suppliers/{slug}" },
-                    navDeepLink { uriPattern = "http://shootingsports.co.za/suppliers/{slug}" }
+                    // Public supplier page is singular /supplier/{slug};
+                    // /suppliers/{category} is the category index and
+                    // must not be claimed as a supplier detail link.
+                    navDeepLink { uriPattern = "https://shootingsports.co.za/supplier/{slug}" },
+                    navDeepLink { uriPattern = "http://shootingsports.co.za/supplier/{slug}" }
                 )
             ) { entry ->
                 SupplierDetailScreen(

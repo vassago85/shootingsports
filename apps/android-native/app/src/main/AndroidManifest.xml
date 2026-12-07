@@ -53,7 +53,11 @@
                 <data android:pathPrefix="/calendar" />
                 <data android:pathPrefix="/clubs" />
                 <data android:pathPrefix="/ranges" />
-                <data android:pathPrefix="/suppliers" />
+                <!-- Public supplier page is singular /supplier/{slug}.
+                     Plural /suppliers/{category} is the category index
+                     (gunsmith, optics, etc) and must NOT be hijacked —
+                     the trailing slash on this prefix prevents it. -->
+                <data android:pathPrefix="/supplier/" />
             </intent-filter>
         </activity>
 
