@@ -50,8 +50,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::get('events/{event:slug}', [EventController::class, 'show'])->name('events.show');
     Route::get('disciplines', [DisciplineController::class, 'index'])->name('disciplines.index');
     Route::get('venues', [VenueController::class, 'index'])->name('venues.index');
+    Route::get('venues/{venue:slug}', [VenueController::class, 'show'])->name('venues.show');
     Route::get('organisations', [OrganisationController::class, 'index'])->name('organisations.index');
+    Route::get('organisations/{organisation:slug}', [OrganisationController::class, 'show'])->name('organisations.show');
     Route::get('providers', [ProviderController::class, 'index'])->name('providers.index');
+    Route::get('providers/{provider:slug}', [ProviderController::class, 'show'])->name('providers.show');
     Route::get('map', MapController::class)->name('map');
 
     // Shooter surface. Rate limit writes so a compromised token

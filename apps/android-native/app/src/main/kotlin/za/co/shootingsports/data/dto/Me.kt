@@ -4,8 +4,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Shapes for /api/v1/me/*. Mirrors apps/mobile/src/api/me.ts and
- * apps/mobile/src/api/me-feed.ts.
+ * Shapes for the /api/v1/me endpoints. Mirrors apps/mobile/src/api/me.ts
+ * and apps/mobile/src/api/me-feed.ts.
  */
 
 @Serializable

@@ -53,6 +53,7 @@
                 <data android:pathPrefix="/calendar" />
                 <data android:pathPrefix="/clubs" />
                 <data android:pathPrefix="/ranges" />
+                <data android:pathPrefix="/suppliers" />
             </intent-filter>
         </activity>
 

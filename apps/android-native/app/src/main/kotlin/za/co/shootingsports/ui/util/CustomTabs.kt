@@ -77,6 +77,72 @@ fun openMaps(context: Context, lat: Double?, lng: Double?, label: String? = null
     }
 }
 
+/**
+ * Open the dialer pre-filled with [phone]. ACTION_DIAL does not
+ * require the CALL_PHONE permission — the user still taps Call in the
+ * phone app to place the call. Preferred over ACTION_CALL for the
+ * same reason (BUILD_SPEC privacy posture: we never place a call
+ * without the user's explicit tap).
+ */
+fun openPhoneDial(context: Context, phone: String) {
+    val cleaned = phone.filter { it.isDigit() || it == '+' }
+    if (cleaned.isBlank()) {
+        Log.w(TAG, "Refusing to dial empty phone")
+        return
+    }
+    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$cleaned")).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+    }
+    runCatching { context.startActivity(intent) }
+        .onFailure { Log.w(TAG, "No dialer handler installed", it) }
+}
+
+/**
+ * Open the user's mail client composing to [email] with an optional
+ * [subject]. The ACTION_SENDTO + mailto: pattern restricts the chooser
+ * to apps that actually handle email, instead of every share target.
+ */
+fun openEmail(context: Context, email: String, subject: String? = null) {
+    if (email.isBlank()) {
+        Log.w(TAG, "Refusing to open email with empty address")
+        return
+    }
+    val uri = Uri.parse(
+        "mailto:$email" + (subject?.let { "?subject=${Uri.encode(it)}" }.orEmpty())
+    )
+    val intent = Intent(Intent.ACTION_SENDTO, uri).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+    }
+    runCatching { context.startActivity(intent) }
+        .onFailure {
+            Log.w(TAG, "No mail client installed, opening mailto in browser", it)
+            openUrl(context, "mailto:$email")
+        }
+}
+
+/**
+ * Open a WhatsApp chat. Accepts either a full `https://wa.me/<digits>`
+ * URL (what the backend stores in `whatsapp_url`) or a raw phone
+ * number; the latter gets normalised into the wa.me format. Falls
+ * back to the browser if WhatsApp is not installed.
+ */
+fun openWhatsApp(context: Context, waUrlOrPhone: String) {
+    val url = when {
+        waUrlOrPhone.startsWith("https://wa.me/", ignoreCase = true) ||
+            waUrlOrPhone.startsWith("http://wa.me/", ignoreCase = true) -> waUrlOrPhone
+        waUrlOrPhone.startsWith("whatsapp:", ignoreCase = true) -> waUrlOrPhone
+        else -> {
+            val digits = waUrlOrPhone.filter { it.isDigit() }
+            if (digits.isBlank()) {
+                Log.w(TAG, "Refusing to open WhatsApp with empty number")
+                return
+            }
+            "https://wa.me/$digits"
+        }
+    }
+    openUrl(context, url)
+}
+
 /** Share a match (title + URL) through the system chooser. */
 fun shareText(context: Context, title: String, text: String) {
     val intent = Intent(Intent.ACTION_SEND).apply {

@@ -1,6 +1,11 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    // AGP 9 registers the kotlin extension itself. Applying
+    // org.jetbrains.kotlin.android on top of that fails configuration
+    // with "extension already registered with that name".
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     // Firebase (google-services) is pre-wired but kept OFF until a
@@ -12,14 +17,17 @@ plugins {
 
 android {
     namespace = "za.co.shootingsports"
-    compileSdk = 36
+    // Compose BOM 2026.12 resolves animation / foundation / ui 1.13.1
+    // which demand compileSdk 37.1 (API 37 minor release 1).
+    compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         // Reverse-DNS of the production domain shootingsports.co.za,
         // matching the platform owner's convention (e.g. za.co.deadcenter).
         applicationId = "za.co.shootingsports"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
 
@@ -35,7 +43,7 @@ android {
         // See apps/android-native/README.md for the step-by-step.
         val mapsKey: String = run {
             val localPropsFile = rootProject.file("local.properties")
-            val localProps = java.util.Properties().apply {
+            val localProps = Properties().apply {
                 if (localPropsFile.exists()) {
                     localPropsFile.inputStream().use { load(it) }
                 }
@@ -46,6 +54,23 @@ android {
                 ?: ""
         }
         manifestPlaceholders["MAPS_API_KEY"] = mapsKey
+
+        // Per-dev API override. Leave unset to hit production
+        // (https://shootingsports.co.za). Set DEV_API_BASE_URL in
+        // local.properties to point the debug build at Laragon or an
+        // ngrok tunnel — the release build always uses production.
+        //   DEV_API_BASE_URL=http://10.0.2.2:8000
+        // (10.0.2.2 is the emulator's loopback to the host.)
+        val devApiBaseUrl: String = run {
+            val localPropsFile = rootProject.file("local.properties")
+            val localProps = Properties().apply {
+                if (localPropsFile.exists()) {
+                    localPropsFile.inputStream().use { load(it) }
+                }
+            }
+            localProps.getProperty("DEV_API_BASE_URL").orEmpty()
+        }
+        buildConfigField("String", "DEV_API_BASE_URL", "\"$devApiBaseUrl\"")
     }
 
     // Release signing: opt-in via local.properties so the shippable
@@ -228,19 +253,19 @@ dependencies {
  * inline runCatching) makes the build script easier to read.
  */
 private data class ReleaseSigning(
-    val keystore: java.io.File,
+    val keystore: File,
     val storePassword: String,
     val keyAlias: String,
     val keyPassword: String
 )
 
-private fun loadReleaseSigningProperties(localPropsFile: java.io.File): ReleaseSigning? {
+private fun loadReleaseSigningProperties(localPropsFile: File): ReleaseSigning? {
     if (!localPropsFile.exists()) return null
-    val props = java.util.Properties().apply {
+    val props = Properties().apply {
         localPropsFile.inputStream().use { load(it) }
     }
     val keystorePath = props.getProperty("RELEASE_KEYSTORE_FILE") ?: return null
-    val keystore = java.io.File(keystorePath)
+    val keystore = File(keystorePath)
     if (!keystore.exists()) return null
     val storePassword = props.getProperty("RELEASE_KEYSTORE_PASSWORD") ?: return null
     val keyAlias = props.getProperty("RELEASE_KEY_ALIAS") ?: return null

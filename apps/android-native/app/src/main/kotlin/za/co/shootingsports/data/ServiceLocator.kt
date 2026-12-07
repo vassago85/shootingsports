@@ -24,13 +24,20 @@ object ServiceLocator {
     private lateinit var appContext: Context
 
     /**
-     * Production base URL — the Laravel site. Debug builds can override
-     * this via BuildConfig if a reverse-tunnelled dev server is needed.
+     * Production base URL — the Laravel site. Debug builds can
+     * override this via `DEV_API_BASE_URL` in `local.properties` so a
+     * contributor can hit Laragon (`http://10.0.2.2:8000`) or an
+     * ngrok tunnel without editing code or re-signing. Release builds
+     * always use production, regardless of `local.properties`.
      */
     private const val PROD_BASE_URL: String = "https://shootingsports.co.za"
 
     val baseUrl: String
-        get() = PROD_BASE_URL
+        get() = if (BuildConfig.DEBUG && BuildConfig.DEV_API_BASE_URL.isNotBlank()) {
+            BuildConfig.DEV_API_BASE_URL
+        } else {
+            PROD_BASE_URL
+        }
 
     val tokenStore: TokenStore by lazy { TokenStore(appContext) }
     val userPreferences: UserPreferences by lazy { UserPreferences(appContext) }

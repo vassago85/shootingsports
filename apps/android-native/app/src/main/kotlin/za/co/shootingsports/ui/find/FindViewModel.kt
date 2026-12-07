@@ -27,6 +27,11 @@ enum class FindMode(val label: String) {
 data class FindUiState(
     val mode: FindMode = FindMode.EVENTS,
     val province: String? = null,
+    /**
+     * Shops-only category filter (e.g. `gunsmith`, `optics`). Passed to
+     * `/providers?category=…`. `null` means "all categories".
+     */
+    val shopCategory: String? = null,
     val events: MapPayloadDto? = null,
     val clubs: List<OrganisationDto> = emptyList(),
     val ranges: List<VenueDto> = emptyList(),
@@ -53,6 +58,19 @@ class FindViewModel(private val discovery: DiscoveryRepository) : ViewModel() {
         loadMode(_state.value.mode)
     }
 
+    /**
+     * Shops-only filter. Toggling the same category off reverts to
+     * "all shops"; any other value swaps the chip and refires the
+     * fetch.
+     */
+    fun setShopCategory(slug: String?) {
+        if (_state.value.shopCategory == slug) return
+        _state.update { it.copy(shopCategory = slug) }
+        if (_state.value.mode == FindMode.SHOPS) {
+            loadMode(FindMode.SHOPS)
+        }
+    }
+
     fun refresh() = loadMode(_state.value.mode)
 
     private fun loadMode(mode: FindMode) {
@@ -73,7 +91,10 @@ class FindViewModel(private val discovery: DiscoveryRepository) : ViewModel() {
                         _state.update { it.copy(ranges = list, loading = false) }
                     }
                     FindMode.SHOPS -> {
-                        val list = discovery.providers(province = _state.value.province)
+                        val list = discovery.providers(
+                            province = _state.value.province,
+                            category = _state.value.shopCategory
+                        )
                         _state.update { it.copy(shops = list, loading = false) }
                     }
                 }

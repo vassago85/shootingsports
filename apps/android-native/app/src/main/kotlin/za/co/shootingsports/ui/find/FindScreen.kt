@@ -41,7 +41,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,6 +57,7 @@ import za.co.shootingsports.data.dto.MapPayloadDto
 import za.co.shootingsports.data.dto.OrganisationDto
 import za.co.shootingsports.data.dto.ProviderDto
 import za.co.shootingsports.data.dto.VenueDto
+import za.co.shootingsports.domain.ProviderCategories
 import za.co.shootingsports.domain.Provinces
 import za.co.shootingsports.ui.components.BrandFilterChip
 import za.co.shootingsports.ui.components.EmptyState
@@ -67,7 +67,6 @@ import za.co.shootingsports.ui.components.HeroBand
 import za.co.shootingsports.ui.components.LoadingIndicator
 import za.co.shootingsports.ui.theme.Forest
 import za.co.shootingsports.ui.theme.OnForest
-import za.co.shootingsports.ui.util.openUrl
 import kotlinx.coroutines.launch
 
 /**
@@ -88,13 +87,15 @@ import kotlinx.coroutines.launch
 @Composable
 fun FindScreen(
     onOpenCalendarForVenue: (slug: String, name: String, province: String?) -> Unit,
+    onOpenClub: (slug: String) -> Unit,
+    onOpenRange: (slug: String) -> Unit,
+    onOpenSupplier: (slug: String) -> Unit,
     vm: FindViewModel = viewModel(factory = FindViewModel.FACTORY)
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var provinceSheetOpen by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         HeroBand(
@@ -112,6 +113,17 @@ fun FindScreen(
             onClearProvince = { vm.setProvince(null) }
         )
 
+        // Shops-only category chip strip (gunsmith / dealer / ammo / …).
+        // Rendered below the mode strip and above the list so it
+        // doesn't shift the mode row around when the user switches
+        // to Clubs or Ranges.
+        if (state.mode == FindMode.SHOPS) {
+            CategoryStrip(
+                activeSlug = state.shopCategory,
+                onPick = vm::setShopCategory
+            )
+        }
+
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 state.loading -> LoadingIndicator("Loading ${state.mode.label.lowercase()}")
@@ -121,9 +133,9 @@ fun FindScreen(
                 )
                 else -> when (state.mode) {
                     FindMode.EVENTS -> EventsMap(payload = state.events, onPin = onOpenCalendarForVenue)
-                    FindMode.CLUBS -> ClubsList(items = state.clubs, onOpen = { openUrl(context, it.url) })
-                    FindMode.RANGES -> RangesList(items = state.ranges, onOpen = { openUrl(context, it.url) })
-                    FindMode.SHOPS -> ShopsList(items = state.shops, onOpen = { openUrl(context, it.url) })
+                    FindMode.CLUBS -> ClubsList(items = state.clubs, onOpen = { onOpenClub(it.slug) })
+                    FindMode.RANGES -> RangesList(items = state.ranges, onOpen = { onOpenRange(it.slug) })
+                    FindMode.SHOPS -> ShopsList(items = state.shops, onOpen = { onOpenSupplier(it.slug) })
                 }
             }
         }
@@ -204,6 +216,38 @@ private fun ModeStrip(
                 selected = activeProvince != null,
                 onClick = if (activeProvince != null) onClearProvince else onOpenProvincePicker,
                 removable = activeProvince != null
+            )
+        }
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+}
+
+@Composable
+private fun CategoryStrip(
+    activeSlug: String?,
+    onPick: (String?) -> Unit
+) {
+    val scroll = rememberScrollState()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .horizontalScroll(scroll)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        BrandFilterChip(
+            label = "All",
+            selected = activeSlug == null,
+            onClick = { onPick(null) }
+        )
+        ProviderCategories.ALL.forEach { category ->
+            BrandFilterChip(
+                label = category.label,
+                selected = activeSlug == category.slug,
+                onClick = { onPick(if (activeSlug == category.slug) null else category.slug) },
+                accessibilityLabel = "${category.label} suppliers"
             )
         }
     }

@@ -9,9 +9,10 @@ import za.co.shootingsports.data.dto.MeProfileDto
 import za.co.shootingsports.data.dto.SaveEventRequest
 
 /**
- * Shooter-authenticated endpoints under /api/v1/me/*. Every call
- * requires a bearer token; the [za.co.shootingsports.data.net.AuthInterceptor]
- * adds it before the request leaves OkHttp.
+ * Shooter-authenticated endpoints under the /api/v1/me prefix. Every
+ * call requires a bearer token; the
+ * [za.co.shootingsports.data.net.AuthInterceptor] adds it before the
+ * request leaves OkHttp.
  */
 class MeRepository(private val api: ShootingSportsApi) {
 

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ListingStatus;
 use App\Enums\OrganisationType;
 use App\Enums\Province;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\OrganisationDetailResource;
 use App\Http\Resources\Api\V1\OrganisationResource;
 use App\Models\Organisation;
 use Illuminate\Http\Request;
@@ -75,5 +77,19 @@ class OrganisationController extends Controller
             ->get();
 
         return OrganisationResource::collection($organisations);
+    }
+
+    /**
+     * Club / federation / association detail for the mobile Club
+     * screen. Unpublished rows are 404 so a scraped slug cannot be
+     * reopened outside the public directory.
+     */
+    public function show(Organisation $organisation): OrganisationDetailResource
+    {
+        abort_if($organisation->status !== ListingStatus::Published, 404);
+
+        $organisation->load(['disciplines.parent', 'parent']);
+
+        return OrganisationDetailResource::make($organisation);
     }
 }

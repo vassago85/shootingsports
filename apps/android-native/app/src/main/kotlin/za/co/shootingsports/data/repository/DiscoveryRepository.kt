@@ -3,8 +3,11 @@ package za.co.shootingsports.data.repository
 import za.co.shootingsports.data.api.ShootingSportsApi
 import za.co.shootingsports.data.dto.DisciplineDto
 import za.co.shootingsports.data.dto.MapPayloadDto
+import za.co.shootingsports.data.dto.OrganisationDetailDto
 import za.co.shootingsports.data.dto.OrganisationDto
+import za.co.shootingsports.data.dto.ProviderDetailDto
 import za.co.shootingsports.data.dto.ProviderDto
+import za.co.shootingsports.data.dto.VenueDetailDto
 import za.co.shootingsports.data.dto.VenueDto
 
 /**
@@ -41,4 +44,15 @@ class DiscoveryRepository(private val api: ShootingSportsApi) {
         runApi("/disciplines") { api.listDisciplines().data }
 
     suspend fun map(): MapPayloadDto = runApi("/map") { api.fetchMap() }
+
+    // ------------- Detail (one row, for the native detail screens) ----
+
+    suspend fun organisation(slug: String): OrganisationDetailDto =
+        runApi("/organisations/$slug") { api.fetchOrganisation(slug).data }
+
+    suspend fun venue(slug: String): VenueDetailDto =
+        runApi("/venues/$slug") { api.fetchVenue(slug).data }
+
+    suspend fun provider(slug: String): ProviderDetailDto =
+        runApi("/providers/$slug") { api.fetchProvider(slug).data }
 }

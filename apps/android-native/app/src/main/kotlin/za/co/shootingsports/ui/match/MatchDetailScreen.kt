@@ -1,10 +1,14 @@
 package za.co.shootingsports.ui.match
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,6 +50,7 @@ import za.co.shootingsports.ui.components.Eyebrow
 import za.co.shootingsports.ui.components.GhostButton
 import za.co.shootingsports.ui.components.LoadingIndicator
 import za.co.shootingsports.ui.components.MetaText
+import za.co.shootingsports.ui.components.MonoChip
 import za.co.shootingsports.ui.components.PrimaryButton
 import za.co.shootingsports.ui.components.SectionTitle
 import za.co.shootingsports.ui.theme.Forest
@@ -62,11 +67,14 @@ import za.co.shootingsports.ui.util.shareText
  * when signed in; the signed-out state substitutes the spec's
  * "Sign in to save matches" nudge in place of the button.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MatchDetailScreen(
     slug: String,
     onBack: () -> Unit,
     onSignIn: () -> Unit,
+    onOpenClub: (slug: String) -> Unit = {},
+    onOpenRange: (slug: String) -> Unit = {},
     vm: MatchDetailViewModel = viewModel(factory = MatchDetailViewModel.Factory(slug))
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -101,6 +109,8 @@ fun MatchDetailScreen(
             onToggleSaved = vm::toggleSaved,
             onSignIn = onSignIn,
             onOpenUrl = { openUrl(context, it) },
+            onOpenClub = onOpenClub,
+            onOpenRange = onOpenRange,
             onDirections = { v ->
                 val lat = v.lat
                 val lng = v.lng
@@ -115,6 +125,7 @@ fun MatchDetailScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DetailBody(
     detail: EventDetailDto,
@@ -126,6 +137,8 @@ private fun DetailBody(
     onToggleSaved: () -> Unit,
     onSignIn: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    onOpenClub: (slug: String) -> Unit,
+    onOpenRange: (slug: String) -> Unit,
     onDirections: (za.co.shootingsports.data.dto.EventVenueDto) -> Unit,
     onShare: (EventDetailDto) -> Unit
 ) {
@@ -269,18 +282,58 @@ private fun DetailBody(
                         (formatLocalTime(detail.startsAt)?.let { " · $it" } ?: "")
                 )
                 if (detail.level != null) MetaText("Level · ${detail.level}")
-                detail.disciplines.takeIf { it.isNotEmpty() }?.let { list ->
-                    MetaText("Disciplines · ${list.joinToString(", ") { it.displayName ?: it.name }}")
-                }
+
+                // Host is now a tappable row that opens the native
+                // Club detail screen (R2 deep-link). The organisation
+                // slug comes through `host.organisation` when the
+                // backend has a linked org; the plain `host.name`
+                // fallback stays read-only.
                 detail.host?.let { host ->
-                    MetaText("Host · ${host.organisation?.name ?: host.name}")
+                    val orgSlug = host.organisation?.slug
+                    val label = "Host · ${host.organisation?.name ?: host.name}"
+                    if (orgSlug != null) {
+                        LinkRow(label = label, onClick = { onOpenClub(orgSlug) })
+                    } else {
+                        MetaText(label)
+                    }
                 }
+
+                // Venue: tap → native Range detail. Mirrors the host
+                // treatment above and keeps the existing Directions
+                // button unchanged (it's the dominant venue action).
+                detail.venue?.let { venue ->
+                    LinkRow(
+                        label = "Range · ${venue.name}",
+                        onClick = { onOpenRange(venue.slug) }
+                    )
+                }
+
                 detail.entryFeeCents?.let { MetaText("Entry · R${"%.2f".format(it / 100.0)}") }
                 detail.memberFeeCents?.let { MetaText("Members · R${"%.2f".format(it / 100.0)}") }
                 detail.roundCount?.let { MetaText("Rounds · $it") }
                 detail.stageCount?.let { MetaText("Stages · $it") }
                 detail.targetCount?.let { MetaText("Targets · $it") }
                 if (detail.noviceFriendly == true) MetaText("Beginner-friendly")
+            }
+        }
+
+        // Discipline chip row — replaces the comma-separated meta
+        // line so the shooter can scan at a glance which sports are
+        // on the match.
+        if (detail.disciplines.isNotEmpty()) {
+            item {
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    detail.disciplines.forEach { d ->
+                        MonoChip(d.displayName ?: d.name)
+                    }
+                }
             }
         }
 
@@ -309,6 +362,36 @@ private fun DetailBody(
                 )
             }
         }
+    }
+}
+
+/**
+ * Meta row that doubles as a navigation handle. Looks like the plain
+ * [MetaText] rows above it, but the whole surface is clickable with a
+ * 44 dp tap target and a "Open" affordance on the right so a shooter
+ * can see it's interactive.
+ */
+@Composable
+private fun LinkRow(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.padding(end = 6.dp)
+        )
+        Icon(
+            Icons.Outlined.OpenInNew,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.size(14.dp)
+        )
     }
 }
 

@@ -35,11 +35,14 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.navigation
 import za.co.shootingsports.R
 import za.co.shootingsports.ui.calendar.CalendarScreen
+import za.co.shootingsports.ui.club.ClubDetailScreen
 import za.co.shootingsports.ui.find.FindScreen
 import za.co.shootingsports.ui.home.HomeScreen
 import za.co.shootingsports.ui.login.LoginScreen
 import za.co.shootingsports.ui.match.MatchDetailScreen
 import za.co.shootingsports.ui.me.MeScreen
+import za.co.shootingsports.ui.range.RangeDetailScreen
+import za.co.shootingsports.ui.supplier.SupplierDetailScreen
 import za.co.shootingsports.ui.theme.Forest
 import za.co.shootingsports.ui.theme.Lime
 import za.co.shootingsports.ui.theme.OnForestMuted
@@ -75,6 +78,9 @@ private const val ME_ROOT = "me/root"
 
 private const val LOGIN_ROUTE = "login"
 private const val MATCH_DETAIL_ROUTE = "match/{slug}"
+private const val CLUB_DETAIL_ROUTE = "club/{slug}"
+private const val RANGE_DETAIL_ROUTE = "range/{slug}"
+private const val SUPPLIER_DETAIL_ROUTE = "supplier/{slug}"
 
 private data class Tab(
     val tabRoute: String,
@@ -169,7 +175,52 @@ fun RootNavigation() {
                 MatchDetailScreen(
                     slug = slug,
                     onBack = { navController.popBackStack() },
-                    onSignIn = { navController.navigate(LOGIN_ROUTE) }
+                    onSignIn = { navController.navigate(LOGIN_ROUTE) },
+                    onOpenClub = { s -> navController.navigateClub(s) },
+                    onOpenRange = { s -> navController.navigateRange(s) }
+                )
+            }
+
+            composable(
+                SUPPLIER_DETAIL_ROUTE,
+                arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+                deepLinks = listOf(
+                    navDeepLink { uriPattern = "https://shootingsports.co.za/suppliers/{slug}" },
+                    navDeepLink { uriPattern = "http://shootingsports.co.za/suppliers/{slug}" }
+                )
+            ) { entry ->
+                SupplierDetailScreen(
+                    slug = entry.arguments?.getString("slug").orEmpty(),
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(
+                CLUB_DETAIL_ROUTE,
+                arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+                deepLinks = listOf(
+                    navDeepLink { uriPattern = "https://shootingsports.co.za/clubs/{slug}" },
+                    navDeepLink { uriPattern = "http://shootingsports.co.za/clubs/{slug}" }
+                )
+            ) { entry ->
+                ClubDetailScreen(
+                    slug = entry.arguments?.getString("slug").orEmpty(),
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(
+                RANGE_DETAIL_ROUTE,
+                arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+                deepLinks = listOf(
+                    navDeepLink { uriPattern = "https://shootingsports.co.za/ranges/{slug}" },
+                    navDeepLink { uriPattern = "http://shootingsports.co.za/ranges/{slug}" }
+                )
+            ) { entry ->
+                RangeDetailScreen(
+                    slug = entry.arguments?.getString("slug").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    onOpenMatch = { s -> navController.navigateMatch(s) }
                 )
             }
         }
@@ -229,7 +280,10 @@ private fun androidx.navigation.NavGraphBuilder.findGraph(nav: NavHostController
             FindScreen(
                 onOpenCalendarForVenue = { slug, name, province ->
                     nav.navigateCalendar(province = province, date = null, venue = slug, venueName = name)
-                }
+                },
+                onOpenClub = { slug -> nav.navigateClub(slug) },
+                onOpenRange = { slug -> nav.navigateRange(slug) },
+                onOpenSupplier = { slug -> nav.navigateSupplier(slug) }
             )
         }
     }
@@ -248,6 +302,18 @@ private fun androidx.navigation.NavGraphBuilder.meGraph(nav: NavHostController) 
 
 private fun NavHostController.navigateMatch(slug: String) {
     navigate("match/$slug") { launchSingleTop = true }
+}
+
+private fun NavHostController.navigateSupplier(slug: String) {
+    navigate("supplier/$slug") { launchSingleTop = true }
+}
+
+private fun NavHostController.navigateClub(slug: String) {
+    navigate("club/$slug") { launchSingleTop = true }
+}
+
+private fun NavHostController.navigateRange(slug: String) {
+    navigate("range/$slug") { launchSingleTop = true }
 }
 
 private fun NavHostController.navigateCalendar(

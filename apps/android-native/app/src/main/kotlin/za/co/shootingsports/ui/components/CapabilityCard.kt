@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,7 +67,7 @@ fun CapabilityCard(
             label = card.primaryAction.label,
             onClick = { onPressAction(card.primaryAction.url) },
             modifier = Modifier.fillMaxWidth(),
-            trailingIcon = androidx.compose.material.icons.Icons.Outlined.OpenInNew
+            trailingIcon = Icons.Outlined.OpenInNew
         )
     }
 }

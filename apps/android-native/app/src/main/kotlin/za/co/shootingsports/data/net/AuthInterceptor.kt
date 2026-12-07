@@ -7,7 +7,7 @@ import okhttp3.Response
 /**
  * Attaches the Sanctum bearer token to every outgoing request. Follows
  * the same policy as apps/mobile/src/api/client.ts: public endpoints
- * on `/api/v1/*` work without a token, but if a token is present we
+ * under `/api/v1` work without a token, but if a token is present we
  * send it so the server can decide whether to upgrade the response
  * (for example `/events` returns a `saved` flag when auth'd).
  *

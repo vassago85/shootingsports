@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\EventStatus;
+use App\Enums\ListingStatus;
 use App\Enums\Province;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\VenueDetailResource;
 use App\Http\Resources\Api\V1\VenueResource;
 use App\Models\Event;
 use App\Models\Venue;
@@ -48,6 +51,39 @@ class VenueController extends Controller
             });
 
         return VenueResource::collection($venues);
+    }
+
+    /**
+     * Venue detail for the mobile Range screen. Includes the long
+     * description, address, contact fields and an inline list of the
+     * next upcoming matches at this range (capped at 10 so a popular
+     * venue doesn't blow the payload). Unpublished venues 404.
+     */
+    public function show(Venue $venue): VenueDetailResource
+    {
+        abort_if($venue->status !== ListingStatus::Published, 404);
+
+        $venue->load('disciplines.parent');
+
+        $events = Event::query()
+            ->upcoming()
+            ->where('status', '!=', EventStatus::Draft)
+            ->where(function ($q) use ($venue): void {
+                $q->where('venue_id', $venue->id)
+                    ->orWhereHas('venues', fn ($v) => $v->where('venues.id', $venue->id));
+            })
+            ->with(['hostOrganisation.parent', 'venue', 'disciplines'])
+            ->orderBy('starts_at')
+            ->limit(10)
+            ->get();
+
+        // Attach via setRelation so the resource can read it through
+        // whenLoaded() without the controller having to change its
+        // return shape. Not an actual Eloquent relation — just a
+        // convenient per-request cache.
+        $venue->setRelation('upcomingEvents', $events);
+
+        return VenueDetailResource::make($venue);
     }
 
     /**

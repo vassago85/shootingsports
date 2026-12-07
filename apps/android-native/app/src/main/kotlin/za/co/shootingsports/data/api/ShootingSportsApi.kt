@@ -14,9 +14,12 @@ import za.co.shootingsports.data.dto.MapPayloadDto
 import za.co.shootingsports.data.dto.MeFeedResponseDto
 import za.co.shootingsports.data.dto.MeProfileDto
 import za.co.shootingsports.data.dto.MobileBootstrapDto
+import za.co.shootingsports.data.dto.OrganisationDetailDto
 import za.co.shootingsports.data.dto.OrganisationDto
+import za.co.shootingsports.data.dto.ProviderDetailDto
 import za.co.shootingsports.data.dto.ProviderDto
 import za.co.shootingsports.data.dto.SaveEventRequest
+import za.co.shootingsports.data.dto.VenueDetailDto
 import za.co.shootingsports.data.dto.VenueDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -75,11 +78,17 @@ interface ShootingSportsApi {
         @Query("type") type: String? = null
     ): DataEnvelope<List<OrganisationDto>>
 
+    @GET("api/v1/organisations/{slug}")
+    suspend fun fetchOrganisation(@Path("slug") slug: String): DataEnvelope<OrganisationDetailDto>
+
     @GET("api/v1/venues")
     suspend fun listVenues(
         @Query("province") province: String? = null,
         @Query("q") query: String? = null
     ): DataEnvelope<List<VenueDto>>
+
+    @GET("api/v1/venues/{slug}")
+    suspend fun fetchVenue(@Path("slug") slug: String): DataEnvelope<VenueDetailDto>
 
     @GET("api/v1/providers")
     suspend fun listProviders(
@@ -87,6 +96,9 @@ interface ShootingSportsApi {
         @Query("category") category: String? = null,
         @Query("q") query: String? = null
     ): DataEnvelope<List<ProviderDto>>
+
+    @GET("api/v1/providers/{slug}")
+    suspend fun fetchProvider(@Path("slug") slug: String): DataEnvelope<ProviderDetailDto>
 
     @GET("api/v1/map")
     suspend fun fetchMap(): MapPayloadDto
