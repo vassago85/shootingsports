@@ -82,6 +82,12 @@ it('picks the same brand every call on the same JHB day', function () {
 });
 
 it('rotates the brand across successive JHB days', function () {
+    // Freeze the clock BEFORE booking so starts_on/ends_on get stamped
+    // relative to the test window (not real "now"), otherwise rewinding
+    // to 2026-12-01 will put every booking in the future and the SQL
+    // starts_on <= $today filter excludes them all.
+    CarbonImmutable::setTestNow('2026-11-30 12:00:00', 'Africa/Johannesburg');
+
     $slot = makeDivisionSlot();
     bookBrand($slot, 'Brand A');
     bookBrand($slot, 'Brand B');

@@ -122,6 +122,12 @@ it('rotates to exactly one Cat B brand per JHB day from up to 3 bookings', funct
 });
 
 it('rotates the Cat B brand across successive JHB days', function () {
+    // Freeze the clock BEFORE booking so starts_on/ends_on get stamped
+    // relative to the test window. Without this, bookCatBBrand uses the
+    // real "now" and the rewound 2026-12-01 test days fall before every
+    // booking's starts_on, producing an empty candidate pool.
+    CarbonImmutable::setTestNow('2026-11-30 12:00:00', 'Africa/Johannesburg');
+
     $slot = makeCatBSlot();
     bookCatBBrand($slot, 'Brand A');
     bookCatBBrand($slot, 'Brand B');
