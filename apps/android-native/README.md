@@ -31,12 +31,14 @@ The full product and design brief lives in the Project agent store at `/cursor/s
 
 ### JDK / "Incompatible Gradle JVM version"
 
-Gradle 8.11.1 needs JDK 17+. Two safety nets are checked in so a fresh clone just works:
+The project targets **Gradle 9.9.3** (via the wrapper) and **compiles against JDK 17** (via the Kotlin + Java toolchain). The launcher JDK can be anything in Gradle 9.9.3's supported range (**JDK 17 → 27**), so Android Studio Narwhal (JBR 21) through 2026.2+ (JBR 25 / 26 / 27) all work.
 
-- `.idea/gradle.xml` sets **Gradle JVM = `#JAVA_INTERNAL`**, which tells Android Studio to launch Gradle with its own bundled JetBrains Runtime (JBR 17 on Koala, 21 on Narwhal+). No `JAVA_HOME` tweak needed.
+Two safety nets are checked in so a fresh clone just works:
+
+- `.idea/gradle.xml` sets **Gradle JVM = `#JAVA_INTERNAL`**, which tells Android Studio to launch Gradle with its own bundled JetBrains Runtime. No `JAVA_HOME` tweak needed.
 - `app/build.gradle.kts` declares a **Java 17 toolchain** (`java { toolchain { languageVersion = 17 } }` + `kotlin { jvmToolchain(17) }`), and `settings.gradle.kts` enables the Foojay toolchain resolver. Paired with `org.gradle.java.installations.auto-download=true` in `gradle.properties`, Gradle will auto-download a JDK 17 if the machine has none.
 
-If you ever see **"Incompatible Gradle JVM version"**: `File → Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK` and select the bundled **`jbr-17`** (or newer) — matches the committed `#JAVA_INTERNAL` setting.
+If sync still complains about **"Incompatible Gradle JVM version"** or **"Unsupported class file major version"**: `File → Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK` and pick `jbr-21` or newer (any LTS from 21 onward).
 5. **Paste your Maps key** into `local.properties` (see below) before Find → Events will render tiles.
 6. **Host your assetlinks.json** on `shootingsports.co.za` (see below) to make App Links verify automatically.
 

@@ -12,14 +12,14 @@ plugins {
 
 android {
     namespace = "za.co.shootingsports"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // Reverse-DNS of the production domain shootingsports.co.za,
         // matching the platform owner's convention (e.g. za.co.deadcenter).
         applicationId = "za.co.shootingsports"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
 
@@ -117,9 +117,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    // Kotlin's jvmTarget is set via `kotlin { jvmToolchain(17) }` below
+    // (AGP 9.x deprecates the inline `android.kotlinOptions {}` block).
 
     buildFeatures {
         compose = true
