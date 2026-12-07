@@ -1,7 +1,13 @@
 *.iml
 .gradle
 /local.properties
-.idea/
+.idea/*
+# Keep a minimal, committed Android Studio config so every fresh
+# checkout opens with the correct Gradle JVM (Android Studio's
+# bundled JBR) and avoids the "Incompatible Gradle JVM version" sync
+# failure. Everything else under .idea/ is per-dev and stays ignored.
+!.idea/gradle.xml
+!.idea/.gitignore
 .DS_Store
 build/
 captures/

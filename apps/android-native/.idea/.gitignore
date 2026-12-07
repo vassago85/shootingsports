@@ -1,0 +1,7 @@
+# Android Studio keeps a lot of per-developer state in .idea/
+# (workspace, usage stats, caches, etc.). The parent .gitignore
+# excludes everything here EXCEPT the files we explicitly check in
+# (currently gradle.xml) to seed a known-good Gradle JVM.
+*
+!.gitignore
+!gradle.xml

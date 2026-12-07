@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GradleMigrationSettings" migrationVersion="1" />
+  <component name="GradleSettings">
+    <option name="linkedExternalProjectsSettings">
+      <GradleProjectSettings>
+        <option name="testRunner" value="GRADLE" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <!--
+          #JAVA_INTERNAL = use Android Studio's bundled JetBrains Runtime
+          (JBR 17 on Koala / 21 on Narwhal+). This avoids the
+          "Incompatible Gradle JVM version" sync failure when the user's
+          JAVA_HOME points at an older JDK. The Gradle toolchain in
+          app/build.gradle.kts still pins project compilation to JDK 17.
+        -->
+        <option name="gradleJvm" value="#JAVA_INTERNAL" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/app" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+    </option>
+  </component>
+</project>

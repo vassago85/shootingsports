@@ -145,6 +145,21 @@ android {
     }
 }
 
+// Pin Java and Kotlin compile tasks to JDK 17 regardless of the JDK
+// used to launch Gradle. Combined with
+// org.gradle.java.installations.auto-download=true (gradle.properties)
+// and the Foojay resolver plugin (settings.gradle.kts), Gradle will
+// download a matching JDK on first sync if the machine lacks one.
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
 dependencies {
     // Core + lifecycle + activity
     implementation(libs.androidx.core.ktx)
