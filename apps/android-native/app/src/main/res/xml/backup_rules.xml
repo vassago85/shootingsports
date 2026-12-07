@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Full-backup rules for Android 11 and below. Excludes the Sanctum
+    token so a device-to-device restore doesn't carry a login across
+    users.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="ss.secure.prefs.xml" />
+</full-backup-content>

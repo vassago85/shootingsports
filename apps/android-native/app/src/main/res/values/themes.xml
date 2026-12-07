@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    XML theme used only for the splash screen and as the activity's
+    pre-Compose theme. The in-app surface is themed through
+    `com.shootingsports.android.ui.theme.ShootingSportsTheme` in Compose.
+
+    AppCompat / Material Components are NOT in the dependency list;
+    inheriting from android:Theme.Material.* keeps this scaffold free
+    of the legacy view system. SplashScreenTheme uses the
+    androidx.core:core-splashscreen back-compat which only needs a
+    windowSplashScreen* set of attributes.
+-->
+<resources>
+    <style name="Theme.ShootingSports.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/forest</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.ShootingSports</item>
+    </style>
+
+    <style name="Theme.ShootingSports" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/forest</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@color/page</item>
+    </style>
+</resources>

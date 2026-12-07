@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Brand palette mirror. Source of truth is
+    /agent/repos/shootingsports/docs/build-pack/design/tokens.json;
+    these are duplicated into Android resources so native XML surfaces
+    (launcher, splash, system bars) can reference them without a round
+    trip through Compose.
+-->
+<resources>
+    <color name="forest">#FF0E3328</color>
+    <color name="lime">#FFC5E07A</color>
+    <color name="ink">#FF10251F</color>
+    <color name="page">#FFF7F8F5</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="rule">#FFDCE3DE</color>
+    <color name="tint">#FFE7EFE8</color>
+    <color name="muted">#FF52655E</color>
+    <color name="link">#FF245D3F</color>
+    <color name="error">#FFB3261E</color>
+</resources>

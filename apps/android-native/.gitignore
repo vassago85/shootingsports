@@ -1,0 +1,20 @@
+*.iml
+.gradle
+/local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Keep the Gradle wrapper jar out of git until it is generated locally
+# by Android Studio's Gradle sync. Commit it on first successful sync
+# if you want to keep the project buildable without Android Studio.
+/gradle/wrapper/gradle-wrapper.jar
+/gradlew
+/gradlew.bat

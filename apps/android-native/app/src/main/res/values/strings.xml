@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App chrome -->
+    <string name="app_name">Shooting Sports</string>
+
+    <!-- Tab labels. Fixed order (BUILD_SPEC §3.1): Home, Calendar, Find, Me. -->
+    <string name="tab_home">Home</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_find">Find</string>
+    <string name="tab_me">Me</string>
+
+    <!-- Placeholder copy — real spec copy arrives with each screen. -->
+    <string name="placeholder_screen_coming_soon">Coming soon</string>
+</resources>
