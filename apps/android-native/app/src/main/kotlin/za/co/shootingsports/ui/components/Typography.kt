@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import za.co.shootingsports.ui.theme.Lime
 
 /**
  * Typography helpers that wrap Saira/Mono roles with the consistent
@@ -50,7 +51,7 @@ fun SectionTitle(
         androidx.compose.foundation.layout.Box(
             modifier = Modifier
                 .size(width = 36.dp, height = 2.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .background(Lime)
         )
     }
 }

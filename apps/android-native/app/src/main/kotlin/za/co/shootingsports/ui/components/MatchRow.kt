@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import za.co.shootingsports.data.dto.EventCardDto
 import za.co.shootingsports.domain.splitMatchDate
+import za.co.shootingsports.ui.theme.Forest
 import za.co.shootingsports.ui.theme.Lime
 
 /**
@@ -137,7 +138,7 @@ private fun DateBlock(day: String, month: String, compact: Boolean) {
 private fun ChangedBadge() {
     Box(
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(999.dp))
+            .background(Forest, RoundedCornerShape(999.dp))
             .padding(horizontal = 8.dp, vertical = 2.dp)
     ) {
         Text(

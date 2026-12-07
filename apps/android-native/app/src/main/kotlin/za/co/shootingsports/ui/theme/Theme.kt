@@ -25,11 +25,15 @@ import androidx.core.view.WindowCompat
  * palette.
  */
 
+// Light scheme — Lime is the brand's call-to-action, so it takes the
+// `primary` role so Material 3's default filled Button renders lime
+// with ink text. Forest sits at `primaryContainer` for surfaces like
+// the HeroBand and the selected-chip background.
 private val LightColours = lightColorScheme(
-    primary = Forest,
-    onPrimary = OnForest,
-    primaryContainer = Lime,
-    onPrimaryContainer = Ink,
+    primary = Lime,
+    onPrimary = Ink,
+    primaryContainer = Forest,
+    onPrimaryContainer = OnForest,
     secondary = Link,
     onSecondary = OnForest,
     secondaryContainer = Tint,

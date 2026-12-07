@@ -26,13 +26,50 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 
-        // Manifest placeholder for the Google Maps API key. Set
-        // MAPS_API_KEY=... in local.properties (or an EAS secret for
-        // CI) before building Maps-enabled variants.
-        val mapsKey: String = (project.findProperty("MAPS_API_KEY") as String?)
-            ?: System.getenv("GOOGLE_MAPS_ANDROID_API_KEY")
-            ?: ""
+        // Manifest placeholder for the Google Maps API key. Read, in
+        // order, from:
+        //   1. local.properties ← MAPS_API_KEY (the per-dev checkout file)
+        //   2. the Gradle property MAPS_API_KEY (passed via -P or in
+        //      gradle.properties — handy for GitHub Actions secrets)
+        //   3. the env var GOOGLE_MAPS_ANDROID_API_KEY (EAS / generic CI)
+        // See apps/android-native/README.md for the step-by-step.
+        val mapsKey: String = run {
+            val localPropsFile = rootProject.file("local.properties")
+            val localProps = java.util.Properties().apply {
+                if (localPropsFile.exists()) {
+                    localPropsFile.inputStream().use { load(it) }
+                }
+            }
+            localProps.getProperty("MAPS_API_KEY")
+                ?: (project.findProperty("MAPS_API_KEY") as String?)
+                ?: System.getenv("GOOGLE_MAPS_ANDROID_API_KEY")
+                ?: ""
+        }
         manifestPlaceholders["MAPS_API_KEY"] = mapsKey
+    }
+
+    // Release signing: opt-in via local.properties so the shippable
+    // AAB is NEVER accidentally signed with the public debug keystore.
+    // Set these four properties in apps/android-native/local.properties
+    // (or inject them in CI) to produce a Play-upload-signed release:
+    //
+    //   RELEASE_KEYSTORE_FILE=/abs/path/to/keystore.jks
+    //   RELEASE_KEYSTORE_PASSWORD=...
+    //   RELEASE_KEY_ALIAS=upload
+    //   RELEASE_KEY_PASSWORD=...
+    //
+    // Without them, `assembleRelease` fails with a clear message; the
+    // debug build type is unaffected.
+    val releaseSigning = loadReleaseSigningProperties(rootProject.file("local.properties"))
+    if (releaseSigning != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = releaseSigning.keystore
+                storePassword = releaseSigning.storePassword
+                keyAlias = releaseSigning.keyAlias
+                keyPassword = releaseSigning.keyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -43,11 +80,35 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            // Apply the release signing config only when the
+            // local.properties entries are present. When they're not,
+            // `signingConfig` stays null and AGP fails `assembleRelease`
+            // / `bundleRelease` at build time with a clear message.
+            // See apps/android-native/README.md → Release signing.
+            if (releaseSigning != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+        }
+    }
+
+    // Fail fast and loud when a Release task runs without a configured
+    // upload keystore, rather than letting AGP produce an unsigned APK.
+    gradle.taskGraph.whenReady {
+        val requestsRelease = allTasks.any { task ->
+            val n = task.name
+            n == "assembleRelease" || n == "bundleRelease" || n == ":app:assembleRelease" || n == ":app:bundleRelease"
+        }
+        if (requestsRelease && releaseSigning == null) {
+            throw GradleException(
+                "Release signing is not configured. Add RELEASE_KEYSTORE_FILE, " +
+                    "RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD " +
+                    "to apps/android-native/local.properties (or inject them in CI). See " +
+                    "apps/android-native/README.md for the step-by-step."
+            )
         }
     }
 
@@ -145,4 +206,30 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+/**
+ * Parsed release-signing configuration or null when `local.properties`
+ * doesn't declare one. Keeping this as a plain helper (rather than an
+ * inline runCatching) makes the build script easier to read.
+ */
+private data class ReleaseSigning(
+    val keystore: java.io.File,
+    val storePassword: String,
+    val keyAlias: String,
+    val keyPassword: String
+)
+
+private fun loadReleaseSigningProperties(localPropsFile: java.io.File): ReleaseSigning? {
+    if (!localPropsFile.exists()) return null
+    val props = java.util.Properties().apply {
+        localPropsFile.inputStream().use { load(it) }
+    }
+    val keystorePath = props.getProperty("RELEASE_KEYSTORE_FILE") ?: return null
+    val keystore = java.io.File(keystorePath)
+    if (!keystore.exists()) return null
+    val storePassword = props.getProperty("RELEASE_KEYSTORE_PASSWORD") ?: return null
+    val keyAlias = props.getProperty("RELEASE_KEY_ALIAS") ?: return null
+    val keyPassword = props.getProperty("RELEASE_KEY_PASSWORD") ?: return null
+    return ReleaseSigning(keystore, storePassword, keyAlias, keyPassword)
 }

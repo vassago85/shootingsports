@@ -52,6 +52,28 @@ The Maps SDK needs a restricted Android API key at manifest-merge time. The key 
 
 If the key is missing or wrong the tiles come up grey but every other screen still works.
 
+## Release signing
+
+`buildTypes.release` is **not** wired to the debug keystore. To build a Play-upload AAB you have to supply your own upload keystore in `local.properties` (or inject the same four properties in CI):
+
+```properties
+RELEASE_KEYSTORE_FILE=/absolute/path/to/shootingsports-upload.jks
+RELEASE_KEYSTORE_PASSWORD=...
+RELEASE_KEY_ALIAS=upload
+RELEASE_KEY_PASSWORD=...
+```
+
+Without them, `./gradlew :app:assembleRelease` (or `bundleRelease`) fails loudly with a message pointing here. The debug build type is unaffected and still signs with the local debug keystore so you can run on a device without ceremony.
+
+Generate an upload key once with:
+
+```bash
+keytool -genkey -v -keystore shootingsports-upload.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Enroll it in [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756) when you create the Play Console listing so Google re-signs the installable with the app's canonical signing key.
+
 ## Android App Links (`assetlinks.json`)
 
 The manifest declares `android:autoVerify="true"` on the HTTPS intent filter for `shootingsports.co.za`. For the OS to mark the link association as **verified** (so tapping a `/matches/<slug>` link always opens the app, no chooser), the server must host a matching `assetlinks.json`:

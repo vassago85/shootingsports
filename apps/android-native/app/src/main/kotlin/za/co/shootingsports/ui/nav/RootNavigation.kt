@@ -1,5 +1,6 @@
 package za.co.shootingsports.ui.nav
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -100,6 +101,11 @@ fun RootNavigation() {
     }
 
     Scaffold(
+        // Screens handle their own top inset — HeroBand paints Forest
+        // behind the status bar via statusBarsPadding() on its inner
+        // Column. Only the bottom inset (the NavigationBar's own
+        // height) comes through innerPadding.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(containerColor = Forest) {
