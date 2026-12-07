@@ -157,6 +157,15 @@ it('has every CTA pointing at a real public route', function () {
         ->assertSee(route('events.submit'), false);
 });
 
+it('keeps the organiser comparison inside a labelled scroll region', function () {
+    $this->get(route('presentations.organisers'))
+        ->assertOk()
+        ->assertSee('class="compare-scroll"', false)
+        ->assertSee('aria-label="Plan comparison"', false)
+        ->assertSee('compare-corner">Feature', false)
+        ->assertSee('scope="row">Paystack processing fee', false);
+});
+
 it('does not fabricate a shooter plan price when Pro is still off', function () {
     // Pro is disabled by default (config/plans.php, 'pro_enabled').
     // Neither deck should quote the shooter R45/month price — those

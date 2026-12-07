@@ -213,9 +213,11 @@
   }
   .grow:has(+ .pair) { flex: 0 1 auto; justify-content: flex-start; }
   .pair a {
-    display: inline-flex;
-    align-items: center;
+    display: inline-block;
+    max-width: 100%;
     min-height: 44px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
   }
   .pair a + a { border-bottom-color: rgba(197, 224, 122, 0.25); }
 
@@ -548,12 +550,36 @@
   .duo-col--after { border-color: var(--lime); }
   .duo-col--after h3 { color: var(--link); }
 
-  /* Comparison matrix for free / event unlock / club subscription. */
-  .compare {
-    margin-top: 24px;
-    border-collapse: collapse;
+  /*
+   * Comparison matrix. The scroll region is the only thing that
+   * moves sideways, so a wide table cannot widen the page. The
+   * feature column stays put while the plans scroll.
+   */
+  .compare-scroll {
+    flex: 0 0 auto;
+    align-self: stretch;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 24px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    background: var(--page);
+  }
+  .compare-scroll:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+  }
+  .compare {
+    margin-top: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
     font-size: 15px;
+    background: var(--page);
   }
   .compare th, .compare td {
     text-align: left;
@@ -561,6 +587,8 @@
     border-bottom: 1px solid var(--rule);
     vertical-align: top;
   }
+  .compare thead th:not(:first-child),
+  .compare td { min-width: 8.5rem; }
   .compare thead th {
     background: var(--forest);
     color: #fff;
@@ -570,13 +598,39 @@
     letter-spacing: 0.14em;
     font-weight: 600;
   }
+  .compare thead th:first-child,
+  .compare tbody th[scope="row"] {
+    position: sticky;
+    left: 0;
+  }
+  .compare thead th:first-child {
+    z-index: 2;
+    min-width: 10.5rem;
+  }
   .compare tbody th {
     font-family: var(--body);
     font-weight: 500;
     color: var(--ink);
     font-size: 15px;
+    z-index: 1;
+    min-width: 10.5rem;
+    max-width: 14rem;
+    background: var(--page);
+    box-shadow: 1px 0 0 var(--rule);
   }
   .compare tbody tr:nth-child(odd) { background: #fff; }
+  .compare tbody tr:nth-child(odd) th[scope="row"] { background: #fff; }
+  .compare-corner {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   .compare .yes { color: var(--link); font-weight: 600; }
   .compare .no { color: var(--muted); }
   .compare .partial { color: var(--warn); font-weight: 500; }
@@ -655,17 +709,18 @@
     cursor: pointer;
   }
   .calc-inputs .calc-reset:hover { color: var(--link); border-color: var(--link); }
-  .calc-results { display: grid; gap: 10px; align-content: start; }
+  .calc-results { display: grid; gap: 10px; align-content: start; container-type: inline-size; }
   .calc-row {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 16px;
     align-items: baseline;
     padding: 8px 0;
     border-bottom: 1px dashed var(--rule);
   }
   .calc-row:last-child { border-bottom: 0; }
-  .calc-row b { font-family: var(--mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .calc-row span { min-width: 0; }
+  .calc-row b { font-family: var(--mono); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .calc-row.calc-row--headline { padding-top: 14px; }
   .calc-row.calc-row--headline span, .calc-row.calc-row--headline b { color: var(--link); font-weight: 600; }
   .calc-row.calc-row--headline b { font-size: 22px; }
@@ -968,8 +1023,10 @@
     }
     .slide--scroll { min-height: 100vh; }
     .chrome-top, .chrome-bottom, .notes, .overview, .progress { display: none !important; }
-    .shot-frame { overflow: visible; }
+    .shot-frame, .compare-scroll { overflow: visible; }
     .shot-frame img { width: 100% !important; max-width: 100% !important; }
+    .compare thead th:first-child,
+    .compare tbody th[scope="row"] { position: static; }
     .calc { break-inside: avoid; }
   }
 
@@ -1005,6 +1062,9 @@
     .cost-table td:last-child, .cost-table thead th:last-child { padding-left: 16px; }
     .cost-table thead th { white-space: normal; }
     .cost-table thead th:last-child { max-width: 9rem; }
+  }
+  @container (max-width: 420px) {
+    .calc-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   }
   @media (max-width: 700px) {
     .shot-frame {
@@ -1187,6 +1247,19 @@
     document.addEventListener('keydown', (event) => {
       const tag = event.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      // A focused comparison table owns the horizontal arrows so the
+      // reader can move between plan columns without leaving the slide.
+      const compare = event.target.closest?.('.compare-scroll');
+      if (compare && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+        const max = compare.scrollWidth - compare.clientWidth;
+        if (max > 1) {
+          event.preventDefault();
+          const delta = event.key === 'ArrowRight' ? 64 : -64;
+          compare.scrollLeft = Math.max(0, Math.min(max, compare.scrollLeft + delta));
+          return;
+        }
+      }
 
       if (event.key === 'Escape') {
         if (overview.classList.contains('is-open')) { event.preventDefault(); closeOverview(); return; }

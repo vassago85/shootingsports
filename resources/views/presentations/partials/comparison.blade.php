@@ -4,10 +4,11 @@
     sideways rather than hunting. Every row has been cross-checked
     against config/club-plans.php and config/platform-fees.php.
 --}}
+<div class="compare-scroll" tabindex="0" role="region" aria-label="Plan comparison">
 <table class="compare">
   <thead>
     <tr>
-      <th>&nbsp;</th>
+      <th scope="col"><span class="compare-corner">Feature</span></th>
       <th scope="col">Free listing</th>
       <th scope="col">Event unlock</th>
       <th scope="col">Club subscription</th>
@@ -112,4 +113,5 @@
     </tr>
   </tbody>
 </table>
+</div>
 <p class="fine">Entitlements verified against <code>config/club-plans.php</code> and <code>config/platform-fees.php</code>. Paystack rates are published at <a href="https://paystack.com/za/pricing" rel="noopener">paystack.com/za/pricing</a> and may change independently of ShootingSports.</p>
