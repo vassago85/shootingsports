@@ -1,6 +1,7 @@
 package za.co.shootingsports.ui.supplier
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -26,6 +27,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.rememberCameraPositionState
 import za.co.shootingsports.data.dto.ProviderDetailDto
 import za.co.shootingsports.ui.components.DetailHero
 import za.co.shootingsports.ui.components.GhostButton
@@ -97,6 +106,10 @@ fun SupplierDetailScreen(
                     }
                 }
 
+                if (detail.lat != null && detail.lng != null) {
+                    item { SupplierMap(detail = detail) }
+                }
+
                 item {
                     ActionGrid(detail = detail, context = LocalContext.current)
                 }
@@ -149,6 +162,47 @@ fun SupplierDetailScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Static Google Map pin for the supplier's shop/workshop location.
+ * Gestures are locked so a swipe inside the detail page always scrolls
+ * the LazyColumn instead of fighting with map panning. Tap-through
+ * happens via the "Directions" button in [ActionGrid].
+ */
+@Composable
+private fun SupplierMap(detail: ProviderDetailDto) {
+    val lat = detail.lat ?: return
+    val lng = detail.lng ?: return
+    val camera = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(LatLng(lat, lng), 13f)
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(180.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        GoogleMap(
+            modifier = Modifier.fillMaxSize(),
+            cameraPositionState = camera,
+            properties = MapProperties(isTrafficEnabled = false),
+            uiSettings = MapUiSettings(
+                compassEnabled = false,
+                zoomControlsEnabled = false,
+                scrollGesturesEnabled = false,
+                zoomGesturesEnabled = false,
+                tiltGesturesEnabled = false,
+                rotationGesturesEnabled = false,
+                mapToolbarEnabled = false
+            )
+        ) {
+            Marker(
+                state = MarkerState(position = LatLng(lat, lng)),
+                title = detail.name
+            )
         }
     }
 }
