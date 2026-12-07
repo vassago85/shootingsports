@@ -189,3 +189,81 @@ it('does not expose unpublished ranges through the detail endpoint', function ()
 
     $this->getJson('/api/v1/venues/'.$venue->slug)->assertNotFound();
 });
+
+/*
+ * --------------------------------------------------------------------
+ * Brand guard: sponsor/supplier brands misclassified as associations
+ * (no province, no contact, no hosted events) must drop out of the
+ * mobile Clubs tab so a shooter doesn't tap an ammunition brand
+ * expecting a shooting body.
+ * --------------------------------------------------------------------
+ */
+
+it('hides sponsor-brand associations from the mobile clubs index', function (): void {
+    Organisation::factory()->create([
+        'name' => 'Peregrine Bullets Example',
+        'type' => OrganisationType::Association,
+        'status' => ListingStatus::Published,
+        'province' => null,
+        'town' => null,
+        'phone' => null,
+        'email' => null,
+        'website_url' => null,
+    ]);
+
+    $slugs = collect($this->getJson('/api/v1/organisations')->assertOk()->json('data'))
+        ->pluck('slug');
+
+    expect($slugs)->not->toContain('peregrine-bullets-example');
+});
+
+it('also hides a brand-shaped association that has only a province set', function (): void {
+    // Province alone is not a real-club signal — a vendor can be
+    // tagged "western_cape" and still be an ammunition supplier.
+    Organisation::factory()->create([
+        'name' => 'Brand With Province Only',
+        'type' => OrganisationType::Association,
+        'status' => ListingStatus::Published,
+        'province' => Province::WesternCape,
+        'town' => null,
+        'phone' => null,
+        'email' => null,
+        'website_url' => null,
+    ]);
+
+    $slugs = collect($this->getJson('/api/v1/organisations')->assertOk()->json('data'))
+        ->pluck('slug');
+
+    expect($slugs)->not->toContain('brand-with-province-only');
+});
+
+it('still shows associations that carry at least one real signal', function (): void {
+    $withContact = Organisation::factory()->create([
+        'name' => 'Real National Assoc With Contact',
+        'type' => OrganisationType::Association,
+        'status' => ListingStatus::Published,
+        'province' => null,
+        'town' => null,
+        'phone' => null,
+        'email' => 'info@example.test',
+        'website_url' => null,
+    ]);
+
+    $withHostedEvent = Organisation::factory()->create([
+        'name' => 'Real National Assoc With Event',
+        'type' => OrganisationType::Association,
+        'status' => ListingStatus::Published,
+        'province' => null,
+        'town' => null,
+        'phone' => null,
+        'email' => null,
+        'website_url' => null,
+    ]);
+    Event::factory()->confirmed()->create(['host_organisation_id' => $withHostedEvent->id]);
+
+    $slugs = collect($this->getJson('/api/v1/organisations')->assertOk()->json('data'))
+        ->pluck('slug');
+
+    expect($slugs)->toContain($withContact->slug)
+        ->and($slugs)->toContain($withHostedEvent->slug);
+});

@@ -8,7 +8,9 @@ use App\Enums\Province;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\OrganisationDetailResource;
 use App\Http\Resources\Api\V1\OrganisationResource;
+use App\Models\Event;
 use App\Models\Organisation;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -61,6 +63,16 @@ class OrganisationController extends Controller
             $query->discoverable();
         }
 
+        // Defensive filter against sponsor/supplier brands that have
+        // leaked into `organisations` as `type=association` (e.g.
+        // ammunition brands with no province, no contact details and
+        // no hosted events). We keep any row that carries at least
+        // one "this is a real shooting body" signal: a club-ish type,
+        // a province, any contact detail, or a hosted event. Brands
+        // with none of those drop out of the mobile Clubs tab without
+        // being touched in the database.
+        $this->applyBrandGuard($query);
+
         // Primary sort by group so the client-side section list
         // renders National bodies first without having to re-sort.
         // Federations and province-less associations rank 0; every
@@ -91,5 +103,35 @@ class OrganisationController extends Controller
         $organisation->load(['disciplines.parent', 'parent']);
 
         return OrganisationDetailResource::make($organisation);
+    }
+
+    /**
+     * Exclude rows that look like sponsor brands rather than shooting
+     * bodies. Real club-shaped types (Club, Federation, ProvincialBody)
+     * always pass through. Associations and Series must carry a real
+     * shooting-body signal — a contact detail (phone, email, website)
+     * or at least one hosted event. Province alone is not enough:
+     * a brand can be tagged "western_cape" and still be an ammunition
+     * supplier, not a shooting association.
+     */
+    private function applyBrandGuard(Builder $query): void
+    {
+        $realTypes = [
+            OrganisationType::Club->value,
+            OrganisationType::Federation->value,
+            OrganisationType::ProvincialBody->value,
+        ];
+
+        $query->where(function (Builder $q) use ($realTypes): void {
+            $q->whereIn('type', $realTypes)
+                ->orWhereNotNull('phone')
+                ->orWhereNotNull('email')
+                ->orWhereNotNull('website_url')
+                ->orWhereExists(function ($sub): void {
+                    $sub->select('id')
+                        ->from((new Event)->getTable())
+                        ->whereColumn('events.host_organisation_id', 'organisations.id');
+                });
+        });
     }
 }
