@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Validator;
 
 beforeEach(function () {
     $this->withoutVite();
+    config(['services.saprf.feed_token' => 'test-saprf-feed-token']);
 });
 
 // --- B1: all-day display + schema ---------------------------------------

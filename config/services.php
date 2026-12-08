@@ -21,6 +21,15 @@ return [
         'scheme' => 'https',
     ],
 
+    // Shared bearer token for the SAPRF partner events feed
+    // (/api/v1/events/feed on saprf.co.za). The same string lives on
+    // the SAPRF server under PARTNER_FEED_TOKEN. Rotate both ends
+    // together. A blank value makes the importer fail fast rather than
+    // call the feed and get a 401 for every match.
+    'saprf' => [
+        'feed_token' => env('SAPRF_FEED_TOKEN'),
+    ],
+
     // Cloudflare Turnstile (coming-soon contributor form). Leave both
     // blank locally/testing to bypass verification; production must set both.
     'turnstile' => [

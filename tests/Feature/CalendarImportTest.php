@@ -58,6 +58,10 @@ it('resolves every registered importer to an invokable class with an import() me
     }
 });
 
+beforeEach(function (): void {
+    config(['services.saprf.feed_token' => 'test-saprf-feed-token']);
+});
+
 /**
  * One match as the SAPRF feed sends it.
  *
@@ -326,6 +330,25 @@ it('records a failed SAPRF import when the feed is not a list of matches', funct
 
     $this->artisan('calendar:import saprf')->assertFailed();
 
+    expect(Event::query()->count())->toBe(0);
+});
+
+it('sends the shared bearer token to SAPRF on every feed request', function () {
+    fakeSaprfFeed([]);
+
+    $this->artisan('calendar:import saprf')->assertSuccessful();
+
+    Http::assertSent(fn ($request): bool => $request->url() === 'https://saprf.co.za/api/v1/events/feed'
+        && $request->hasHeader('Authorization', 'Bearer test-saprf-feed-token'));
+});
+
+it('records a failed SAPRF import when SAPRF_FEED_TOKEN is not set, without calling SAPRF', function () {
+    config(['services.saprf.feed_token' => null]);
+    Http::fake();
+
+    $this->artisan('calendar:import saprf')->assertFailed();
+
+    Http::assertNothingSent();
     expect(Event::query()->count())->toBe(0);
 });
 

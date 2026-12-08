@@ -27,8 +27,15 @@ class SaprfCalendarImporter
      */
     public function import(): array
     {
+        $token = (string) config('services.saprf.feed_token');
+
+        if ($token === '') {
+            throw new RuntimeException('SAPRF_FEED_TOKEN is not set. The SAPRF feed is behind a shared bearer token; without it every request gets a 401.');
+        }
+
         $payload = Http::timeout(20)
             ->withUserAgent('ShootingSportsBot/1.0 (+https://shootingsports.co.za)')
+            ->withToken($token)
             ->acceptJson()
             ->get(self::FEED_URL)
             ->throw()
