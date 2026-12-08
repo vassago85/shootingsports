@@ -26,6 +26,62 @@ it('301s the short aliases to the canonical discipline hubs', function () {
     $this->get('/pr22')->assertStatus(301)->assertRedirect('/disciplines/pr22-rimfire');
 });
 
+it('301s the legacy bisley-fullbore hub to the new bisley slug', function () {
+    $this->get('/disciplines/bisley-fullbore')
+        ->assertStatus(301)
+        ->assertRedirect('/disciplines/bisley');
+
+    $this->get('/disciplines/bisley-fullbore/western-cape')
+        ->assertStatus(301)
+        ->assertRedirect('/disciplines/bisley/western-cape');
+});
+
+it('surfaces a parent-tagged event on a child discipline page', function () {
+    // A WPBA Bisley meeting is tagged with only the parent `bisley`
+    // slug. The three class pages (F-Class, Target Rifle, F-Sporting)
+    // must still list that meeting, so a shooter who filters to their
+    // own class sees the generic Bisley programme their club runs.
+    $bisley = Discipline::factory()->create([
+        'slug' => 'bisley',
+        'name' => 'Bisley',
+        'is_published' => true,
+    ]);
+    $fClass = Discipline::factory()->create([
+        'slug' => 'f-class',
+        'name' => 'F-Class',
+        'parent_id' => $bisley->id,
+        'is_published' => true,
+    ]);
+
+    $club = Organisation::factory()->create([
+        'slug' => 'bisley-club',
+        'name' => 'Bisley Club',
+        'status' => ListingStatus::Published,
+        'province' => Province::WesternCape,
+        'town' => 'Atlantis',
+    ]);
+    $venue = Venue::factory()->create([
+        'slug' => 'bisley-range',
+        'name' => 'Bisley Range',
+        'province' => Province::WesternCape,
+        'town' => 'Atlantis',
+        'status' => ListingStatus::Published,
+    ]);
+
+    $event = Event::factory()->confirmed()->create([
+        'title' => 'WPBA Bisley Meeting',
+        'slug' => 'wpba-bisley-meeting',
+        'host_organisation_id' => $club->id,
+        'venue_id' => $venue->id,
+        'starts_at' => Carbon::parse('2026-11-14 09:00:00', 'Africa/Johannesburg'),
+    ]);
+    $event->syncDisciplines([$bisley->id], $bisley->id);
+
+    $this->get(route('disciplines.show', $fClass->slug))
+        ->assertOk()
+        ->assertSee('WPBA Bisley Meeting');
+});
+
 it('renders the hub and province page with the count, date order, and valid JSON-LD', function () {
     [$discipline, $sooner] = hubFixture();
 

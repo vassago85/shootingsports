@@ -121,6 +121,14 @@ Route::get('/divisions/{division}', [DivisionController::class, 'show'])
     ->where('division', 'handgun|bolt-action-rifle|self-loading-rifle|shotgun|air-rifle')
     ->name('divisions.show');
 Route::get('/events/{event:slug}/calendar.ics', [IcalController::class, 'event'])->name('ical.event');
+// Bisley was previously `bisley-fullbore`. Keep the old URL alive so
+// external links and any cached search results land on the new hub.
+// Registered before the parameterised discipline routes so the literal
+// slug wins before Laravel hands `bisley-fullbore` to model binding.
+Route::redirect('/disciplines/bisley-fullbore', '/disciplines/bisley', 301);
+Route::get('/disciplines/bisley-fullbore/{province}', function (string $province) {
+    return redirect('/disciplines/bisley/'.$province, 301);
+})->where('province', $provincePattern);
 Route::get('/disciplines/{discipline:slug}/calendar.ics', [IcalController::class, 'discipline'])->name('ical.discipline');
 Route::get('/disciplines/{discipline:slug}/about', [DisciplineController::class, 'about'])->name('disciplines.about');
 Route::get('/disciplines/{discipline:slug}/rankings', [DisciplineController::class, 'rankings'])->name('disciplines.rankings');

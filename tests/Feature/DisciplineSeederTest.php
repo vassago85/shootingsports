@@ -4,17 +4,51 @@ use App\Models\Discipline;
 use Database\Seeders\DisciplineSeeder;
 use Illuminate\Support\Facades\Storage;
 
-it('publishes a hero image for the Bisley & Fullbore discipline', function () {
+it('publishes a hero image for the Bisley discipline', function () {
     Storage::fake('media');
 
     $this->seed(DisciplineSeeder::class);
 
-    $discipline = Discipline::query()->where('slug', 'bisley-fullbore')->first();
+    $discipline = Discipline::query()->where('slug', 'bisley')->first();
 
     expect($discipline)->not->toBeNull()
-        ->and($discipline->image_path)->toBe('discipline-images/bisley-fullbore.jpg');
+        ->and($discipline->image_path)->toBe('discipline-images/bisley.jpg');
 
-    Storage::disk('media')->assertExists('discipline-images/bisley-fullbore.jpg');
+    Storage::disk('media')->assertExists('discipline-images/bisley.jpg');
+});
+
+it('reparents F-Class, Target Rifle and F-Sporting under the Bisley discipline', function () {
+    $this->seed(DisciplineSeeder::class);
+
+    $bisley = Discipline::query()->where('slug', 'bisley')->first();
+
+    expect($bisley)->not->toBeNull()
+        ->and($bisley->name)->toBe('Bisley')
+        ->and($bisley->parent_id)->toBeNull();
+
+    foreach (['f-class', 'target-rifle', 'f-sporting'] as $slug) {
+        $child = Discipline::query()->where('slug', $slug)->first();
+
+        expect($child)->not->toBeNull()
+            ->and($child->parent_id)->toBe($bisley->id)
+            ->and($child->is_published)->toBeTrue();
+    }
+});
+
+it('renames an existing bisley-fullbore row to bisley in place', function () {
+    // A database that was seeded before the slug change carries the old
+    // `bisley-fullbore` slug. The seeder must rename it without losing
+    // the primary key — otherwise event and organisation pivots to it
+    // would orphan.
+    $original = Discipline::factory()->create([
+        'slug' => 'bisley-fullbore',
+        'name' => 'Bisley & Fullbore',
+    ]);
+
+    $this->seed(DisciplineSeeder::class);
+
+    expect(Discipline::query()->where('slug', 'bisley-fullbore')->exists())->toBeFalse()
+        ->and(Discipline::query()->whereKey($original->id)->value('slug'))->toBe('bisley');
 });
 
 it('publishes a backing image for the Action / Defensive discipline', function () {
@@ -132,11 +166,11 @@ it('leaves a staff-curated hero image on a discipline alone', function () {
     $this->seed(DisciplineSeeder::class);
 
     Discipline::query()
-        ->where('slug', 'bisley-fullbore')
+        ->where('slug', 'bisley')
         ->update(['image_path' => 'discipline-images/custom-upload.jpg']);
 
     $this->seed(DisciplineSeeder::class);
 
-    expect(Discipline::query()->where('slug', 'bisley-fullbore')->value('image_path'))
+    expect(Discipline::query()->where('slug', 'bisley')->value('image_path'))
         ->toBe('discipline-images/custom-upload.jpg');
 });

@@ -52,20 +52,29 @@ class WpbaProgramme2027Seeder extends Seeder
     {
         $this->pruneLegacyNationalRows();
 
-        $fullbore = Discipline::query()->where('slug', 'bisley-fullbore')->firstOrFail();
+        $bisley = Discipline::query()->where('slug', 'bisley')->firstOrFail();
         $targetRifle = Discipline::query()->where('slug', 'target-rifle')->firstOrFail();
 
-        $hosts = $this->hosts($fullbore, $targetRifle);
+        $hosts = $this->hosts($bisley, $targetRifle);
         $venues = $this->venues();
-        $disciplines = [
-            'bisley-fullbore' => $fullbore,
-            'target-rifle' => $targetRifle,
-        ];
+        $disciplinesBySlug = Discipline::query()
+            ->whereIn('slug', ['bisley', 'f-class', 'target-rifle', 'f-sporting'])
+            ->get()
+            ->keyBy('slug');
 
         foreach ($this->matches() as $match) {
             $host = $hosts[$match['host'] ?? 'wpba'];
             $venue = $venues[$match['venue'] ?? 'good-hope'];
-            $discipline = $disciplines[$match['discipline'] ?? 'bisley-fullbore'];
+            $disciplineSlugs = $this->disciplineSlugsFor($match);
+            $disciplineIds = [];
+
+            foreach ($disciplineSlugs as $slug) {
+                $discipline = $disciplinesBySlug[$slug] ?? null;
+
+                if ($discipline !== null) {
+                    $disciplineIds[] = $discipline->id;
+                }
+            }
 
             $event = Event::query()->updateOrCreate(
                 ['slug' => $match['slug']],
@@ -91,14 +100,37 @@ class WpbaProgramme2027Seeder extends Seeder
                 ],
             );
 
-            $event->syncDisciplines([$discipline->id], $discipline->id);
+            $event->syncDisciplines($disciplineIds, $disciplineIds[0] ?? null);
         }
+    }
+
+    /**
+     * Normalise a match row into a list of discipline slugs. A row can
+     * carry a single `discipline` string, a `disciplines` list of
+     * strings, or neither — the default is `bisley`, which the public
+     * event query widens to F-Class, Target Rifle and F-Sporting via
+     * `Discipline::treeIds()`.
+     *
+     * @param  array<string, mixed>  $match
+     * @return list<string>
+     */
+    private function disciplineSlugsFor(array $match): array
+    {
+        if (isset($match['disciplines']) && is_array($match['disciplines'])) {
+            return array_values(array_filter(array_map(strval(...), $match['disciplines'])));
+        }
+
+        if (isset($match['discipline']) && is_string($match['discipline']) && $match['discipline'] !== '') {
+            return [$match['discipline']];
+        }
+
+        return ['bisley'];
     }
 
     /**
      * @return array<string, Organisation>
      */
-    private function hosts(Discipline $fullbore, Discipline $targetRifle): array
+    private function hosts(Discipline $bisley, Discipline $targetRifle): array
     {
         $wpba = $this->organisation(
             slug: 'wpba',
@@ -165,11 +197,11 @@ class WpbaProgramme2027Seeder extends Seeder
             parent: $wpba,
         );
 
-        $this->syncDisciplinesIfEmpty($wpba, [$fullbore->id, $targetRifle->id], $fullbore->id);
-        $this->syncDisciplinesIfEmpty($prc, [$targetRifle->id, $fullbore->id], $targetRifle->id);
-        $this->syncDisciplinesIfEmpty($club303, [$fullbore->id], $fullbore->id);
-        $this->syncDisciplinesIfEmpty($stellenbosch, [$fullbore->id], $fullbore->id);
-        $this->syncDisciplinesIfEmpty($winelands, [$fullbore->id], $fullbore->id);
+        $this->syncDisciplinesIfEmpty($wpba, [$bisley->id], $bisley->id);
+        $this->syncDisciplinesIfEmpty($prc, [$targetRifle->id, $bisley->id], $targetRifle->id);
+        $this->syncDisciplinesIfEmpty($club303, [$bisley->id], $bisley->id);
+        $this->syncDisciplinesIfEmpty($stellenbosch, [$bisley->id], $bisley->id);
+        $this->syncDisciplinesIfEmpty($winelands, [$bisley->id], $bisley->id);
 
         return [
             'wpba' => $wpba,

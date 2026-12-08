@@ -68,10 +68,46 @@ class DisciplineSeeder extends Seeder
             'sort_order' => $sort += 10,
         ]);
 
+        // Bisley is the umbrella competition format shot on the day —
+        // F-Class, Target Rifle and F-Sporting are classes within it,
+        // all run together on the same range with different target
+        // sizes. The three classes are children so one Bisley meeting
+        // can be tagged once and still surface on every class page.
+        // The previous `bisley-fullbore` slug is renamed to `bisley` in
+        // place so the row keeps its primary key, hero image and any
+        // existing event/organisation pivots untouched.
+        Discipline::query()
+            ->where('slug', 'bisley-fullbore')
+            ->update(['slug' => 'bisley']);
+
+        $bisley = $this->upsert([
+            'slug' => 'bisley',
+            'name' => 'Bisley',
+            'family' => DisciplineFamily::Rifle,
+            'short_blurb' => 'Classic fullbore target rifle in the Bisley tradition. F-Class, Target Rifle and F-Sporting are shot together on the same range, with different target sizes for each class.',
+            'typical_distances' => '300–900 m',
+            'is_published' => true,
+            'sort_order' => $sort += 10,
+        ]);
+
         foreach ([
-            ['f-class', 'F-Class', 'Supported-rifle target shooting at known distance.', '300–1 000 yd'],
-            ['target-rifle', 'Target Rifle', 'Sling-supported target rifle on paper.', '300–1 000 yd'],
-            ['bisley-fullbore', 'Bisley & Fullbore', 'Classic fullbore target rifle in the Bisley tradition.', '300–900 m'],
+            ['f-class', 'F-Class', 'Scope-and-rest class shot alongside Target Rifle at Bisley meetings. Supported-rifle target shooting at known distance.', '300–1 000 yd'],
+            ['target-rifle', 'Target Rifle', 'Sling-supported iron-sight class shot at Bisley meetings, also called Full Bore or TR.', '300–1 000 yd'],
+            ['f-sporting', 'F-Sporting', 'Newer sporting-rifle class shot alongside F-Class and Target Rifle at Bisley meetings.', '300–900 m'],
+        ] as [$slug, $name, $blurb, $distance]) {
+            $this->upsert([
+                'slug' => $slug,
+                'name' => $name,
+                'family' => DisciplineFamily::Rifle,
+                'parent_id' => $bisley->id,
+                'short_blurb' => $blurb,
+                'typical_distances' => $distance,
+                'is_published' => true,
+                'sort_order' => $sort += 10,
+            ]);
+        }
+
+        foreach ([
             ['benchrest', 'Benchrest', 'Precision from the bench, group or score.', '100–300 m'],
             ['service-rifle', 'Service Rifle', 'Issue-pattern or service-style rifle courses.', '100–600 m'],
             ['combat-rifle', 'Combat Rifle', 'Practical rifle on timed stages.', '25–300 m'],
@@ -200,7 +236,7 @@ class DisciplineSeeder extends Seeder
     private function storeHeroImages(): void
     {
         $heroes = [
-            'bisley-fullbore' => 'bisley-fullbore-hero.jpg',
+            'bisley' => 'bisley-fullbore-hero.jpg',
             'action-defensive' => 'action-defensive-hero.jpg',
             'gong-shooting' => 'gong-shooting-hero.jpg',
             'multigun' => 'multigun-hero.jpg',
@@ -242,7 +278,16 @@ class DisciplineSeeder extends Seeder
         $current = $discipline->image_path;
         $shared = 'discipline-images/long-range.jpg';
 
-        if (! filled($current) || ($current === $shared && $path !== $shared)) {
+        // Seeder-planted paths this method has previously set. If the
+        // row still carries one of these, replace it with the new path
+        // so a slug rename (bisley-fullbore -> bisley) doesn't leave a
+        // row pointing at the stale file on an already-seeded database.
+        // A staff-curated path (anything else) is left alone.
+        $legacy = ['discipline-images/bisley-fullbore.jpg'];
+
+        if (! filled($current)
+            || ($current === $shared && $path !== $shared)
+            || in_array($current, $legacy, true)) {
             $discipline->forceFill(['image_path' => $path])->save();
         }
     }

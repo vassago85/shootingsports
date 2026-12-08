@@ -26,7 +26,7 @@ class CommunityListingsSeeder extends Seeder
     {
         $gong = Discipline::query()->where('slug', 'gong-shooting')->firstOrFail();
         $elr = Discipline::query()->where('slug', 'elr')->firstOrFail();
-        $fullbore = Discipline::query()->where('slug', 'bisley-fullbore')->firstOrFail();
+        $bisley = Discipline::query()->where('slug', 'bisley')->firstOrFail();
         $action = Discipline::query()->where('slug', 'action-defensive')->firstOrFail();
 
         $sabu = $this->organisation(
@@ -39,7 +39,7 @@ class CommunityListingsSeeder extends Seeder
             website: 'https://sabisley.com/',
             description: null,
         );
-        $sabu->syncDisciplines([$fullbore->id], $fullbore->id);
+        $sabu->syncDisciplines([$bisley->id], $bisley->id);
 
         $wpba = Organisation::query()->where('slug', 'wpba')->first();
         if ($wpba instanceof Organisation && $wpba->parent_id === null) {

@@ -29,7 +29,7 @@ it('publishes the Western Cape 2027 WPBA programme', function () {
         ->and($wpba->status)->toBe(ListingStatus::Published)
         ->and($wpba->parent_id)->toBeNull()
         ->and($wpba->disciplines->pluck('slug')->sort()->values()->all())
-        ->toBe(['bisley-fullbore', 'target-rifle']);
+        ->toBe(['bisley']);
 
     $goodHope = Venue::query()->where('slug', 'good-hope-shooting-range')->first();
 
@@ -67,7 +67,7 @@ it('publishes the Western Cape 2027 WPBA programme', function () {
         ->and($league->level)->toBe(EventLevel::Series)
         ->and($league->hostOrganisation?->slug)->toBe('wpba')
         ->and($league->venue?->slug)->toBe('good-hope-shooting-range')
-        ->and($league->disciplines->pluck('slug')->all())->toBe(['bisley-fullbore'])
+        ->and($league->disciplines->pluck('slug')->all())->toBe(['bisley'])
         ->and($league->description)->toContain('300 m, 500 m, 600 m');
 
     $smallbore = Event::query()->where('slug', 'wpba-2027-prc-22-2027-02-13')->first();

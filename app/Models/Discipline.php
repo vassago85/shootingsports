@@ -307,6 +307,17 @@ class Discipline extends Model
     }
 
     /**
+     * Discipline ids that an "events / clubs / ranges for this sport"
+     * query should union across.
+     *
+     * A parent widens to include its children, so the Bisley page lists
+     * every F-Class, Target Rifle and F-Sporting match.
+     *
+     * A child widens to include its parent, so the F-Class page lists
+     * the generic Bisley programme their club runs — one WPBA Bisley
+     * meeting tagged once with `bisley` surfaces on every class page
+     * without the seeder having to cross-tag every row.
+     *
      * @return list<int>
      */
     public function treeIds(): array
@@ -314,34 +325,51 @@ class Discipline extends Model
         $ids = [$this->id];
 
         if ($this->parent_id === null) {
-            $ids = array_merge($ids, $this->children()->pluck('id')->all());
+            return array_values(array_unique(array_merge($ids, $this->children()->pluck('id')->all())));
         }
 
-        return $ids;
+        return array_values(array_unique(array_merge($ids, [$this->parent_id])));
     }
 
     /**
-     * Upcoming event counts keyed by discipline id, including parent totals.
+     * Upcoming event counts keyed by discipline id.
+     *
+     * An event tagged with a child discipline (e.g. `f-class`) also
+     * counts for its parent (`bisley`), and an event tagged generically
+     * with the parent also counts for every child — so the Calendar
+     * filter chip for F-Class is honest when the WPBA programme tags
+     * its meeting with just `bisley`.
+     *
+     * Both directions are deduplicated by a per-event `$countedIds` set
+     * so an event tagged with both a parent and a child never adds more
+     * than +1 to either tile.
      *
      * @return array<int, int>
      */
     public static function upcomingCounts(): array
     {
         $counts = [];
+        $childrenByParent = self::query()
+            ->whereNotNull('parent_id')
+            ->get(['id', 'parent_id'])
+            ->groupBy('parent_id')
+            ->map(fn ($group) => $group->pluck('id')->all())
+            ->all();
 
         foreach (Event::query()->upcoming()->with('disciplines')->get() as $event) {
-            // Build the set of discipline ids this event should
-            // contribute to *before* incrementing, so an event tagged
-            // with both a parent and a child (or two siblings) never
-            // adds more than +1 to the parent tile.
             $countedIds = [];
 
             foreach ($event->disciplines as $discipline) {
                 $countedIds[$discipline->id] = true;
-                $rootId = $discipline->parent_id ?? $discipline->id;
 
-                if ($rootId !== $discipline->id) {
-                    $countedIds[$rootId] = true;
+                // Roll up: a child-tagged event counts for its parent.
+                if ($discipline->parent_id !== null) {
+                    $countedIds[$discipline->parent_id] = true;
+                }
+
+                // Roll down: a parent-tagged event counts for every child.
+                foreach ($childrenByParent[$discipline->id] ?? [] as $childId) {
+                    $countedIds[$childId] = true;
                 }
             }
 
