@@ -4,19 +4,22 @@ namespace App\Imports;
 
 use App\Enums\EventLevel;
 use App\Enums\EventStatus;
-use App\Enums\ListingSource;
 use App\Enums\Province;
-use App\Models\Event;
-use App\Support\VenueNames;
-use DOMDocument;
-use DOMElement;
-use DOMXPath;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
+use RuntimeException;
+use Throwable;
 
+/**
+ * Reads the SAPRF partner feed (saprf-platform, MatchController::apiEventsFeed).
+ *
+ * The feed lists every upcoming published match, cancelled ones included,
+ * so nothing is scraped from the public events pages.
+ */
 class SaprfCalendarImporter
 {
+    private const FEED_URL = 'https://saprf.co.za/api/v1/events/feed';
+
     public function __construct(private CalendarImporter $importer) {}
 
     /**
@@ -24,11 +27,16 @@ class SaprfCalendarImporter
      */
     public function import(): array
     {
-        $html = Http::timeout(20)
+        $payload = Http::timeout(20)
             ->withUserAgent('ShootingSportsBot/1.0 (+https://shootingsports.co.za)')
-            ->get('https://saprf.co.za/events?view=table')
+            ->acceptJson()
+            ->get(self::FEED_URL)
             ->throw()
-            ->body();
+            ->json();
+
+        if (! is_array($payload) || ! is_array($payload['data'] ?? null)) {
+            throw new RuntimeException('The SAPRF feed did not return a list of matches.');
+        }
 
         $host = $this->importer->federation(
             'saprf',
@@ -36,99 +44,23 @@ class SaprfCalendarImporter
             'https://saprf.co.za',
         );
 
-        $matches = $this->parse($html);
-        $result = $this->importer->persist($host, $matches);
-        $result['updated'] += $this->refreshDelisted(array_map(fn (ImportedMatch $match): string => $match->entryUrl, $matches));
-
-        return $result;
+        return $this->importer->persist($host, $this->parse($payload));
     }
 
     /**
-     * SAPRF drops cancelled and postponed matches from the events table
-     * instead of flagging them, so any upcoming imported match missing
-     * from the table gets its status re-read from its own detail page.
-     *
-     * @param  list<string>  $listedUrls
-     */
-    private function refreshDelisted(array $listedUrls): int
-    {
-        $refreshed = 0;
-
-        $delisted = Event::query()
-            ->where('source', ListingSource::Import)
-            ->where('entry_url', 'like', 'https://saprf.co.za/events/%')
-            ->whereNotIn('entry_url', $listedUrls)
-            ->whereNotIn('status', [EventStatus::Cancelled, EventStatus::Postponed, EventStatus::Completed])
-            ->where('starts_at', '>=', now()->startOfDay())
-            ->get();
-
-        foreach ($delisted as $event) {
-            $response = Http::timeout(20)
-                ->withUserAgent('ShootingSportsBot/1.0 (+https://shootingsports.co.za)')
-                ->get($event->entry_url);
-
-            if (! $response->successful()) {
-                continue;
-            }
-
-            $status = $this->detailStatus($response->body());
-
-            if ($status === null) {
-                continue;
-            }
-
-            $event->forceFill([
-                'status' => $status,
-                'last_verified_at' => now(),
-            ])->save();
-            $refreshed++;
-        }
-
-        return $refreshed;
-    }
-
-    public function detailStatus(string $html): ?EventStatus
-    {
-        $dom = new DOMDocument;
-        @$dom->loadHTML($html);
-        $badges = (new DOMXPath($dom))->query('(//h1)[1]/preceding::span');
-
-        if ($badges === false) {
-            return null;
-        }
-
-        foreach ($badges as $badge) {
-            $label = strtolower(trim($badge->textContent));
-
-            if ($label === 'cancelled' || $label === 'postponed') {
-                return $this->status($label);
-            }
-        }
-
-        return null;
-    }
-
-    /**
+     * @param  array{data?: list<mixed>}  $payload
      * @return list<ImportedMatch>
      */
-    public function parse(string $html): array
+    public function parse(array $payload): array
     {
-        $dom = new DOMDocument;
-        @$dom->loadHTML($html);
-        $xpath = new DOMXPath($dom);
-        $rows = $xpath->query('//table//tbody/tr');
         $matches = [];
 
-        if ($rows === false) {
-            return [];
-        }
-
-        foreach ($rows as $row) {
-            if (! $row instanceof DOMElement) {
+        foreach ($payload['data'] ?? [] as $row) {
+            if (! is_array($row)) {
                 continue;
             }
 
-            $parsed = $this->row($xpath, $row);
+            $parsed = $this->match($row);
 
             if ($parsed) {
                 $matches[] = $parsed;
@@ -138,159 +70,130 @@ class SaprfCalendarImporter
         return $matches;
     }
 
-    private function row(DOMXPath $xpath, DOMElement $row): ?ImportedMatch
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    private function match(array $row): ?ImportedMatch
     {
-        $link = $xpath->query('.//a[contains(@href, "/events/")]', $row)->item(0);
+        $id = $row['id'] ?? null;
+        $title = $this->text($row['name'] ?? null);
+        $url = $this->text($row['url'] ?? null);
+        $startsAt = $this->date($row['starts_on'] ?? null);
 
-        if (! $link instanceof DOMElement) {
+        if (! is_numeric($id) || $title === null || $url === null || ! $startsAt) {
             return null;
         }
 
-        $href = trim($link->getAttribute('href'));
+        $endsAt = $this->date($row['ends_on'] ?? null);
 
-        if (! preg_match('#/events/(\d+)#', $href, $idMatch)) {
-            return null;
+        if ($endsAt && $endsAt->lte($startsAt)) {
+            $endsAt = null;
         }
 
-        $cells = [];
+        $notes = [];
+        $level = $this->level($row['level'] ?? null);
 
-        foreach ($row->getElementsByTagName('td') as $cell) {
-            $cells[] = trim(preg_replace('/\s+/', ' ', $cell->textContent) ?? '');
+        if ($level === null) {
+            $level = EventLevel::Club;
+            $notes[] = 'SAPRF level "'.($this->text($row['level'] ?? null) ?? 'none').'" is not one this calendar knows. Listed as Club until staff confirm.';
         }
 
-        if (count($cells) < 5) {
-            return null;
-        }
+        $venueName = $this->text($row['venue_name'] ?? null);
+        $town = $this->text($row['town'] ?? null);
+        $provinceLabel = $this->text($row['province'] ?? null);
 
-        [$startsAt, $endsAt] = $this->dates($cells[0]);
-
-        if (! $startsAt) {
-            return null;
-        }
-
-        $title = trim($link->textContent);
-        $discipline = $this->discipline($cells[2] ?? '');
-        $level = EventLevel::tryFrom(strtolower($cells[3] ?? '')) ?? EventLevel::Club;
-        $province = Province::fromCode($cells[4] ?? '')
-            ?? Province::tryFrom(strtolower(str_replace(' ', '_', $cells[4] ?? '')));
-
-        $venueName = filled($cells[5] ?? null) ? $cells[5] : null;
-        $needsReview = false;
-        $importNotes = null;
-
-        // "N-Day" / "N Day" titles with a single-date source cell have no
-        // end date on the SAPRF table. Infer ends_at from the title and
-        // flag the row so staff can confirm before publication.
-        if ($endsAt === null) {
-            $inferredDays = $this->inferMultiDayFromTitle($title);
-
-            if ($inferredDays !== null) {
-                $endsAt = $startsAt->copy()->addDays($inferredDays - 1);
-                $needsReview = true;
-                $importNotes = sprintf(
-                    'End date inferred from title (%d-day match): %s',
-                    $inferredDays,
-                    $endsAt->format('j M Y'),
-                );
-            }
-        }
-
-        // Multi-venue strings like "Day 1 - Papaberg / Day 2 - Legends"
-        // are not a single venue. Leave venue_id null so the importer
-        // does not create a junk row and surface the raw string to staff.
-        if ($venueName !== null && $this->looksMultiVenue($venueName)) {
-            $raw = $venueName;
-            $venueName = null;
-            $needsReview = true;
-            $importNotes = trim(($importNotes !== null ? $importNotes."\n" : '')
-                .'Multi-venue source string, left unlinked: '.$raw);
+        // SAPRF often publishes a match with a town before the range is
+        // booked. A town is not a range, so the match stays unlinked
+        // rather than adding the town to the range directory.
+        if ($venueName === null && $town !== null) {
+            $notes[] = 'SAPRF names a town but no range yet: '
+                .implode(', ', array_filter([$town, $provinceLabel]))
+                .'. Match left unlinked.';
         }
 
         return new ImportedMatch(
-            externalId: 'saprf-event-'.$idMatch[1],
+            externalId: 'saprf-event-'.$id,
             title: $title,
-            entryUrl: Str::startsWith($href, 'http') ? $href : 'https://saprf.co.za'.$href,
+            entryUrl: $url,
             startsAt: $startsAt,
             endsAt: $endsAt,
             level: $level,
-            status: $this->status($cells[7] ?? $cells[6] ?? ''),
-            province: $province,
+            status: $this->status($row),
+            province: Province::resolve($this->text($row['province_code'] ?? null)) ?? Province::resolve($provinceLabel),
             venueName: $venueName,
-            disciplineSlug: $discipline,
-            needsReview: $needsReview,
-            importNotes: $importNotes,
+            disciplineSlug: $this->discipline($row['discipline'] ?? null),
+            venueTown: $town,
+            needsReview: $notes !== [],
+            importNotes: $notes === [] ? null : implode("\n", $notes),
         );
     }
 
-    /**
-     * Pulls the day count out of titles like "Rimfire 2-Day National",
-     * "Centrefire 3 Day Nationals", "PRS 2Day". Sane upper bound keeps
-     * false matches out — anything above a two-week match is rejected.
-     */
-    private function inferMultiDayFromTitle(string $title): ?int
+    private function text(mixed $value): ?string
     {
-        if (preg_match('/(?<!\d)(\d{1,2})\s*-?\s*day\b/i', $title, $match) !== 1) {
+        if (! is_string($value) && ! is_numeric($value)) {
             return null;
         }
 
-        $days = (int) $match[1];
+        $value = trim((string) $value);
 
-        return ($days >= 2 && $days <= 14) ? $days : null;
+        return $value === '' ? null : $value;
     }
 
-    /**
-     * Multi-venue markers in the SAPRF source. A single real venue name
-     * never contains a slash or "Day N" — those are editor shorthand for
-     * two or more venues on different days.
-     */
-    private function looksMultiVenue(string $name): bool
+    private function date(mixed $value): ?Carbon
     {
-        return VenueNames::isScheduleFragment($name);
-    }
+        $value = $this->text($value);
 
-    /**
-     * @return array{0: ?Carbon, 1: ?Carbon}
-     */
-    private function dates(string $value): array
-    {
-        $value = str_replace(['–', '—'], '-', $value);
-
-        if (preg_match('/^(\d{1,2})\s*-\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/', $value, $match)) {
-            $start = Carbon::parse($match[1].' '.$match[3].' '.$match[4], 'Africa/Johannesburg')->startOfDay();
-            $end = Carbon::parse($match[2].' '.$match[3].' '.$match[4], 'Africa/Johannesburg')->startOfDay();
-
-            return [$start, $end];
+        if ($value === null) {
+            return null;
         }
 
         try {
-            $start = Carbon::parse($value, 'Africa/Johannesburg')->startOfDay();
-        } catch (\Throwable) {
-            return [null, null];
+            return Carbon::parse($value, 'Africa/Johannesburg')->startOfDay();
+        } catch (Throwable) {
+            return null;
         }
-
-        return [$start, null];
     }
 
-    private function status(string $label): EventStatus
+    /**
+     * SAPRF's "final" is the SA Championships: national in reach, so it is
+     * listed as National. Both club levels are club matches here.
+     */
+    private function level(mixed $value): ?EventLevel
     {
-        $label = strtolower($label);
+        return match (strtolower((string) $this->text($value))) {
+            'club_only', 'club_provincial' => EventLevel::Club,
+            'provincial' => EventLevel::Provincial,
+            'national', 'final' => EventLevel::National,
+            'international' => EventLevel::International,
+            default => null,
+        };
+    }
+
+    /**
+     * Entries only count as open when SAPRF's own entry state says so.
+     * Not open yet, closed and still being set up all mean the date
+     * stands but nobody can enter today.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function status(array $row): EventStatus
+    {
+        $match = strtolower((string) $this->text($row['status'] ?? null));
+        $entries = strtolower((string) $this->text($row['registration_status'] ?? null));
 
         return match (true) {
-            str_contains($label, 'cancel') => EventStatus::Cancelled,
-            str_contains($label, 'postpone') => EventStatus::Postponed,
-            str_contains($label, 'full') => EventStatus::Full,
-            str_contains($label, 'open') => EventStatus::EntriesOpen,
+            $match === 'cancelled', $entries === 'cancelled' => EventStatus::Cancelled,
+            $entries === 'open' => EventStatus::EntriesOpen,
+            $entries === 'full', $entries === 'waitlist' => EventStatus::Full,
             default => EventStatus::Confirmed,
         };
     }
 
-    private function discipline(string $label): ?string
+    private function discipline(mixed $value): string
     {
-        $label = strtolower($label);
-
-        return match (true) {
-            str_contains($label, 'pr22'), str_contains($label, 'rimfire') => 'pr22-rimfire',
-            str_contains($label, 'prs'), str_contains($label, 'centrefire'), str_contains($label, 'centerfire') => 'prs',
+        return match (strtoupper((string) $this->text($value))) {
+            'PR22' => 'pr22-rimfire',
+            'PRS' => 'prs',
             default => 'precision-rifle',
         };
     }

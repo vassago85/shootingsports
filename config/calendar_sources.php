@@ -13,7 +13,7 @@ return [
         'url' => 'https://saprf.co.za/events?view=table',
         'mode' => 'import',
         'importer' => SaprfCalendarImporter::class,
-        'notes' => 'Public HTML table with date, title, discipline, province and venue.',
+        'notes' => 'JSON feed at /api/v1/events/feed with dates, level, entry state, province, range and town. The public events table is no longer scraped.',
     ],
     [
         'key' => 'mpsa',

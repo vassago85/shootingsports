@@ -110,7 +110,7 @@ it('signs staff in without a warning when imports are healthy', function () {
 });
 
 it('lets staff change a source frequency and run it now', function () {
-    Http::fake(['saprf.co.za/*' => Http::response('<table><tbody></tbody></table>', 200)]);
+    Http::fake(['saprf.co.za/*' => Http::response(['data' => []], 200)]);
     $this->actingAs(User::factory()->staff()->create());
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 

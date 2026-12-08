@@ -58,7 +58,47 @@ it('resolves every registered importer to an invokable class with an import() me
     }
 });
 
-it('imports SAPRF table rows without touching staff matches', function () {
+/**
+ * One match as the SAPRF feed sends it.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function saprfFeedRow(array $overrides = []): array
+{
+    $id = $overrides['id'] ?? 104;
+
+    return [
+        'id' => $id,
+        'name' => 'Centrefire WC 2-Day National',
+        'url' => 'https://saprf.co.za/events/'.$id,
+        'discipline' => 'PRS',
+        'level' => 'national',
+        'season' => '2026',
+        'starts_on' => '2026-10-24',
+        'ends_on' => null,
+        'status' => 'open',
+        'registration_status' => 'open',
+        'province' => 'Western Cape',
+        'province_code' => 'WC',
+        'venue_name' => 'Darling Steel Valley',
+        'town' => null,
+        'host_club' => null,
+        ...$overrides,
+    ];
+}
+
+/**
+ * @param  list<array<string, mixed>>  $rows
+ */
+function fakeSaprfFeed(array $rows): void
+{
+    Http::fake([
+        'saprf.co.za/api/v1/events/feed' => Http::response(['data' => $rows], 200),
+    ]);
+}
+
+it('imports SAPRF feed rows without touching staff matches', function () {
     Discipline::factory()->create(['slug' => 'pr22-rimfire', 'name' => 'PR22']);
     Discipline::factory()->create(['slug' => 'prs', 'name' => 'PRS']);
 
@@ -69,44 +109,38 @@ it('imports SAPRF table rows without touching staff matches', function () {
         'source' => ListingSource::Staff,
     ]);
 
-    Http::fake([
-        'saprf.co.za/events*' => Http::response(<<<'HTML'
-            <table>
-                <tbody>
-                    <tr>
-                        <td>17 Oct 2026</td>
-                        <td><a href="https://saprf.co.za/events/111">Rimfire PR22 MP Provincial</a></td>
-                        <td>PR22</td>
-                        <td>provincial</td>
-                        <td>MP</td>
-                        <td>Balmoral Farm</td>
-                        <td>—</td>
-                        <td>Open</td>
-                    </tr>
-                    <tr>
-                        <td>24 Oct 2026</td>
-                        <td><a href="https://saprf.co.za/events/104">Centrefire WC 2-Day National</a></td>
-                        <td>PRS</td>
-                        <td>national</td>
-                        <td>WC</td>
-                        <td>Darling Steel Valley</td>
-                        <td>—</td>
-                        <td>Open</td>
-                    </tr>
-                </tbody>
-            </table>
-            HTML, 200),
+    fakeSaprfFeed([
+        saprfFeedRow([
+            'id' => 111,
+            'name' => 'Rimfire PR22 MP Provincial',
+            'discipline' => 'PR22',
+            'level' => 'provincial',
+            'starts_on' => '2026-10-17',
+            'province' => 'Mpumalanga',
+            'province_code' => 'MP',
+            'venue_name' => 'Balmoral Farm',
+        ]),
+        saprfFeedRow(['id' => 104, 'ends_on' => '2026-10-25', 'town' => 'Darling']),
     ]);
 
     $this->artisan('calendar:import saprf')->assertSuccessful();
 
+    $imported = Event::query()->where('slug', 'saprf-event-104')->first();
+
     expect(Event::query()->where('title', 'Staff Match')->value('source'))->toBe(ListingSource::Staff)
         ->and(Event::query()->where('title', 'Staff Match')->value('entry_url'))->toBe('https://saprf.co.za/events/111')
-        ->and(Event::query()->where('slug', 'saprf-event-104')->first())
+        ->and($imported)
         ->title->toBe('Centrefire WC 2-Day National')
         ->level->toBe(EventLevel::National)
         ->status->toBe(EventStatus::EntriesOpen)
-        ->entry_url->toBe('https://saprf.co.za/events/104');
+        ->entry_url->toBe('https://saprf.co.za/events/104')
+        ->needs_review->toBeFalse()
+        ->and($imported->starts_at->toDateString())->toBe('2026-10-24')
+        ->and($imported->ends_at?->toDateString())->toBe('2026-10-25')
+        ->and($imported->venue?->name)->toBe('Darling Steel Valley')
+        ->and($imported->venue?->town)->toBe('Darling')
+        ->and($imported->venue?->province)->toBe(Province::WesternCape)
+        ->and($imported->disciplines->pluck('slug')->all())->toBe(['prs']);
 
     expect(Organisation::query()->where('slug', 'saprf')->first())
         ->type->toBe(OrganisationType::Federation)
@@ -123,23 +157,17 @@ it('updates an existing SAPRF listing by entry URL instead of creating a second 
         'source' => ListingSource::Import,
     ]);
 
-    Http::fake([
-        'saprf.co.za/events*' => Http::response(<<<'HTML'
-            <table>
-                <tbody>
-                    <tr>
-                        <td>17 Oct 2026</td>
-                        <td><a href="https://saprf.co.za/events/111">Rimfire PR22 MP Provincial</a></td>
-                        <td>PR22</td>
-                        <td>provincial</td>
-                        <td>MP</td>
-                        <td>Balmoral Farm</td>
-                        <td>—</td>
-                        <td>Open</td>
-                    </tr>
-                </tbody>
-            </table>
-            HTML, 200),
+    fakeSaprfFeed([
+        saprfFeedRow([
+            'id' => 111,
+            'name' => 'Rimfire PR22 MP Provincial',
+            'discipline' => 'PR22',
+            'level' => 'provincial',
+            'starts_on' => '2026-10-17',
+            'province' => 'Mpumalanga',
+            'province_code' => 'MP',
+            'venue_name' => 'Balmoral Farm',
+        ]),
     ]);
 
     $this->artisan('calendar:import saprf')->assertSuccessful();
@@ -149,7 +177,7 @@ it('updates an existing SAPRF listing by entry URL instead of creating a second 
         ->and($existing->fresh()->status)->toBe(EventStatus::EntriesOpen);
 });
 
-it('cancels an upcoming SAPRF match that drops off the table when its detail page says cancelled', function () {
+it('cancels an imported SAPRF match when the feed says it is cancelled, without reading any match page', function () {
     $this->travelTo('2026-10-11 12:00:00');
     Discipline::factory()->create(['slug' => 'pr22-rimfire', 'name' => 'PR22']);
 
@@ -161,7 +189,7 @@ it('cancels an upcoming SAPRF match that drops off the table when its detail pag
         'source' => ListingSource::Import,
     ]);
 
-    $stillListed = Event::factory()->create([
+    $stillOpen = Event::factory()->create([
         'title' => 'PR 22 GP Provincial',
         'entry_url' => 'https://saprf.co.za/events/122',
         'starts_at' => '2026-10-17 08:00:00',
@@ -169,40 +197,136 @@ it('cancels an upcoming SAPRF match that drops off the table when its detail pag
         'source' => ListingSource::Import,
     ]);
 
-    Http::fake([
-        'saprf.co.za/events?view=table' => Http::response(<<<'HTML'
-            <table>
-                <tbody>
-                    <tr>
-                        <td>17 Oct 2026</td>
-                        <td><a href="https://saprf.co.za/events/122">PR 22 GP Provincial</a></td>
-                        <td>PR22</td>
-                        <td>provincial</td>
-                        <td>GP</td>
-                        <td>Danielsrust</td>
-                        <td>-</td>
-                        <td>Open</td>
-                    </tr>
-                </tbody>
-            </table>
-            HTML, 200),
-        'saprf.co.za/events/111' => Http::response(<<<'HTML'
-            <a href="/events">Back to Events</a>
-            <div>
-                <span>PR22</span>
-                <span>Provincial</span>
-                <span>Cancelled</span>
-            </div>
-            <h1>Rimfire PR22 MP Provincial</h1>
-            HTML, 200),
+    fakeSaprfFeed([
+        saprfFeedRow([
+            'id' => 111,
+            'name' => 'Rimfire PR22 MP Provincial',
+            'discipline' => 'PR22',
+            'level' => 'provincial',
+            'starts_on' => '2026-10-17',
+            'status' => 'cancelled',
+            'registration_status' => 'cancelled',
+            'province' => 'Mpumalanga',
+            'province_code' => 'MP',
+            'venue_name' => 'Balmoral Farm',
+        ]),
+        saprfFeedRow([
+            'id' => 122,
+            'name' => 'PR 22 GP Provincial',
+            'discipline' => 'PR22',
+            'level' => 'provincial',
+            'starts_on' => '2026-10-17',
+            'province' => 'Gauteng',
+            'province_code' => 'GP',
+            'venue_name' => 'Danielsrust',
+        ]),
     ]);
 
     $this->artisan('calendar:import saprf')->assertSuccessful();
 
     expect($cancelled->fresh()->status)->toBe(EventStatus::Cancelled)
-        ->and($stillListed->fresh()->status)->toBe(EventStatus::EntriesOpen);
+        ->and($stillOpen->fresh()->status)->toBe(EventStatus::EntriesOpen);
 
-    Http::assertNotSent(fn ($request): bool => $request->url() === 'https://saprf.co.za/events/122');
+    Http::assertNotSent(fn ($request): bool => str_contains($request->url(), 'saprf.co.za/events/'));
+});
+
+it('only lists SAPRF entries as open when SAPRF is taking entries', function (string $matchStatus, string $entryState, EventStatus $expected) {
+    $matches = app(SaprfCalendarImporter::class)->parse([
+        'data' => [saprfFeedRow(['status' => $matchStatus, 'registration_status' => $entryState])],
+    ]);
+
+    expect($matches)->toHaveCount(1)
+        ->and($matches[0]->status)->toBe($expected);
+})->with([
+    'not open yet' => ['open', 'upcoming', EventStatus::Confirmed],
+    'taking entries' => ['open', 'open', EventStatus::EntriesOpen],
+    'full' => ['open', 'full', EventStatus::Full],
+    'waiting list' => ['open', 'waitlist', EventStatus::Full],
+    'entries closed' => ['closed', 'closed', EventStatus::Confirmed],
+    'still being set up' => ['open', 'setup_incomplete', EventStatus::Confirmed],
+    'cancelled' => ['cancelled', 'cancelled', EventStatus::Cancelled],
+]);
+
+it('maps each SAPRF level onto a calendar level', function (string $saprfLevel, EventLevel $expected) {
+    $matches = app(SaprfCalendarImporter::class)->parse([
+        'data' => [saprfFeedRow(['level' => $saprfLevel])],
+    ]);
+
+    expect($matches[0]->level)->toBe($expected)
+        ->and($matches[0]->needsReview)->toBeFalse();
+})->with([
+    'championship final' => ['final', EventLevel::National],
+    'national' => ['national', EventLevel::National],
+    'international' => ['international', EventLevel::International],
+    'provincial' => ['provincial', EventLevel::Provincial],
+    'club only' => ['club_only', EventLevel::Club],
+    'club and provincial' => ['club_provincial', EventLevel::Club],
+]);
+
+it('flags a SAPRF level it does not know instead of quietly calling it a club match', function () {
+    $matches = app(SaprfCalendarImporter::class)->parse([
+        'data' => [saprfFeedRow(['level' => 'regional'])],
+    ]);
+
+    expect($matches[0]->level)->toBe(EventLevel::Club)
+        ->and($matches[0]->needsReview)->toBeTrue()
+        ->and($matches[0]->importNotes)->toContain('regional');
+});
+
+it('leaves a SAPRF match unlinked when the feed names a town but no range', function () {
+    Discipline::factory()->create(['slug' => 'prs', 'name' => 'PRS']);
+
+    fakeSaprfFeed([
+        saprfFeedRow([
+            'id' => 132,
+            'name' => 'Centrefire SA Champs 2027',
+            'level' => 'final',
+            'starts_on' => '2027-11-13',
+            'ends_on' => '2027-11-14',
+            'registration_status' => 'upcoming',
+            'province' => 'North West',
+            'province_code' => 'NW',
+            'venue_name' => null,
+            'town' => 'Klerksdorp',
+        ]),
+    ]);
+
+    $this->artisan('calendar:import saprf')->assertSuccessful();
+
+    $event = Event::query()->where('slug', 'saprf-event-132')->firstOrFail();
+
+    expect($event->venue_id)->toBeNull()
+        ->and($event->needs_review)->toBeTrue()
+        ->and($event->import_notes)->toContain('Klerksdorp, North West')
+        ->and($event->level)->toBe(EventLevel::National)
+        ->and($event->status)->toBe(EventStatus::Confirmed)
+        ->and($event->ends_at?->toDateString())->toBe('2027-11-14')
+        ->and(Venue::query()->where('name', 'Klerksdorp')->exists())->toBeFalse();
+});
+
+it('skips SAPRF feed rows that have no id, name, link or start date', function (array $broken) {
+    $matches = app(SaprfCalendarImporter::class)->parse([
+        'data' => [saprfFeedRow($broken), saprfFeedRow(['id' => 105])],
+    ]);
+
+    expect($matches)->toHaveCount(1)
+        ->and($matches[0]->externalId)->toBe('saprf-event-105');
+})->with([
+    'no id' => [['id' => null]],
+    'no name' => [['name' => '']],
+    'no link' => [['url' => null]],
+    'no start date' => [['starts_on' => null]],
+    'unreadable start date' => [['starts_on' => 'not a date']],
+]);
+
+it('records a failed SAPRF import when the feed is not a list of matches', function () {
+    Http::fake([
+        'saprf.co.za/api/v1/events/feed' => Http::response('<html><body>Events</body></html>', 200),
+    ]);
+
+    $this->artisan('calendar:import saprf')->assertFailed();
+
+    expect(Event::query()->count())->toBe(0);
 });
 
 it('parses MPSA season dates that wrap a month', function () {

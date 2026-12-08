@@ -58,28 +58,27 @@ it('still emits ISO8601 datetimes for timed events in JSON-LD', function () {
         ->and($schema['endDate'])->toContain('2026-11-10T16:00:00');
 });
 
-// --- B2: SAPRF importer heuristics --------------------------------------
+// --- B2: SAPRF importer ---------------------------------------------------
 
-it('infers ends_at from an N-Day SAPRF title and marks the row needs_review', function () {
+it('takes the SAPRF end date from the feed, so a two-day match needs no review', function () {
     Discipline::factory()->create(['slug' => 'prs', 'name' => 'PRS']);
 
     Http::fake([
-        'saprf.co.za/events*' => Http::response(<<<'HTML'
-            <table>
-                <tbody>
-                    <tr>
-                        <td>24 Oct 2026</td>
-                        <td><a href="https://saprf.co.za/events/201">Centrefire WC 2-Day National</a></td>
-                        <td>PRS</td>
-                        <td>national</td>
-                        <td>WC</td>
-                        <td>Darling Steel Valley</td>
-                        <td>—</td>
-                        <td>Open</td>
-                    </tr>
-                </tbody>
-            </table>
-            HTML, 200),
+        'saprf.co.za/api/v1/events/feed' => Http::response(['data' => [[
+            'id' => 201,
+            'name' => 'Centrefire WC 2-Day National',
+            'url' => 'https://saprf.co.za/events/201',
+            'discipline' => 'PRS',
+            'level' => 'national',
+            'starts_on' => '2026-10-24',
+            'ends_on' => '2026-10-25',
+            'status' => 'open',
+            'registration_status' => 'open',
+            'province' => 'Western Cape',
+            'province_code' => 'WC',
+            'venue_name' => 'Darling Steel Valley',
+            'town' => null,
+        ]]], 200),
     ]);
 
     $this->artisan('calendar:import saprf')->assertSuccessful();
@@ -88,30 +87,29 @@ it('infers ends_at from an N-Day SAPRF title and marks the row needs_review', fu
 
     expect($event->starts_at->toDateString())->toBe('2026-10-24')
         ->and($event->ends_at?->toDateString())->toBe('2026-10-25')
-        ->and($event->needs_review)->toBeTrue()
-        ->and($event->import_notes)->toContain('2-day');
+        ->and($event->needs_review)->toBeFalse()
+        ->and($event->import_notes)->toBeNull();
 });
 
 it('leaves slash-separated SAPRF venues unlinked and flags them for review', function () {
     Discipline::factory()->create(['slug' => 'prs', 'name' => 'PRS']);
 
     Http::fake([
-        'saprf.co.za/events*' => Http::response(<<<'HTML'
-            <table>
-                <tbody>
-                    <tr>
-                        <td>07 Nov 2026</td>
-                        <td><a href="https://saprf.co.za/events/202">Nationals Weekend</a></td>
-                        <td>PRS</td>
-                        <td>national</td>
-                        <td>WC</td>
-                        <td>Day 1 - Papaberg / Day 2 - Legends</td>
-                        <td>—</td>
-                        <td>Open</td>
-                    </tr>
-                </tbody>
-            </table>
-            HTML, 200),
+        'saprf.co.za/api/v1/events/feed' => Http::response(['data' => [[
+            'id' => 202,
+            'name' => 'Nationals Weekend',
+            'url' => 'https://saprf.co.za/events/202',
+            'discipline' => 'PRS',
+            'level' => 'national',
+            'starts_on' => '2026-11-07',
+            'ends_on' => null,
+            'status' => 'open',
+            'registration_status' => 'open',
+            'province' => 'Western Cape',
+            'province_code' => 'WC',
+            'venue_name' => 'Day 1 - Papaberg / Day 2 - Legends',
+            'town' => null,
+        ]]], 200),
     ]);
 
     $this->artisan('calendar:import saprf')->assertSuccessful();
