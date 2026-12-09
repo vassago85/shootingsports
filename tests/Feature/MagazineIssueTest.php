@@ -61,6 +61,17 @@ it('serves a published issue to the public with the flipbook mount', function ()
         ->assertDontSee('noindex,nofollow', false);
 });
 
+it('shows the empty-state copy when a published issue has no PDF', function () {
+    $issue = MagazineIssue::factory()->published()->create([
+        'pdf_path' => null,
+    ]);
+
+    $this->get(route('magazines.show', $issue->slug))
+        ->assertOk()
+        ->assertDontSee('id="magazine-flipbook"', false)
+        ->assertSee('This issue is not on the reader yet.');
+});
+
 it('offers an emailed PDF download when the issue allows it', function () {
     $issue = MagazineIssue::factory()->published()->create([
         'pdf_path' => 'magazines/pdf/issue.pdf',
