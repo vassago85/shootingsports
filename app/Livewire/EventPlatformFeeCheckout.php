@@ -12,7 +12,7 @@ use Livewire\Component;
 use RuntimeException;
 
 /**
- * Once-off R1 500 event unlock. A match organiser whose club is not on
+ * Once-off event unlock (price in config/platform-fees.php). A match organiser whose club is not on
  * the recurring Club subscription can pay this one-off fee to switch
  * on Paystack / on-site registration for a single event.
  *

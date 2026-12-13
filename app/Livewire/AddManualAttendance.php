@@ -123,7 +123,11 @@ class AddManualAttendance extends Component
 
     public function render()
     {
+        $user = auth()->user();
+
         return view('livewire.add-manual-attendance', [
+            'atLimit' => $user !== null
+                && ! $user->withinLimit('attended_events_slots', $user->attendedEvents()->count()),
             'disciplines' => Discipline::query()
                 ->where('is_published', true)
                 ->orderBy('name')

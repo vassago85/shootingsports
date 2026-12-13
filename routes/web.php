@@ -55,6 +55,7 @@ use App\Livewire\Matches\SubmitMatch;
 use App\Livewire\MyMembershipDetails;
 use App\Livewire\MyMemberships;
 use App\Livewire\SavedEvents as SavedEventsPage;
+use App\Livewire\Settings\Account;
 use App\Livewire\Settings\DedicatedStatus;
 use App\Livewire\Settings\FirearmEnquiryLog;
 use App\Livewire\Settings\NotificationPreferences;
@@ -475,15 +476,19 @@ Route::post('/membership/renewal/{member}/resign', [MembershipRenewalResponseCon
 // Email preferences. Two unauthenticated endpoints (one-click
 // unsubscribe + resubscribe) that identify the user via a per-account
 // token so they work from any inbox. One authenticated endpoint
-// (/me/settings) for the full per-category preferences UI. The old
-// /settings/notifications URL 301s to the new home; the route name
-// stays the same so every existing route() caller resolves to the
-// new URL with no bounce.
+// (/me/settings/notifications) for the full per-category preferences
+// UI. /me/settings itself is the account page (name, email, password,
+// plan, Log out). The route name settings.notifications is unchanged
+// so every existing route() caller resolves to the new URL.
 Route::get('/email/unsubscribe/{token}', [UnsubscribeController::class, 'show'])->name('email.unsubscribe');
 Route::post('/email/unsubscribe/{token}', [UnsubscribeController::class, 'resubscribe'])->name('email.resubscribe');
-Route::get('/me/settings', NotificationPreferences::class)
-    ->middleware('auth')
-    ->name('settings.notifications');
+Route::middleware('auth')->group(function (): void {
+    Route::get('/me/settings', Account::class)->name('me.settings');
+    Route::get('/me/settings/notifications', NotificationPreferences::class)->name('settings.notifications');
+    // The mobile paywall's "Manage on website" target for Paystack subscribers.
+    Route::redirect('/me/billing', '/me/settings#plan')->name('me.billing');
+    Route::post('/me/billing/card', [PaystackController::class, 'updateCard'])->name('me.billing.card');
+});
 Route::get('/me/settings/dedicated-status', DedicatedStatus::class)
     ->middleware('auth')
     ->name('settings.dedicated-status');
@@ -493,10 +498,7 @@ Route::get('/me/settings/dedicated-status', DedicatedStatus::class)
 Route::get('/me/firearm-enquiries', FirearmEnquiryLog::class)
     ->middleware('auth')
     ->name('me.firearm-enquiries');
-Route::redirect('/settings/notifications', '/me/settings', 301);
-// The old /me/settings/notifications URL (which some drafts of the
-// spec and a few external emails referenced) 301s to the real page.
-Route::redirect('/me/settings/notifications', '/me/settings', 301);
+Route::redirect('/settings/notifications', '/me/settings/notifications', 301);
 
 Route::get('/{discipline}/{province}', [AnswerPageController::class, 'discipline'])
     ->where('province', $provincePattern)

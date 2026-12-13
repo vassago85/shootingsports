@@ -57,7 +57,7 @@
         <a href="{{ route('my-calendar') }}">My calendar</a>
         <a href="{{ route('my-library') }}">My library</a>
         <a href="{{ route('my-log') }}">My log</a>
-        <a href="{{ route('settings.notifications') }}">Notifications</a>
+        <a href="{{ route('me.settings') }}">Settings</a>
         @if (auth()->user()?->is_staff || auth()->user()?->hasDeskAccess())
             <a href="{{ url('/desk') }}">Desk</a>
         @endif

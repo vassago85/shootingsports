@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ImageBackground, ImageSourcePropType, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts } from '@/theme';
@@ -13,6 +13,12 @@ type Props = {
   pill?: ReactNode;
   /** Any extra content below the title inside the hero (filter strip etc). */
   children?: ReactNode;
+  /**
+   * Optional photo behind the band. It sits under a forest tint so the
+   * white title and lime eyebrow keep their contrast; without a photo
+   * the band is plain forest.
+   */
+  image?: ImageSourcePropType;
   style?: ViewStyle;
 };
 
@@ -31,11 +37,11 @@ type Props = {
  *   [H1 title                                       ]
  *   [children ....................................]
  */
-export default function HeroBand({ eyebrow, title, pill, children, style }: Props) {
+export default function HeroBand({ eyebrow, title, pill, children, image, style }: Props) {
   const insets = useSafeAreaInsets();
 
-  return (
-    <View style={[styles.band, { paddingTop: insets.top + 14 }, style]}>
+  const content = (
+    <View style={[styles.content, { paddingTop: insets.top + 14 }, image !== undefined && styles.contentOnPhoto]}>
       <View style={styles.topRow}>
         <Text style={styles.eyebrow}>{eyebrow}</Text>
         {pill}
@@ -44,14 +50,42 @@ export default function HeroBand({ eyebrow, title, pill, children, style }: Prop
       {children}
     </View>
   );
+
+  if (image === undefined) {
+    return <View style={[styles.band, style]}>{content}</View>;
+  }
+
+  return (
+    <ImageBackground
+      source={image}
+      style={[styles.band, style]}
+      resizeMode="cover"
+      accessibilityIgnoresInvertColors
+      testID="hero-band-photo"
+    >
+      <View style={styles.tint} pointerEvents="none" />
+      {content}
+    </ImageBackground>
+  );
 }
 
 const styles = StyleSheet.create({
   band: {
     backgroundColor: colors.forest,
+    overflow: 'hidden',
+  },
+  content: {
     paddingHorizontal: 20,
     paddingBottom: 18,
     gap: 10,
+  },
+  contentOnPhoto: {
+    paddingBottom: 26,
+  },
+  tint: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: colors.forest,
+    opacity: 0.72,
   },
   topRow: {
     flexDirection: 'row',

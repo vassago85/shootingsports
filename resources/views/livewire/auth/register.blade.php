@@ -127,7 +127,7 @@
 
                 <p style="margin-top:22px;color:var(--slate)">
                     Already have an account?
-                    <a href="{{ route('login') }}" style="text-decoration:underline">Log in</a>.
+                    <a href="{{ route('login') }}" style="text-decoration:underline">Sign in</a>.
                 </p>
             </div>
         </section>

@@ -6,6 +6,7 @@ use App\Enums\Province;
 use App\Enums\SubscriptionSource;
 use App\Models\User;
 use App\Support\DeskCapabilities;
+use App\Support\ProFeatures;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -113,6 +114,10 @@ class UserResource extends JsonResource
                 'saved_searches' => $this->remaining('saved_searches', $savedSearchCount),
                 'attended_events_slots' => $this->remaining('attended_events_slots', $logCount),
             ],
+
+            // Free vs Pro rows with this user's usage, the same list the
+            // website renders, so the app never decides what Pro buys.
+            'pro_features' => ProFeatures::for($this->resource),
 
             'email_prefs' => [
                 'marketing' => (bool) $this->emails_marketing_enabled,

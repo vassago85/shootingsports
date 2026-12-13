@@ -22,7 +22,7 @@
                 <path d="M200 0v160M200 240v160M0 200h160M240 200h160" stroke="#FFFFFF" stroke-width="1"/>
                 <path d="M180 240h40M170 260h60M160 280h80M180 160h40M170 140h60M160 120h80" stroke="#FFFFFF" stroke-width="0.8"/>
                 <path d="M160 180v40M140 170v60M120 160v80M240 180v40M260 170v60M280 160v80" stroke="#FFFFFF" stroke-width="0.8"/>
-                <circle class="cs-reticle-dot" cx="200" cy="200" r="3.5" fill="#6B7D3A"/>
+                <circle class="cs-reticle-dot" cx="200" cy="200" r="3.5" fill="#C5E07A"/>
             </svg>
         </div>
 
@@ -40,7 +40,7 @@
                         <button type="submit" class="cs-btn ghost">Log out</button>
                     </form>
                 @else
-                    <a class="cs-btn" href="{{ route('login') }}">Log in</a>
+                    <a class="cs-btn" href="{{ route('login') }}">Sign in</a>
                 @endauth
             </div>
         </header>
@@ -158,7 +158,7 @@
                 @endif
             @else
                 <p class="cs-cta">
-                    Building the site? <a href="{{ route('login') }}">Log in</a>
+                    Building the site? <a href="{{ route('login') }}">Sign in</a>
                     to keep working behind the gate.
                 </p>
             @endauth

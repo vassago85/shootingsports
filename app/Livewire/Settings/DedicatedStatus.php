@@ -127,7 +127,7 @@ class DedicatedStatus extends Component
 
     public function viewerCanEdit(User $user): bool
     {
-        return $user->is_staff || $user->isPro();
+        return $user->is_staff || $user->allows('dedicated_tracker');
     }
 
     /** @return array<string, string> */

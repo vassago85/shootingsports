@@ -158,7 +158,13 @@ class LogAttendance extends Component
 
     public function render()
     {
-        return view('livewire.log-attendance');
+        $user = auth()->user();
+
+        return view('livewire.log-attendance', [
+            'atLimit' => $user !== null
+                && ! $this->logged
+                && ! $user->withinLimit('attended_events_slots', $user->attendedEvents()->count()),
+        ]);
     }
 
     private function eventHasPassed(): bool

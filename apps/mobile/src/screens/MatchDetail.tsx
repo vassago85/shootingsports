@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { type Href, Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 
+import { ApiError } from '@/api/client';
 import { formatMatchDateFull } from '@/api/dates';
 import { EventDetail, fetchEvent } from '@/api/events';
 import { listSavedEvents, saveEvent, unsaveEvent } from '@/api/saved-events';
@@ -36,30 +37,36 @@ import { ErrorRow, GhostButton, HeroBand, LinkableText, PrimaryButton, Spinner }
  *   [primary action: Save match / Saved]
  *   [secondary row: Open match page | Share]
  *
- * `from` param labels the back button ("‹ Home" / "‹ Calendar" / "‹ Me").
- * Signed-out save routes to login — the continuation-after-signin flow
- * is a backlog item.
+ * Mounted in the Home, Calendar and Me stacks so Back returns to the
+ * right parent; `parentTitle` labels the button ("‹ Home"). Saving
+ * while signed out opens Sign in with `saveEventId`, which completes
+ * the save; the saved state is re-read when this screen regains focus.
  */
-
-type ParentTab = 'home' | 'calendar' | 'me';
 
 type Params = {
   slug: string;
-  from?: ParentTab;
 };
 
-const BACK_TITLES: Record<ParentTab, string> = {
-  home: 'Home',
-  calendar: 'Calendar',
-  me: 'Me',
+type Props = {
+  parentTitle: string;
+  parentHref: Href;
 };
 
 /* Date rendering is centralised in `@/api/dates` so a two-day match
  * reads the same way on Home, Calendar, and the detail hero. */
 
-export default function MatchDetailScreen() {
+function isSavedLimitError(err: unknown): boolean {
+  if (!(err instanceof ApiError) || err.status !== 403) {
+    return false;
+  }
+
+  const body = err.body as { code?: unknown } | undefined;
+  return body?.code === 'saved_events_limit';
+}
+
+export default function MatchDetail({ parentTitle, parentHref }: Props) {
   const router = useRouter();
-  const { slug, from } = useLocalSearchParams<Params>();
+  const { slug } = useLocalSearchParams<Params>();
   const [event, setEvent] = useState<EventDetail | null>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
   const [savingToggle, setSavingToggle] = useState(false);
@@ -100,6 +107,35 @@ export default function MatchDetailScreen() {
     void load();
   }, [load]);
 
+  const eventId = event?.id ?? null;
+
+  useFocusEffect(
+    useCallback(() => {
+      if (eventId === null) {
+        return;
+      }
+
+      let cancelled = false;
+      void (async () => {
+        if ((await getAuthToken()) === null) {
+          return;
+        }
+        try {
+          const savedEvents = await listSavedEvents();
+          if (!cancelled) {
+            setSaved(savedEvents.some((row) => row.id === eventId));
+          }
+        } catch {
+          // Keep the last known state; the button still works.
+        }
+      })();
+
+      return () => {
+        cancelled = true;
+      };
+    }, [eventId]),
+  );
+
   const toggleSaved = useCallback(async () => {
     if (event === null || savingToggle) {
       return;
@@ -107,7 +143,7 @@ export default function MatchDetailScreen() {
 
     const token = await getAuthToken();
     if (token === null) {
-      router.push('/login');
+      router.push({ pathname: '/login', params: { saveEventId: String(event.id) } });
       return;
     }
 
@@ -121,6 +157,17 @@ export default function MatchDetailScreen() {
         setSaved(true);
       }
     } catch (err) {
+      if (isSavedLimitError(err)) {
+        Alert.alert(
+          'Free saved-match limit reached',
+          'Pro removes the limit. See what Pro adds on the Me tab.',
+          [
+            { text: 'Not now', style: 'cancel' },
+            { text: 'See Pro', onPress: () => router.navigate('/me') },
+          ],
+        );
+        return;
+      }
       Alert.alert(
         'Could not update',
         err instanceof Error ? err.message : 'Please try again.',
@@ -170,23 +217,20 @@ export default function MatchDetailScreen() {
     }
   }, [event]);
 
-  const backTitle = from !== undefined ? BACK_TITLES[from] : 'Back';
+  const backTitle = parentTitle;
 
   /**
    * Always-visible back control. When the stack has history we pop,
-   * otherwise (deep link, shared URL opened cold) we replace with Home
-   * so a shooter is never dumped onto a dead-end screen with nowhere
-   * to go. `replace` instead of `push` avoids leaving the match
-   * underneath Home in the stack, which would show a stale back arrow
-   * on Home itself.
+   * otherwise (deep link, shared URL opened cold) we replace with the
+   * parent tab root so a shooter is never stranded on a dead end.
    */
   const goBack = useCallback(() => {
     if (router.canGoBack()) {
       router.back();
       return;
     }
-    router.replace('/');
-  }, [router]);
+    router.replace(parentHref);
+  }, [router, parentHref]);
 
   const headerOptions = {
     title: 'Match',
@@ -200,10 +244,7 @@ export default function MatchDetailScreen() {
         hitSlop={10}
         style={styles.headerBack}
       >
-        {/* White on the forest-green header — the previous `colors.ink`
-         *  (near-black) rendered the chevron and label effectively
-         *  invisible against the dark background. */}
-        <Ionicons name="chevron-back" size={26} color={colors.onForest} />
+        <Ionicons name="chevron-back" size={26} color={colors.lime} />
         <Text style={styles.headerBackLabel}>{backTitle}</Text>
       </Pressable>
     ),
@@ -258,6 +299,12 @@ export default function MatchDetailScreen() {
     typeof event.banner_url === 'string' &&
     event.banner_url.length > 0 &&
     !bannerFailed;
+  // A match without its own poster borrows its sport's photo for the
+  // hero, so the page never opens on a bare green block.
+  const sportPhoto =
+    typeof discipline?.photo_url === 'string' && discipline.photo_url.length > 0
+      ? discipline.photo_url
+      : null;
 
   // Hide the Directions button entirely when the venue has no
   // coordinates and no address — any URL we built would open an
@@ -292,7 +339,11 @@ export default function MatchDetailScreen() {
           </Pressable>
         )}
 
-        <HeroBand eyebrow={discipline?.name ?? 'Match'} title={event.title}>
+        <HeroBand
+          eyebrow={discipline?.name ?? 'Match'}
+          title={event.title}
+          image={!showBanner && sportPhoto !== null ? { uri: sportPhoto } : undefined}
+        >
           {/* numberOfLines=2 so a date + long multi-token location
               can wrap rather than lose its province. */}
           <Text style={styles.heroMeta} numberOfLines={2}>
@@ -573,15 +624,15 @@ const styles = StyleSheet.create({
   headerBack: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
+    minWidth: 44,
     paddingLeft: 4,
     paddingRight: 8,
-    paddingVertical: 4,
   },
   headerBackLabel: {
     fontFamily: fonts.bodySemi,
     fontSize: 15,
-    // White on the forest-green header. Matches the Ionicons tint.
-    color: colors.onForest,
+    color: colors.lime,
     marginLeft: -2,
   },
 

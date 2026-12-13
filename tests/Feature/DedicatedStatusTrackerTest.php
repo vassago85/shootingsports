@@ -229,13 +229,13 @@ it('labels the required-count validation message with the field name shoppers se
         ->toContain('activities required per cycle');
 });
 
-it('301-redirects the old /me/settings/notifications URL to the real settings page', function () {
+it('serves email preferences at /me/settings/notifications', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
         ->get('/me/settings/notifications')
-        ->assertStatus(301)
-        ->assertRedirect('/me/settings');
+        ->assertOk()
+        ->assertSee('Email preferences');
 });
 
 it('leaves a free shooter read-only and does not save the form', function () {

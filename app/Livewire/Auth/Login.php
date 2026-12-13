@@ -114,7 +114,7 @@ class Login extends Component
     {
         return view('livewire.auth.login')
             ->layout('components.layouts.public', [
-                'title' => 'Log in',
+                'title' => 'Sign in',
                 'robots' => 'noindex, nofollow',
             ]);
     }

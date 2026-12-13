@@ -63,6 +63,12 @@ class SaveToCalendar extends Component
 
     public function render()
     {
-        return view('livewire.save-to-calendar');
+        $user = auth()->user();
+
+        return view('livewire.save-to-calendar', [
+            'atLimit' => $user !== null
+                && ! $this->saved
+                && ! $user->withinLimit('saved_events', $user->savedEvents()->count()),
+        ]);
     }
 }

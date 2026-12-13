@@ -43,6 +43,11 @@ jest.mock('@/api/me-feed', () => ({
   fetchMeFeed: jest.fn(),
 }));
 
+jest.mock('@/api/disciplines', () => ({
+  ...jest.requireActual('@/api/disciplines'),
+  listDisciplines: jest.fn(),
+}));
+
 jest.mock('@/auth/store', () => ({
   getAuthToken: jest.fn(),
 }));
@@ -64,11 +69,14 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 
+import { Discipline, listDisciplines } from '@/api/disciplines';
 import { listEvents } from '@/api/events';
 import { fetchMeFeed } from '@/api/me-feed';
 import { getAuthToken } from '@/auth/store';
 import { isHomePersonalisedEnabled } from '@/flags';
+import { greetingFor } from '@/home/greeting';
 
+const mockListDisciplines = jest.mocked(listDisciplines);
 const mockListEvents = jest.mocked(listEvents);
 const mockFetchMeFeed = jest.mocked(fetchMeFeed);
 const mockGetAuthToken = jest.mocked(getAuthToken);
@@ -81,6 +89,8 @@ beforeEach(() => {
   mockIsHomePersonalisedEnabled.mockReset();
   mockRouterPush.mockReset();
   mockRouterReplace.mockReset();
+  mockListDisciplines.mockReset();
+  mockListDisciplines.mockResolvedValue([]);
   // Default off, matching production. Signed-in M2e tests opt in.
   mockIsHomePersonalisedEnabled.mockReturnValue(false);
 });
@@ -134,6 +144,49 @@ describe('HomeScreen — signed out', () => {
       expect(screen.getByText('National calendar')).toBeTruthy();
       expect(screen.getByText('Upcoming matches')).toBeTruthy();
     });
+  });
+
+  it('greets by time of day under the generic hero', async () => {
+    mockListEvents.mockResolvedValue({ events: [], count: 0, suggestion: null });
+
+    await render(<HomeScreen />);
+
+    await waitFor(() => {
+      expect(screen.getByText(new RegExp(`^${greetingFor(new Date())}\\. `))).toBeTruthy();
+    });
+  });
+
+  it('shows "Explore by sport" photo tiles that open the Calendar for that sport', async () => {
+    mockListEvents.mockResolvedValue({ events: [sampleEvent()], count: 1, suggestion: null });
+    mockListDisciplines.mockResolvedValue([
+      sampleDiscipline({ slug: 'trap', name: 'Trap', upcoming_count: 46 }),
+      sampleDiscipline({ slug: 'ipsc-practical', name: 'IPSC', upcoming_count: 7 }),
+    ]);
+
+    await render(<HomeScreen />);
+
+    expect(await screen.findByText('Explore by sport')).toBeTruthy();
+    expect(screen.getAllByTestId('sport-tile-photo')).toHaveLength(2);
+
+    fireEvent.press(screen.getByRole('button', { name: 'IPSC, 7 upcoming' }));
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      pathname: '/calendar',
+      params: { discipline: 'ipsc-practical' },
+    });
+  });
+
+  it('leaves the sports section out when no sport has a photo', async () => {
+    mockListEvents.mockResolvedValue({ events: [sampleEvent()], count: 1, suggestion: null });
+    mockListDisciplines.mockResolvedValue([
+      sampleDiscipline({ slug: 'trap', name: 'Trap', upcoming_count: 46, photo_url: null }),
+    ]);
+
+    await render(<HomeScreen />);
+
+    await waitFor(() => {
+      expect(screen.getByText('WC Provincial')).toBeTruthy();
+    });
+    expect(screen.queryByText('Explore by sport')).toBeNull();
   });
 
   it('does NOT show the "Follow a club" nudge when signed out', async () => {
@@ -358,6 +411,23 @@ function sampleEvent(): EventCard {
     },
     disciplines: [],
     last_material_change_at: null,
+  };
+}
+
+function sampleDiscipline(partial: Partial<Discipline>): Discipline {
+  return {
+    id: 1,
+    slug: 'x',
+    name: 'X',
+    display_name: 'X',
+    family: 'shotgun',
+    family_label: 'Shotgun',
+    short_blurb: null,
+    parent_id: null,
+    upcoming_count: 1,
+    url: 'https://example.test/disciplines/x',
+    photo_url: 'https://example.test/images/disciplines/x.jpg',
+    ...partial,
   };
 }
 

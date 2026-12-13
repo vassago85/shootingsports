@@ -16,7 +16,7 @@
         <section class="block">
             <div class="wrap" style="max-width:800px">
                 @foreach ($disciplines as $discipline)
-                    <article id="{{ $discipline->slug }}" style="padding:22px 0;border-top:1px solid var(--line, rgba(255,255,255,.12))">
+                    <article id="{{ $discipline->slug }}" class="glossary-entry">
                         <h2><a href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a></h2>
                         @if (filled($discipline->keywords))
                             <p class="label">Also called {{ $discipline->keywords }}</p>

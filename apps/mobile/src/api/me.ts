@@ -30,6 +30,23 @@ export type SubscriptionInfo = {
   expires_at: string | null;
 };
 
+/**
+ * One Free-vs-Pro row from `App\Support\ProFeatures`. `used` and
+ * `limit` are set only for capped features on the user's current plan.
+ */
+export type ProFeature = {
+  key: string;
+  label: string;
+  pro_summary: string;
+  free: string;
+  pro: string;
+  used: number | null;
+  limit: number | null;
+  at_limit: boolean;
+  /** Ungated on every plan; listed so Free users see the whole offer. */
+  every_plan: boolean;
+};
+
 export type MeProfile = {
   id: number;
   name: string;
@@ -63,6 +80,7 @@ export type MeProfile = {
     saved_searches: number | null;
     attended_events_slots: number | null;
   };
+  pro_features: ProFeature[];
   email_prefs: {
     marketing: boolean;
     match_alerts: boolean;

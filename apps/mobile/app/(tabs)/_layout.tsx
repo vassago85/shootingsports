@@ -43,7 +43,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="(home)"
         options={{
           title: 'Home',
           // M2 draws its own HeroBand that extends under the status bar

@@ -1,6 +1,7 @@
 import {
   activeDisciplines,
   Discipline,
+  featuredSports,
   groupDisciplinesByFamily,
 } from '../disciplines';
 
@@ -57,6 +58,27 @@ describe('activeDisciplines', () => {
       makeDiscipline({ slug: 'b', upcoming_count: 0 }),
     ];
     expect(activeDisciplines(rows)).toEqual([]);
+  });
+});
+
+describe('featuredSports', () => {
+  it('picks the busiest sports that have a photo, keeping API order on ties', () => {
+    const photo = 'https://example.test/sport.jpg';
+    const rows = [
+      makeDiscipline({ slug: 'trap', upcoming_count: 46, photo_url: photo }),
+      makeDiscipline({ slug: 'no-photo', upcoming_count: 90, photo_url: null }),
+      makeDiscipline({ slug: 'elr', upcoming_count: 9, photo_url: photo }),
+      makeDiscipline({ slug: 'ipsc', upcoming_count: 9, photo_url: photo }),
+      makeDiscipline({ slug: 'empty', upcoming_count: 0, photo_url: photo }),
+      makeDiscipline({ slug: 'bisley', upcoming_count: 40, photo_url: photo }),
+      makeDiscipline({ slug: 'gong', upcoming_count: 3, photo_url: photo }),
+    ];
+
+    expect(featuredSports(rows).map((d) => d.slug)).toEqual(['trap', 'bisley', 'elr', 'ipsc']);
+  });
+
+  it('returns nothing when an older server sends no photos', () => {
+    expect(featuredSports([makeDiscipline({ slug: 'trap', upcoming_count: 46 })])).toEqual([]);
   });
 });
 

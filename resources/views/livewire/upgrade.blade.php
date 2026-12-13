@@ -6,10 +6,14 @@
                     <p class="label">Pro · Upgrade</p>
                     <h1>Go Pro</h1>
                     <p>Unlimited saved matches, unlimited follows and saved searches, full calendar and log history, log export, and the dedicated-status tracker. Cancel any time from your account. No lock-in.</p>
+                @elseif ($user->isPro())
+                    <p class="label">Pro</p>
+                    <h1>You're on Pro</h1>
+                    <p>Every Pro feature is switched on for your account.</p>
                 @else
-                    <p class="label">Account</p>
-                    <h1>Pro is on hold</h1>
-                    <p>Free accounts stay as they are. We will open Pro when it is ready.</p>
+                    <p class="label">Pro</p>
+                    <h1>Pro is coming</h1>
+                    <p>Pro lifts the Free plan limits. Join the waitlist to hear first when it opens.</p>
                 @endif
             </div>
         </section>
@@ -23,13 +27,13 @@
                 @endif
 
                 @if (! $proEnabled)
-                    <div class="empty">
-                        <p><b>Pro is on hold.</b></p>
-                        <p style="margin-top:8px">Free accounts still work. Follows, saved searches and the attendance log keep their free limits. We will open Pro when it is ready.</p>
-                        <p style="margin-top:14px">
-                            <a class="btn" href="{{ route('my-calendar') }}">Back to my calendar</a>
-                        </p>
-                    </div>
+                    @if ($user->isPro())
+                        <x-pro-features :features="$proFeatures" owned />
+                        <p style="margin-top:18px"><a class="btn ghost" href="{{ route('me') }}">Back to My home</a></p>
+                    @else
+                        <x-pro-features :features="$proFeatures" />
+                        @include('livewire._pro-waitlist')
+                    @endif
                 @else
                 @if ($user->hasActiveSubscription())
                     {{-- === Paid Pro subscriber: cancel + status only, no pricing === --}}
@@ -106,13 +110,11 @@
                             <p><b>Pro is not open for paid subscriptions yet.</b> We are still finalising the payment gateway.</p>
                             @if ($trialEligible)
                                 <p style="margin-top:8px">You can still start the 30-day trial above. Nothing to pay, no card required.</p>
-                            @else
-                                <p style="margin-top:8px">Meanwhile, sign up for the waitlist and we will email you the moment it opens.</p>
                             @endif
-                            <p style="margin-top:14px">
-                                <a class="btn" href="{{ route('my-calendar') }}">Back to my calendar</a>
-                            </p>
                         </div>
+                        @unless ($user->isPro())
+                            @include('livewire._pro-waitlist')
+                        @endunless
                     @else
                         <div class="pricing-grid" style="margin-top:22px">
                             @if ($annualOffered)
@@ -140,13 +142,7 @@
                             </button>
                         </div>
 
-                        <ul class="pro-features">
-                            <li>Unlimited saved matches</li>
-                            <li>Unlimited follows and saved searches</li>
-                            <li>Full calendar and log history</li>
-                            <li>Log export</li>
-                            <li>Dedicated-status tracker</li>
-                        </ul>
+                        <x-pro-features :features="$proFeatures" />
 
                         <div class="pro-actions">
                             <button

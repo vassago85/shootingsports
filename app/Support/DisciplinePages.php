@@ -56,9 +56,12 @@ final class DisciplinePages
                 ? 'There is 1 upcoming '.$discipline->name.' match'.$where.'.'
                 : 'There are '.$count.' upcoming '.$discipline->name.' matches'.$where.'.';
 
-            foreach ($upcoming->take(3) as $event) {
-                $sentences[] = self::eventSentence($event);
-            }
+            $upcoming
+                ->take(3)
+                ->unique(fn (Event $event): string => mb_strtolower($event->title).'|'.($event->venue_id ?? 'host-'.$event->host_organisation_id))
+                ->each(function (Event $event) use (&$sentences): void {
+                    $sentences[] = self::eventSentence($event);
+                });
         }
 
         if ($clubProvinces->isNotEmpty()) {

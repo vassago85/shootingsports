@@ -241,6 +241,10 @@ class DisciplineSeeder extends Seeder
             'gong-shooting' => 'gong-shooting-hero.jpg',
             'multigun' => 'multigun-hero.jpg',
             'precision-rifle' => 'precision-rifle-hero.jpg',
+            'ipsc-practical' => 'ipsc-practical-hero.jpg',
+            'steel-challenge' => 'steel-challenge-hero.jpg',
+            'elr' => 'elr-hero.jpg',
+            'nrl-hunter' => 'nrl-hunter-hero.jpg',
         ];
 
         foreach ($heroes as $slug => $filename) {
@@ -248,12 +252,10 @@ class DisciplineSeeder extends Seeder
         }
 
         foreach ([
-            'elr',
             '22lr-elr',
             'f-class',
             'target-rifle',
             'pr22-rimfire',
-            'nrl-hunter',
         ] as $slug) {
             $this->publishHero($slug, 'long-range-hero.jpg', 'discipline-images/long-range.jpg');
         }

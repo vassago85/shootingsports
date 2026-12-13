@@ -69,15 +69,16 @@ it('publishes a backing image for the Action / Defensive discipline', function (
         ->assertSee('discipline-images/action-defensive.jpg', false);
 });
 
-it('shows the NRL Hunter mark, the gong, and the multigun wall on the sports directory', function () {
+it('shows each sport photo on the sports directory', function () {
     Storage::fake('media');
 
     $this->seed(DisciplineSeeder::class);
 
     $this->get(route('disciplines.index'))
         ->assertOk()
-        ->assertSee('images/disciplines/nrl-hunter.png', false)
-        ->assertSee('is-mark', false)
+        ->assertSee('images/disciplines/nrl-hunter.jpg', false)
+        ->assertSee('images/disciplines/ipsc-practical.jpg', false)
+        ->assertSee('images/disciplines/steel-challenge.jpg', false)
         ->assertSee('images/disciplines/gong-shooting.jpg', false)
         ->assertSee('images/disciplines/multigun.jpg', false)
         ->assertSee('images/disciplines/precision-rifle.jpg', false);
@@ -101,22 +102,42 @@ it('publishes a backing image for the gong shoot discipline', function () {
         ->assertSee('discipline-images/gong-shooting.jpg', false);
 });
 
-it('shares the valley photograph across the long-range rifle disciplines', function () {
+it('shares the valley photograph across the long-range rifle disciplines without their own hero', function () {
     Storage::fake('media');
 
     $this->seed(DisciplineSeeder::class);
 
-    $slugs = ['elr', '22lr-elr', 'f-class', 'target-rifle', 'pr22-rimfire', 'nrl-hunter'];
+    $slugs = ['22lr-elr', 'f-class', 'target-rifle', 'pr22-rimfire'];
 
     expect(Discipline::query()->whereIn('slug', $slugs)->pluck('image_path', 'slug')->all())
         ->toEqual(array_fill_keys($slugs, 'discipline-images/long-range.jpg'));
 
     Storage::disk('media')->assertExists('discipline-images/long-range.jpg');
 
-    $this->get(route('disciplines.show', 'elr'))
+    $this->get(route('disciplines.show', 'f-class'))
         ->assertOk()
         ->assertSee('has-photo', false)
         ->assertSee('discipline-images/long-range.jpg', false);
+});
+
+it('moves ELR and NRL Hunter off the shared valley photograph onto their own heroes', function () {
+    Storage::fake('media');
+
+    $this->seed(DisciplineSeeder::class);
+
+    Discipline::query()->whereIn('slug', ['elr', 'nrl-hunter'])->update([
+        'image_path' => 'discipline-images/long-range.jpg',
+    ]);
+
+    $this->seed(DisciplineSeeder::class);
+
+    expect(Discipline::query()->whereIn('slug', ['elr', 'nrl-hunter', 'ipsc-practical', 'steel-challenge'])->pluck('image_path', 'slug')->all())
+        ->toEqual([
+            'elr' => 'discipline-images/elr.jpg',
+            'nrl-hunter' => 'discipline-images/nrl-hunter.jpg',
+            'ipsc-practical' => 'discipline-images/ipsc-practical.jpg',
+            'steel-challenge' => 'discipline-images/steel-challenge.jpg',
+        ]);
 });
 
 it('gives precision rifle its own hero instead of the shared valley photograph', function () {

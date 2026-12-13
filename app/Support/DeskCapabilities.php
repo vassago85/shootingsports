@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Enums\MembershipStatus;
 use App\Models\Organisation;
 use App\Models\Provider;
 use App\Models\User;
@@ -160,7 +159,7 @@ final class DeskCapabilities
             $kinds[] = 'shop';
         }
 
-        if ($user->venueMemberships()->where('status', MembershipStatus::Approved->value)->exists()) {
+        if ($user->managedVenues()->exists()) {
             $kinds[] = 'range';
         }
 

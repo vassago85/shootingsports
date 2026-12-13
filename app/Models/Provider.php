@@ -15,6 +15,7 @@ use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\HasVerification;
 use App\Observers\IndexNowObserver;
 use App\Support\Indexability;
+use App\Support\Initials;
 use Database\Factories\ProviderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -190,11 +191,7 @@ class Provider extends Model
 
     public function initials(): string
     {
-        return collect(preg_split('/\s+/', trim($this->name)) ?: [])
-            ->filter()
-            ->take(2)
-            ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
-            ->implode('');
+        return Initials::from((string) $this->name);
     }
 
     /**

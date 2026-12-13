@@ -119,6 +119,20 @@ it('returns disciplines with upcoming counts', function (): void {
     expect(collect($data)->pluck('slug'))->toContain('prs');
 });
 
+it('sends each discipline photo so the app can show the same pictures as the website', function (): void {
+    Discipline::factory()->create([
+        'slug' => 'ipsc-practical',
+        'family' => DisciplineFamily::Handgun,
+        'is_published' => true,
+        'parent_id' => null,
+        'image_path' => null,
+    ]);
+
+    $ipsc = collect($this->getJson('/api/v1/disciplines')->assertOk()->json('data'))->firstWhere('slug', 'ipsc-practical');
+
+    expect($ipsc['photo_url'])->toBe(asset('images/disciplines/ipsc-practical.jpg'));
+});
+
 it('lists published venues for the Find Ranges mode', function (): void {
     $gauteng = Venue::factory()->create([
         'name' => 'Thabazimbi Range',

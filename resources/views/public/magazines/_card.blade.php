@@ -7,7 +7,15 @@
         @if ($issue->coverUrl())
             <img src="{{ $issue->coverUrl() }}" alt="{{ $issue->title }}">
         @else
-            <span class="magazine-card__placeholder" aria-hidden="true"></span>
+            <span class="magazine-card__placeholder" aria-hidden="true" data-test="magazine-cover-fallback">
+                <span class="magazine-card__placeholder-pub">{{ $issue->publication }}</span>
+                @if ($issue->issue_number)
+                    <span class="magazine-card__placeholder-no">{{ $issue->issue_number }}</span>
+                @endif
+                @if ($month)
+                    <span class="magazine-card__placeholder-month">{{ $month }}</span>
+                @endif
+            </span>
         @endif
     </a>
     <div class="magazine-card__body">

@@ -94,13 +94,7 @@
                     // Only block the media column when the right-hand
                     // facts are the entire page — a stacked layout with
                     // no description, poster, map, or team-entry form.
-                    $mapSrc = null;
-
-                    if ($hasCoordinates) {
-                        $lat = (float) $venue->lat;
-                        $lng = (float) $venue->lng;
-                        $mapSrc = 'https://maps.google.com/maps?q='.rawurlencode($lat.','.$lng).'&z=14&output=embed';
-                    }
+                    $mapSrc = $venue?->mapEmbedUrl();
 
                     $showMapBlock = ! $stackLayout && $mapSrc !== null;
                     $showMedia = $showMapBlock

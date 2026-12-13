@@ -8,11 +8,11 @@
             </div>
         </x-page-photo>
         <section class="block">
-            <div class="wrap" style="max-width:720px">
+            <div class="wrap quiz" style="max-width:720px">
                 @if ($step < 7)
                     @php
                         $questions = [
-                            1 => ['field' => 'firearm', 'prompt' => 'What firearm do you own?', 'options' => ['rifle' => 'Rifle', 'pistol' => 'Pistol', 'shotgun' => 'Shotgun', 'none' => 'None yet']],
+                            1 => ['field' => 'firearm', 'prompt' => 'What firearm do you own?', 'options' => ['rifle' => 'Rifle', 'pistol' => 'Pistol', 'shotgun' => 'Shotgun', 'none' => 'None yet'], 'photos' => ['rifle' => 'images/divisions/bolt-action-rifle.jpg', 'pistol' => 'images/divisions/handgun.jpg', 'shotgun' => 'images/divisions/shotgun.jpg']],
                             2 => ['field' => 'pace', 'prompt' => 'Do you prefer speed or precision?', 'options' => ['speed' => 'Speed', 'precision' => 'Precision']],
                             3 => ['field' => 'setting', 'prompt' => 'Indoor or outdoor?', 'options' => ['indoor' => 'Indoor', 'outdoor' => 'Outdoor']],
                             4 => ['field' => 'distance', 'prompt' => 'How far do you want to shoot?', 'options' => ['up-close' => 'Up close', '100-300' => '100–300 m', 'past-300' => 'Past 300 m']],
@@ -23,9 +23,19 @@
                     @endphp
                     <p class="label">Question {{ $step }} of 6</p>
                     <h2>{{ $question['prompt'] }}</h2>
-                    <div style="display:grid;gap:10px;margin-top:18px">
+                    @php $photos = $question['photos'] ?? null; @endphp
+                    <div @class(['quiz-options', 'has-photos' => $photos !== null])>
                         @foreach ($question['options'] as $value => $label)
-                            <button type="button" class="btn ghost" wire:click="choose('{{ $question['field'] }}', '{{ $value }}')">{{ $label }}</button>
+                            <button type="button" class="quiz-option" wire:click="choose('{{ $question['field'] }}', '{{ $value }}')">
+                                @if ($photos !== null)
+                                    @if (isset($photos[$value]))
+                                        <img src="{{ asset($photos[$value]) }}" alt="" loading="lazy">
+                                    @else
+                                        <span class="quiz-option-mark" aria-hidden="true"><img src="{{ asset('images/brand/mark.png') }}" alt=""></span>
+                                    @endif
+                                @endif
+                                <span class="quiz-option-label">{{ $label }}</span>
+                            </button>
                         @endforeach
                     </div>
                     @if ($step > 1)
@@ -34,11 +44,16 @@
                 @else
                     <h2>Start with these</h2>
                     @forelse ($sports as $sport)
-                        <article class="club-card" style="margin-top:14px">
-                            <h3><a href="{{ route('disciplines.show', $sport->slug) }}">{{ $sport->name }}</a></h3>
-                            @if ($sport->short_blurb)
-                                <p>{{ $sport->short_blurb }}</p>
+                        <article class="club-card quiz-result">
+                            @if ($tile = $sport->tilePhoto())
+                                <img src="{{ asset($tile) }}" alt="" loading="lazy">
                             @endif
+                            <div>
+                                <h3><a href="{{ route('disciplines.show', $sport->slug) }}">{{ $sport->name }}</a></h3>
+                                @if ($sport->short_blurb)
+                                    <p>{{ $sport->short_blurb }}</p>
+                                @endif
+                            </div>
                         </article>
                     @empty
                         <p class="empty">No published sports matched those answers yet.</p>

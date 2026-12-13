@@ -28,8 +28,11 @@
         </section>
         <section class="block">
             <div class="wrap">
-                @php $gallery = array_slice($photos, 1); @endphp
-                <div class="range-profile">
+                @php
+                    $gallery = array_slice($photos, 1);
+                    $mapSrc = $venue->logoUrl() ? null : $venue->mapEmbedUrl();
+                @endphp
+                <div @class(['range-profile', 'has-map' => $mapSrc !== null])>
                     <div>
                 @if ($gallery !== [])
                     <div class="range-photos">
@@ -118,6 +121,15 @@
                         <div class="supplier-logo-card range-mark">
                             <img src="{{ $venue->logoUrl() }}" alt="{{ $venue->name }} logo">
                         </div>
+                    @elseif ($mapSrc !== null)
+                        <div class="match-map range-mark range-map" data-test="range-map">
+                            <iframe
+                                title="Map of {{ $venue->name }}"
+                                src="{{ $mapSrc }}"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                            ></iframe>
+                        </div>
                     @elseif ($photos === [])
                         <div class="supplier-logo-card range-mark">
                             <span class="supplier-initials" aria-hidden="true">{{ $venue->initials() }}</span>
@@ -128,9 +140,10 @@
                     <div class="club-tags" style="margin-bottom:28px">
                         @foreach ($inferredDisciplines as $discipline)
                             @if ($discipline->is_published)
-                                <a class="tag" href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a>
                                 @if ($venue->province)
-                                    <a class="tag" href="{{ route('disciplines.province', [$discipline->slug, $venue->province->urlSlug()]) }}">{{ $discipline->name }} in {{ $venue->province->getLabel() }}</a>
+                                    <a class="tag" href="{{ route('disciplines.province', [$discipline->slug, $venue->province->urlSlug()]) }}" aria-label="{{ $discipline->name }} in {{ $venue->province->getLabel() }}">{{ $discipline->name }}</a>
+                                @else
+                                    <a class="tag" href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a>
                                 @endif
                             @endif
                         @endforeach

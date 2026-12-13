@@ -47,9 +47,8 @@ SplashScreen.preventAutoHideAsync().catch(() => {
  * fire-and-forget, and the fallbacks in `push/register.ts` already
  * swallow Expo Go limitations.
  *
- * The nav shape here is deliberately minimal for Phase 1 bootstrap;
- * the proper Stack-in-Tabs restructure per BUILD_SPEC §3.1 is the
- * next Phase 1 todo (p1_nav).
+ * Nav shape per BUILD_SPEC §3.1: (tabs) holds a Stack per tab so
+ * pushed screens keep the tab bar; Sign in presents as a modal.
  */
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -123,8 +122,10 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ title: 'Sign in' }} />
-        <Stack.Screen name="matches/[slug]" options={{ title: 'Match' }} />
+        <Stack.Screen
+          name="login"
+          options={{ title: 'Sign in', presentation: 'modal', headerShown: false }}
+        />
       </Stack>
     </>
   );

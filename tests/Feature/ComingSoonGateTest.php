@@ -152,7 +152,7 @@ it('renders the coming-soon page for guests', function () {
     $this->get('/coming-soon')
         ->assertOk()
         ->assertSee('national register of')
-        ->assertSee('Log in');
+        ->assertSee('Sign in');
 });
 
 // ---- Post-login redirect while gated --------------------------------

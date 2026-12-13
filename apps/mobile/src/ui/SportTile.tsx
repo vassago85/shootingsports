@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, radius } from '@/theme';
 
@@ -15,14 +15,19 @@ type Props = {
    * tiles outside a group.
    */
   showFamilyLabel?: boolean;
+  /**
+   * Discipline photo from the API (`photo_url`). Drawn under a forest
+   * tint so the name and count keep their contrast. Ignored on muted
+   * tiles, which stay quiet on purpose.
+   */
+  photoUrl?: string | null;
 };
 
 /**
- * Sport tile for M4l — grouped under Rifle, Handgun, Shotgun, Airgun,
- * Multi headers in a 2-column grid. Each tile shows the discipline
- * name on top and a mono "N UPCOMING" count below (or "NO UPCOMING"
- * when the discipline has nothing scheduled, with a muted colour
- * ramp to send tiles with upcoming matches to the top of the page).
+ * Sport tile — the discipline name on top and a mono "N UPCOMING"
+ * count below (or "NO UPCOMING" when the discipline has nothing
+ * scheduled, with a muted colour ramp so tiles with upcoming matches
+ * stand out).
  *
  * Tapping deep-links to Calendar scoped to that discipline. The spec
  * also lists an R3 sport page (Articles + Magazine covers) as a
@@ -35,25 +40,14 @@ export default function SportTile({
   upcomingCount,
   onPress,
   showFamilyLabel = true,
+  photoUrl = null,
 }: Props) {
   const isMuted = upcomingCount === 0;
   const countLabel = isMuted ? 'NO UPCOMING' : `${upcomingCount} UPCOMING`;
+  const showPhoto = !isMuted && typeof photoUrl === 'string' && photoUrl.length > 0;
 
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={
-        isMuted
-          ? `${name}, no upcoming matches`
-          : `${name}, ${upcomingCount} upcoming`
-      }
-      style={({ pressed }) => [
-        styles.tile,
-        isMuted && styles.tileMuted,
-        pressed && styles.pressed,
-      ]}
-    >
+  const body = (
+    <>
       <Text
         style={[styles.name, isMuted && styles.nameMuted]}
         numberOfLines={2}
@@ -70,6 +64,38 @@ export default function SportTile({
           </View>
         )}
       </View>
+    </>
+  );
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={
+        isMuted
+          ? `${name}, no upcoming matches`
+          : `${name}, ${upcomingCount} upcoming`
+      }
+      style={({ pressed }) => [
+        styles.tile,
+        isMuted && styles.tileMuted,
+        pressed && styles.pressed,
+      ]}
+    >
+      {showPhoto ? (
+        <ImageBackground
+          source={{ uri: photoUrl as string }}
+          style={styles.photo}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+          testID="sport-tile-photo"
+        >
+          <View style={styles.photoTint} pointerEvents="none" />
+          <View style={styles.inner}>{body}</View>
+        </ImageBackground>
+      ) : (
+        <View style={styles.inner}>{body}</View>
+      )}
     </Pressable>
   );
 }
@@ -78,9 +104,21 @@ const styles = StyleSheet.create({
   tile: {
     flex: 1,
     minHeight: 118,
-    padding: 14,
     borderRadius: radius.card,
     backgroundColor: colors.forest,
+    overflow: 'hidden',
+  },
+  photo: {
+    flex: 1,
+  },
+  photoTint: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: colors.forest,
+    opacity: 0.55,
+  },
+  inner: {
+    flex: 1,
+    padding: 14,
     justifyContent: 'space-between',
   },
   // Dark-but-dimmed card for disciplines with nothing on the

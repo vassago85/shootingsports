@@ -5,6 +5,8 @@ namespace App\Livewire;
 use App\Models\User;
 use App\Services\Paystack\PaystackClient;
 use App\Services\StartProTrial;
+use App\Support\ProFeatures;
+use App\Support\ProWaitlist;
 use Livewire\Component;
 use RuntimeException;
 
@@ -27,6 +29,8 @@ use RuntimeException;
 class Upgrade extends Component
 {
     public string $selected = 'monthly';
+
+    public bool $joinedWaitlist = false;
 
     public function mount(): void
     {
@@ -62,6 +66,15 @@ class Upgrade extends Component
      */
     public function annualOffered(): bool
     {
+        return self::annualIsOffered();
+    }
+
+    /**
+     * Shared with /me, the upgrade prompt and the sales-open email so
+     * no surface advertises an annual price Paystack cannot charge.
+     */
+    public static function annualIsOffered(): bool
+    {
         $amount = config('plans.pricing.annual.amount_cents');
 
         return (bool) config('plans.annual_offered', false)
@@ -88,8 +101,6 @@ class Upgrade extends Component
         }
 
         if (! config('plans.pro_enabled')) {
-            session()->flash('status', 'Pro is on hold.');
-
             return;
         }
 
@@ -118,8 +129,6 @@ class Upgrade extends Component
         }
 
         if (! config('plans.pro_enabled')) {
-            session()->flash('status', 'Pro is on hold.');
-
             return;
         }
 
@@ -157,6 +166,26 @@ class Upgrade extends Component
     }
 
     /**
+     * Waitlist sign-up for when Pro cannot be bought yet, either
+     * because sales are closed or Paystack is not configured.
+     */
+    public function joinWaitlist(): void
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User || $user->isPro()) {
+            return;
+        }
+
+        if (config('plans.pro_enabled') && $this->paystackReady()) {
+            return;
+        }
+
+        ProWaitlist::join($user, 'upgrade_page');
+        $this->joinedWaitlist = true;
+    }
+
+    /**
      * True when at least the monthly Paystack plan is configured.
      * Annual is optional; the UI hides the annual card when it is
      * unpriced instead of refusing the whole checkout.
@@ -180,6 +209,8 @@ class Upgrade extends Component
             'proEnabled' => (bool) config('plans.pro_enabled'),
             'trialEligible' => StartProTrial::isEligible($user),
             'trialDays' => StartProTrial::TRIAL_DAYS,
+            'proFeatures' => ProFeatures::for($user),
+            'onWaitlist' => $this->joinedWaitlist || ProWaitlist::includes($user),
         ])->layout('components.layouts.public', ['title' => 'Upgrade to Pro']);
     }
 }

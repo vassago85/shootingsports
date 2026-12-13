@@ -45,6 +45,7 @@ return [
         // dedicated-status renewal PDFs.
         'attended_events_slots' => 3,
         'saved_events' => 3,
+        'dedicated_tracker' => false,
     ],
 
     Plan::Pro->value => [
@@ -55,6 +56,7 @@ return [
         'household_profiles' => 4,
         'attended_events_slots' => null,
         'saved_events' => null,
+        'dedicated_tracker' => true,
     ],
 
     /*
@@ -65,7 +67,7 @@ return [
     | Numbers are the single source of truth for BOTH:
     |   - what we display in the UI, and
     |   - what we create in Paystack when `php artisan paystack:setup-plans`
-    |     runs (as ZAR cents — 29900 = R299.00).
+    |     runs (as ZAR cents — 45000 = R450.00).
     |
     | If either value changes, re-run the setup command so the Paystack
     | plans stay in sync. Existing subscribers keep their old price until
@@ -75,17 +77,13 @@ return [
     */
     'pricing' => [
         /*
-        | Annual is intentionally unpriced. The commercial model
-        | currently sells shooter Pro as a monthly subscription only;
-        | the key is kept so Paystack plan setup and the webhook
-        | handlers do not have to change shape when an annual price is
-        | agreed. UI helpers (see `annualOffered()` below) hide the
-        | annual card while `amount_cents` is null.
+        | The annual card only shows once `annual_offered` is true AND
+        | PAYSTACK_PLAN_ANNUAL is set (see Upgrade::annualOffered()).
         */
         'annual' => [
-            'amount_cents' => null,
-            'display' => null,
-            'summary' => null,
+            'amount_cents' => 45000,
+            'display' => 'R450 / year',
+            'summary' => 'Two months free versus monthly',
         ],
         'monthly' => [
             'amount_cents' => 4500,
@@ -100,5 +98,5 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'annual_offered' => false,
+    'annual_offered' => true,
 ];

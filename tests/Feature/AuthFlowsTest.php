@@ -32,7 +32,7 @@ beforeEach(function () {
 it('renders the public login page for guests', function () {
     $this->get('/login')
         ->assertOk()
-        ->assertSee('Log in')
+        ->assertSee('Sign in')
         ->assertSee('Create an account')
         ->assertSee('wire:model.blur="email"', false)
         ->assertSee('wire:model.blur="password"', false)
@@ -244,7 +244,7 @@ it('ticking both MD and supplier stores both intents and routes the user through
 
 // ---- Login redirects follow role ----------------------------------
 
-it('logs in a shooter and redirects them to /my-calendar', function () {
+it('signs in a shooter and redirects them to /me', function () {
     User::factory()->create([
         'email' => 'sam@example.test',
         'password' => Hash::make('longenoughpassword'),
@@ -254,7 +254,7 @@ it('logs in a shooter and redirects them to /my-calendar', function () {
         ->set('email', 'sam@example.test')
         ->set('password', 'longenoughpassword')
         ->call('authenticate')
-        ->assertRedirect(route('my-calendar'));
+        ->assertRedirect(route('me'));
 });
 
 it('logs in a match director and redirects them to /desk', function () {
@@ -335,7 +335,7 @@ it('soft-redirects a plain shooter from /admin to their default home', function 
 
     $this->actingAs($shooter)
         ->get('/admin')
-        ->assertRedirect(route('my-calendar'))
+        ->assertRedirect(route('me'))
         ->assertSessionHas('status', 'The admin area is staff only.');
 });
 

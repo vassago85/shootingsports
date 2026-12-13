@@ -162,8 +162,8 @@ it('renders the plain shooter /me with no Manage block', function () {
     $this->actingAs($shooter)
         ->get('/me')
         ->assertOk()
-        ->assertSee('Welcome back, Jane Shooter')
-        ->assertSee('My calendar')
+        ->assertSee('Jane Shooter')
+        ->assertSee('Saved matches')
         ->assertSee('My log')
         ->assertSee('My memberships')
         // Match the Manage heading element exactly so the meta

@@ -15,6 +15,7 @@ use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\HasVerification;
 use App\Observers\IndexNowObserver;
 use App\Support\Indexability;
+use App\Support\Initials;
 use App\Support\SocialLinks;
 use Carbon\CarbonImmutable;
 use Database\Factories\OrganisationFactory;
@@ -371,11 +372,7 @@ SVG;
 
     public function avatarInitials(): string
     {
-        $letters = collect(preg_split('/\s+/', trim((string) $this->name)) ?: [])
-            ->filter()
-            ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
-            ->take(2)
-            ->implode('');
+        $letters = Initials::from((string) $this->name);
 
         return $letters !== '' ? $letters : 'SS';
     }

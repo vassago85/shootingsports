@@ -1,6 +1,10 @@
 <div>
     <button type="button" class="btn ghost" wire:click="openForm">
         + Add a match
+        @if ($atLimit)
+            <x-pro-badge />
+            <span class="sr-only">Free shooting-log limit reached. Pro removes it.</span>
+        @endif
     </button>
 
     @if ($open)

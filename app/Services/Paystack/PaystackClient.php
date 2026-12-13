@@ -24,6 +24,7 @@ use RuntimeException;
  *   GET  /transaction/verify/:ref  https://paystack.com/docs/api/transaction/
  *   GET  /subscription/:code       https://paystack.com/docs/api/subscription/
  *   POST /subscription/disable     https://paystack.com/docs/api/subscription/
+ *   GET  /subscription/:code/manage/link  https://paystack.com/docs/api/subscription/
  *   POST /plan                     https://paystack.com/docs/api/plan/
  *   GET  /plan                     https://paystack.com/docs/api/plan/
  *   GET  /bank                     https://paystack.com/docs/api/miscellaneous/
@@ -181,6 +182,29 @@ class PaystackClient
             ->json();
 
         $this->ensureOk($response, 'disableSubscription');
+    }
+
+    /**
+     * One-time Paystack-hosted link where the subscriber can replace
+     * the card on file. Used after a failed renewal so the customer
+     * can fix billing without cancelling and re-subscribing.
+     */
+    public function subscriptionManageLink(string $subscriptionCode): string
+    {
+        $response = $this->request()
+            ->get($this->baseUrl.'/subscription/'.urlencode($subscriptionCode).'/manage/link')
+            ->throw()
+            ->json();
+
+        $this->ensureOk($response, 'subscriptionManageLink');
+
+        $link = (string) data_get($response, 'data.link', '');
+
+        if ($link === '') {
+            throw new RuntimeException('Paystack subscriptionManageLink returned no link.');
+        }
+
+        return $link;
     }
 
     /**

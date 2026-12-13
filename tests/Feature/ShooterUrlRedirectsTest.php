@@ -35,10 +35,10 @@ it('301s /my-log sub-URLs to /me/log sub-URLs', function () {
         ->assertRedirect('/me/log/print');
 });
 
-it('301s /settings/notifications to /me/settings', function () {
+it('301s /settings/notifications to /me/settings/notifications', function () {
     $this->get('/settings/notifications')
         ->assertStatus(301)
-        ->assertRedirect('/me/settings');
+        ->assertRedirect('/me/settings/notifications');
 });
 
 it('resolves the my-calendar route name to /me/calendar', function () {
@@ -49,8 +49,8 @@ it('resolves the my-log route name to /me/log', function () {
     expect(route('my-log', [], false))->toBe('/me/log');
 });
 
-it('resolves the settings.notifications route name to /me/settings', function () {
-    expect(route('settings.notifications', [], false))->toBe('/me/settings');
+it('resolves the settings.notifications route name to /me/settings/notifications', function () {
+    expect(route('settings.notifications', [], false))->toBe('/me/settings/notifications');
 });
 
 it('serves the shooter calendar at the new URL', function () {
@@ -67,6 +67,6 @@ it('serves the shooter log at the new URL', function () {
 
 it('serves the notification preferences at the new URL', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/me/settings')
+        ->get('/me/settings/notifications')
         ->assertOk();
 });

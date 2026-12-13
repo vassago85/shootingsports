@@ -3,6 +3,7 @@
 namespace App\Services\Paystack;
 
 use App\Enums\Plan;
+use App\Enums\SubscriptionSource;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
@@ -39,6 +40,7 @@ class SubscriptionApplier
 
         $user->forceFill([
             'plan' => Plan::Pro,
+            'subscription_source' => SubscriptionSource::Paystack->value,
             'plan_billing_cycle' => $cycle,
             // First charge starts the entitlement window at paid_at.
             'plan_expires_at' => $this->addCycle($paidAt, $cycle),
@@ -64,6 +66,7 @@ class SubscriptionApplier
 
         $user->forceFill([
             'plan' => Plan::Pro,
+            'subscription_source' => SubscriptionSource::Paystack->value,
             'plan_billing_cycle' => $cycle,
             'plan_expires_at' => $this->addCycle($base, $cycle),
             // Renewal wipes any prior "cancelled" state — the customer
@@ -98,6 +101,7 @@ class SubscriptionApplier
 
         $user->forceFill([
             'plan' => Plan::Pro,
+            'subscription_source' => $user->subscription_source ?? SubscriptionSource::Manual->value,
             'plan_billing_cycle' => null,
             'plan_expires_at' => $base->copy()->addMonths($months),
             'plan_cancelled_at' => null,

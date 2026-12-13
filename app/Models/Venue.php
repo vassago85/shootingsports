@@ -17,6 +17,7 @@ use App\Models\Concerns\HasVerification;
 use App\Observers\IndexNowObserver;
 use App\Support\Geo;
 use App\Support\Indexability;
+use App\Support\Initials;
 use App\Support\VenueNames;
 use Database\Factories\VenueFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -112,11 +113,7 @@ class Venue extends Model
 
     public function initials(): string
     {
-        return collect(preg_split('/\s+/', trim($this->name)) ?: [])
-            ->filter()
-            ->take(2)
-            ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
-            ->implode('');
+        return Initials::from((string) $this->name);
     }
 
     /**
@@ -256,6 +253,20 @@ class Venue extends Model
             ->implode(', ');
 
         return 'https://www.google.com/maps/search/?api=1&query='.urlencode($query);
+    }
+
+    /**
+     * Keyless Google Maps embed for the venue pin. Null when the
+     * coordinates are missing or fall outside South Africa.
+     */
+    public function mapEmbedUrl(): ?string
+    {
+        if ($this->lat === null || $this->lng === null
+            || ! Geo::isInsideSouthAfrica((float) $this->lat, (float) $this->lng)) {
+            return null;
+        }
+
+        return 'https://maps.google.com/maps?q='.rawurlencode((float) $this->lat.','.(float) $this->lng).'&z=14&output=embed';
     }
 
     public function schemaId(): string

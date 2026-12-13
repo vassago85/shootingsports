@@ -10,6 +10,8 @@
                 <p>Add matches from the public calendar. Subscribe once and they land on your phone calendar when you add or remove them.</p>
             </div>
         </section>
+
+        <x-me-subnav current="calendar" />
         <section class="block">
             <div class="wrap">
                 {{-- Post-signup / persistent flash for match director
@@ -55,6 +57,10 @@
                         {{ $savedCount }} saved
                     @else
                         {{ $savedCount }} of {{ $savedLimit }} saved
+                        @if ($savedCount >= $savedLimit)
+                            · Limit reached <x-pro-badge />
+                            <a href="{{ route('upgrade') }}">Pro removes the limit</a>
+                        @endif
                     @endif
                 </p>
 

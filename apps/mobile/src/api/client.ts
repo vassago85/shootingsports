@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-import { getAuthToken } from '@/auth/store';
+import { clearAuthToken, getAuthToken } from '@/auth/store';
 
 const NATIVE_DEV_BASE_URL = 'http://127.0.0.1:8000';
 
@@ -74,10 +74,12 @@ export async function apiFetch<T>(path: string, init: RequestInitJson = {}): Pro
     headers['Content-Type'] = 'application/json';
   }
 
+  let sentToken = false;
   if (needsAuth) {
     const token = await getAuthToken();
     if (token) {
       headers.Authorization = `Bearer ${token}`;
+      sentToken = true;
     }
   }
 
@@ -110,6 +112,11 @@ export async function apiFetch<T>(path: string, init: RequestInitJson = {}): Pro
   const parsed: unknown = raw.length > 0 ? safeJsonParse(raw) : undefined;
 
   if (!response.ok) {
+    // A rejected token is dead: drop it so every screen falls back to
+    // the signed-out state (M5a) instead of retrying with it forever.
+    if (response.status === 401 && sentToken) {
+      await clearAuthToken();
+    }
     throw new ApiError(response.status, friendlyErrorMessage(response.status, path, parsed), parsed);
   }
 
@@ -144,7 +151,7 @@ function friendlyErrorMessage(status: number, path: string, body: unknown): stri
 
   switch (status) {
     case 401:
-      return 'You need to log in again.';
+      return 'Your session has ended. Sign in again.';
     case 403:
       return 'You are not allowed to do that.';
     case 404:

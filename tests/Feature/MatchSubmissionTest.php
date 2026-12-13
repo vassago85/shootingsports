@@ -250,7 +250,7 @@ it('sends a pending director to the match form after they confirm their email', 
         ->assertRedirect(route('events.submit').'?verified=1');
 });
 
-it('sends a shooter to their calendar after they confirm their email', function () {
+it('sends a shooter to their home after they confirm their email', function () {
     $user = User::factory()->unverified()->create();
 
     $url = URL::temporarySignedRoute(
@@ -261,7 +261,7 @@ it('sends a shooter to their calendar after they confirm their email', function 
 
     $this->actingAs($user)
         ->get($url)
-        ->assertRedirect(route('my-calendar', ['verified' => 1]));
+        ->assertRedirect(route('me', ['verified' => 1]));
 });
 
 it('opens signup with the match director box ticked from List an event', function () {

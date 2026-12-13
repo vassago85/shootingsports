@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { logout } from '@/api/auth';
+import { ApiError } from '@/api/client';
 import { EventCard } from '@/api/events';
 import { CapabilityCard as CapabilityCardPayload, fetchCapabilities, fetchMe, MeProfile } from '@/api/me';
 import { listSavedEvents, unsaveEvent } from '@/api/saved-events';
@@ -18,6 +19,7 @@ import {
   MatchCard,
   PlanPill,
   PrimaryButton,
+  ProFeatureList,
   ProPaywall,
   SectionTitle,
   Spinner,
@@ -51,7 +53,6 @@ import {
  *
  * Spec open questions (§8) still unresolved and reflected in copy:
  *   - §8.1 CapabilityCard item contents  → rendered generically from payload
- *   - §8.2 Pro price + Free limits lifted → upsell copy stays generic
  *   - §8.5 Desk hand-off session carry   → opens in in-app browser; user may
  *                                          need to sign in on first open
  */
@@ -102,6 +103,14 @@ export default function MeScreen() {
 
       setSaved(await listSavedEvents());
     } catch (err) {
+      // apiFetch already cleared the dead token; show M5a, not an error.
+      if (err instanceof ApiError && err.status === 401) {
+        setSignedIn(false);
+        setMe(null);
+        setCards([]);
+        setSaved([]);
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Could not load your home.');
     } finally {
       setLoading(false);
@@ -137,7 +146,7 @@ export default function MeScreen() {
 
   const openMatch = useCallback(
     (slug: string) =>
-      router.push({ pathname: '/matches/[slug]', params: { slug, from: 'me' } }),
+      router.push({ pathname: '/me/match/[slug]', params: { slug } }),
     [router],
   );
 
@@ -173,7 +182,7 @@ export default function MeScreen() {
   if (error !== null && me === null) {
     return (
       <View style={styles.centerStage}>
-        <ErrorRow>Couldn't load your home. Pull to retry, or try again.</ErrorRow>
+        <ErrorRow>Couldn't load your home. Pull to retry.</ErrorRow>
         <View style={styles.stageAction}>
           <GhostButton
             label="Try again"
@@ -278,6 +287,15 @@ export default function MeScreen() {
          * via Paystack / admin). Falls back to a plain website link
          * when the SDK is unavailable (web, Expo Go, kill-switched).
          */}
+        {/* Trial (and Pro with no billing source) has no paywall card,
+         * so list what the plan includes here instead. */}
+        {me !== null && me.is_pro && me.subscription.source === null && (
+          <View style={styles.section}>
+            <SectionTitle>{me.on_trial ? 'Your Pro trial includes' : 'Your Pro features'}</SectionTitle>
+            <ProFeatureList features={me.pro_features} owned />
+          </View>
+        )}
+
         {me !== null && (
           <ProPaywall
             me={me}

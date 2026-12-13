@@ -76,6 +76,19 @@ function makeMe(overrides: Omit<Partial<MeProfile>, 'subscription'> & {
     },
     usage: { follows: 0, saved_searches: 0, attended_events_slots: 0 },
     remaining: { follows: 3, saved_searches: 1, attended_events_slots: 3 },
+    pro_features: [
+      {
+        key: 'saved_events',
+        label: 'Saved matches',
+        pro_summary: 'Unlimited saved matches',
+        free: '3',
+        pro: 'Unlimited',
+        used: 1,
+        limit: 3,
+        at_limit: false,
+        every_plan: false,
+      },
+    ],
     email_prefs: { marketing: false, match_alerts: false, weekly_digest: false, product_updates: false },
     ...meOverrides,
   };
@@ -117,6 +130,17 @@ describe('ProPaywall — Free user', () => {
     await waitFor(() => {
       expect(screen.getByText('Open Pro on the website')).toBeTruthy();
     });
+  });
+
+  it('shows what Pro adds next to the Free usage', async () => {
+    configurePurchases.mockResolvedValue({ ok: false, reason: 'disabled' });
+
+    await render(<ProPaywall me={makeMe()} onEntitlementChanged={jest.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Free: 1 of 3 used')).toBeTruthy();
+    });
+    expect(screen.getByText('Pro: Unlimited')).toBeTruthy();
   });
 
   it('shows the Subscribe + Restore buttons when the SDK returns an offering', async () => {
@@ -170,6 +194,7 @@ describe('ProPaywall — Pro user', () => {
     );
 
     expect(screen.getByText('Manage on the App Store')).toBeTruthy();
+    expect(screen.getByText('Unlimited saved matches')).toBeTruthy();
     // No price, no Subscribe — we must not offer to re-sell them
     // Pro they already have.
     expect(screen.queryByText(/Subscribe/)).toBeNull();

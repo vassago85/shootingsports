@@ -25,12 +25,17 @@ class EventDisciplineSelect
     }
 
     /**
+     * Every discipline staff can tag a match with. Unpublished rows are
+     * included because importers (SAPRF's `prs`, 22 LR ELR) legitimately
+     * attach them — if we hid them, their chips would render as the raw
+     * id and the field would reject a resave. Public pages still roll
+     * unpublished children up to their published parent elsewhere.
+     *
      * @return array<string, array<int, string>>
      */
     public static function groupedOptions(): array
     {
         return Discipline::query()
-            ->where('is_published', true)
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get()

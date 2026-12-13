@@ -14,6 +14,7 @@ import { colors, fonts } from '@/theme';
 
 import GhostButton from './GhostButton';
 import PrimaryButton from './PrimaryButton';
+import ProFeatureList from './ProFeatureList';
 
 /**
  * Pro paywall, M5 §3.2.
@@ -121,6 +122,7 @@ export default function ProPaywall({ me, onEntitlementChanged }: Props): React.J
           Billed through {source === 'ios' ? 'the App Store' : 'Google Play'}. You can
           cancel or change payment method from your store account.
         </Text>
+        <ProFeatureList features={me.pro_features} owned onForest />
         <PrimaryButton
           label={`Manage on ${source === 'ios' ? 'the App Store' : 'Google Play'}`}
           onPress={() => {
@@ -149,6 +151,7 @@ export default function ProPaywall({ me, onEntitlementChanged }: Props): React.J
           Your subscription is managed on shootingsports.co.za. Open the website
           to change your plan or cancel.
         </Text>
+        <ProFeatureList features={me.pro_features} owned onForest />
         <GhostButton
           label="Open on the website"
           onPress={() => {
@@ -226,6 +229,7 @@ export default function ProPaywall({ me, onEntitlementChanged }: Props): React.J
           Pro lifts the Free plan limits. Open shootingsports.co.za to see the
           current plans.
         </Text>
+        <ProFeatureList features={me.pro_features} onForest />
         <PrimaryButton
           label="Open Pro on the website"
           onPress={() => {
@@ -248,6 +252,7 @@ export default function ProPaywall({ me, onEntitlementChanged }: Props): React.J
         Pro lifts the Free plan limits. {offering.priceString} {offering.periodLabel},
         cancel anytime from {Platform.OS === 'ios' ? 'the App Store' : 'Google Play'}.
       </Text>
+      <ProFeatureList features={me.pro_features} onForest />
       <PrimaryButton
         label={busy ? 'Working…' : `Subscribe — ${offering.priceString} ${offering.periodLabel}`}
         onPress={() => {

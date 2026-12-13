@@ -363,6 +363,36 @@ function hubFixture(): array
     return [$discipline, $sooner];
 }
 
+it('names a repeating series once in the hub intro and caps the upcoming list at ten', function () {
+    [$discipline, $sooner] = hubFixture();
+
+    foreach (range(1, 11) as $week) {
+        $repeat = Event::factory()->confirmed()->create([
+            'title' => 'Sooner Hub Match',
+            'host_organisation_id' => $sooner->host_organisation_id,
+            'venue_id' => $sooner->venue_id,
+            'starts_at' => Carbon::parse('2026-11-01 09:00:00', 'Africa/Johannesburg')->addWeeks($week),
+        ]);
+        $repeat->syncDisciplines([$discipline->id], $discipline->id);
+    }
+
+    $html = $this->get(route('disciplines.show', $discipline->slug))->assertOk()->getContent();
+
+    expect(substr_count($html, 'Sooner Hub Match is at'))->toBe(1)
+        ->and($html)->toContain('There are 13 upcoming Precision Rifle matches in South Africa.')
+        ->and(substr_count($html, 'class="match-row"'))->toBe(10)
+        ->and($html)->toContain('See all 13 Precision Rifle matches in the calendar');
+});
+
+it('falls back to the tile photo for the sport header when no image is uploaded', function () {
+    $trap = Discipline::factory()->create(['slug' => 'trap', 'name' => 'Trap', 'is_published' => true, 'image_path' => null]);
+
+    $this->get(route('disciplines.show', $trap->slug))
+        ->assertOk()
+        ->assertSee('dhero has-photo', false)
+        ->assertSee(asset($trap->tilePhoto()), false);
+});
+
 function hubJsonLd(string $html): array
 {
     preg_match('/<script type="application\/ld\+json">(.*?)<\/script>/s', $html, $matches);

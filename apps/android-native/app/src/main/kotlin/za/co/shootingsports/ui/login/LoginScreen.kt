@@ -55,7 +55,7 @@ import za.co.shootingsports.ui.util.openUrl
  * Copy is spec-mandated: "Signed-in shooters save matches, follow
  * sports, and manage their clubs or business."
  */
-private const val PASSWORD_RESET_URL = "https://shootingsports.co.za/password/reset"
+private const val PASSWORD_RESET_URL = "https://shootingsports.co.za/forgot-password"
 private const val REGISTER_URL = "https://shootingsports.co.za/register"
 
 @Composable

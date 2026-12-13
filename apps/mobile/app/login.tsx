@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useRef, useState, type ElementRef } from 'react';
 import {
@@ -12,9 +12,11 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { login } from '@/api/auth';
 import { ApiError } from '@/api/client';
+import { saveEvent } from '@/api/saved-events';
 import { registerForPushNotifications } from '@/push/register';
 import { colors, fonts, radius, size } from '@/theme';
 import { ErrorRow, HeroBand, PrimaryButton } from '@/ui';
@@ -41,12 +43,13 @@ import { ErrorRow, HeroBand, PrimaryButton } from '@/ui';
  * `expo-web-browser` presents SFSafariViewController on iOS and Custom
  * Tabs on Android. Password managers work; cookies carry back.
  *
- * Full modal presentation of this screen per spec §3.1 is part of the
- * nav restructure (p1_nav); for now it's a stack screen with the
- * system header hidden so HeroBand owns the top.
+ * Presented as a modal (root `_layout.tsx`) with a close button. On
+ * success it dismisses back to the tab the shooter came from, falling
+ * back to Me. A `saveEventId` param (set by match detail when a guest
+ * taps Save) is saved before dismissing.
  */
 
-const PASSWORD_RESET_URL = 'https://shootingsports.co.za/password/reset';
+const PASSWORD_RESET_URL = 'https://shootingsports.co.za/forgot-password';
 const REGISTER_URL = 'https://shootingsports.co.za/register';
 
 type ErrorKind = 'invalid' | 'network' | null;
@@ -84,6 +87,8 @@ function deviceLabel(): string {
 
 export default function LoginScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { saveEventId } = useLocalSearchParams<{ saveEventId?: string }>();
   // RN 0.88 split the TextInput value and type — the ref instance type is
   // extracted from the component via ElementRef so native methods like
   // focus() stay available.
@@ -112,10 +117,15 @@ export default function LoginScreen() {
       // Best-effort push registration once we have a token. No-ops in
       // Expo Go — see src/push/register.ts for why.
       void registerForPushNotifications().catch(() => null);
-      // Land back on Me — that's where "Sign in to see your home" sent
-      // the user from, and it has the saved matches list the shooter
-      // was most likely trying to reach.
-      router.replace('/me');
+
+      const pendingSaveId = Number(saveEventId);
+      if (Number.isInteger(pendingSaveId) && pendingSaveId > 0) {
+        // Best effort: match detail re-reads saved state on focus, so
+        // a failure here just leaves the Save button for another tap.
+        await saveEvent(pendingSaveId).catch(() => null);
+      }
+
+      dismiss();
     } catch (err) {
       const kind = classify(err);
       setErrorKind(kind);
@@ -129,6 +139,14 @@ export default function LoginScreen() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function dismiss() {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace('/me');
   }
 
   function openResetLink() {
@@ -152,6 +170,14 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <HeroBand eyebrow="Welcome" title="Sign in" />
+          <Pressable
+            onPress={dismiss}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            style={[styles.closeBtn, { top: insets.top + 4 }]}
+          >
+            <Ionicons name="close" size={26} color={colors.onForest} />
+          </Pressable>
 
           <View style={styles.body}>
             <Text style={styles.lead}>
@@ -312,6 +338,15 @@ const styles = StyleSheet.create({
   },
 
   submit: { marginTop: 8 },
+
+  closeBtn: {
+    position: 'absolute',
+    right: 8,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
   /* Forgot password — tertiary text link below Sign In so the
    * primary action keeps the user's visual focus. */

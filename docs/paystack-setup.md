@@ -1,14 +1,28 @@
 # Paystack setup (server)
 
-The app runs Paystack subscriptions with two plans:
+The app runs four kinds of Paystack payment:
 
-- **Pro (Annual)** — R299 / year
-- **Pro (Monthly)** — R29 / month
+- **Shooter Pro** subscriptions (`config/plans.php`):
+  - **Pro (Annual)** — R450 / year
+  - **Pro (Monthly)** — R45 / month
+- **Club plan** subscriptions (`config/club-plans.php`, `CLUB_PLANS_ENABLED`).
+- **Split payments** for match entries and club membership invoices,
+  paid straight into each club's Paystack subaccount. The platform
+  fee is 0 (`PAYSTACK_PLATFORM_FEE_CENTS`). A club can only take
+  online payments once its payout account on `/desk` is **Active**.
+- **Once-off event unlock** (`config/platform-fees.php`,
+  `EVENT_PLATFORM_FEE_ENABLED`).
 
-Both plans auto-renew. Users pick one at `/upgrade`, get sent to
+Pro plans auto-renew. Users pick one at `/upgrade`, get sent to
 Paystack Checkout, and land on `/paystack/callback` on success.
 Renewals, cancellations, and failed cards arrive as webhooks at
-`/paystack/webhook`.
+`/paystack/webhook`. A failed renewal emails the subscriber
+(`ProRenewalFailed`) with an "Update card" link to `/me/billing`,
+which opens Paystack's hosted card-update page. Pro stays live until
+`plan_expires_at`, so Paystack's own retries can still recover it.
+
+Subscribers manage Pro from `/me/settings` (plan card: Update card,
+Cancel Pro).
 
 Everything is wired via config — nothing hardcoded — so switching from
 test to live is an `.env` swap plus a plan-code refresh.
@@ -38,9 +52,20 @@ PAYSTACK_CURRENCY=ZAR
 # Filled in step 2 below:
 PAYSTACK_PLAN_ANNUAL=
 PAYSTACK_PLAN_MONTHLY=
+PAYSTACK_CLUB_PLAN_ANNUAL=
+PAYSTACK_CLUB_PLAN_MONTHLY=
+# Sales switches, turn on when ready:
+PRO_FEATURES=true
+CLUB_PLANS_ENABLED=true
+EVENT_PLATFORM_FEE_ENABLED=true
 ```
 
-## 2. Create the two plans
+In the Paystack dashboard webhook settings, make sure these events are
+enabled: `charge.success`, `subscription.create`,
+`subscription.disable`, `subscription.not_renew`,
+`invoice.payment_failed`.
+
+## 2. Create the plans
 
 Run the idempotent setup command inside the app container:
 
@@ -58,7 +83,7 @@ It will:
   `pricing.monthly.amount_cents`.
 - Print the `PLN_...` codes to paste into `.env`.
 
-Paste the two codes into `.env` and refresh config:
+Paste the codes into `.env` and refresh config:
 
 ```bash
 docker exec shootingsports-app php artisan config:cache
@@ -80,7 +105,7 @@ Flow:
 1. Sign in as a Free user.
 2. Go to `/upgrade`, pick a plan, hit "Continue to secure checkout".
 3. Complete the Paystack test payment.
-4. You land on `/my-calendar` with the "Welcome to Pro" flash.
+4. You land on `/me/calendar` with the "Welcome to Pro" flash.
 5. Confirm in the Filament admin (`/admin`) → Users → your record →
    the subscription section shows the SUB_ code, next billing date,
    and cycle.
@@ -119,7 +144,7 @@ Flow:
 
 **Cancel a subscription for a user**
 
-- Preferred: the user does it themselves from `/upgrade`.
+- Preferred: the user does it themselves from `/me/settings` (plan card).
 - Staff: from Filament → Users → open the record → check
   `paystack_subscription_code`, then cancel it from the Paystack
   dashboard (Customers → find → Subscriptions → Cancel). The

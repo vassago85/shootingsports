@@ -30,7 +30,7 @@
                     <div class="disc-grid">
                         @foreach ($active as $discipline)
                             @php $tilePhoto = $discipline->tilePhoto(); @endphp
-                            <a @class(['disc', 'has-photo' => filled($tilePhoto), 'is-mark' => $discipline->tilePhotoIsMark()]) href="{{ route('disciplines.show', $discipline->slug) }}">
+                            <a @class(['disc', 'has-photo' => filled($tilePhoto)]) href="{{ route('disciplines.show', $discipline->slug) }}">
                                 @if (filled($tilePhoto))
                                     <span class="disc-photo" style="--hero-image: url('{{ asset($tilePhoto) }}')" aria-hidden="true"></span>
                                 @endif
@@ -56,7 +56,7 @@
                         <div class="disc-grid" style="margin-top:1px">
                             @foreach ($reference as $discipline)
                             @php $tilePhoto = $discipline->tilePhoto(); @endphp
-                            <a @class(['disc', 'is-quiet', 'has-photo' => filled($tilePhoto), 'is-mark' => $discipline->tilePhotoIsMark()]) href="{{ route('disciplines.show', $discipline->slug) }}">
+                            <a @class(['disc', 'is-quiet', 'has-photo' => filled($tilePhoto)]) href="{{ route('disciplines.show', $discipline->slug) }}">
                                 @if (filled($tilePhoto))
                                     <span class="disc-photo" style="--hero-image: url('{{ asset($tilePhoto) }}')" aria-hidden="true"></span>
                                 @endif

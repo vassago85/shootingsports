@@ -60,20 +60,33 @@ it('previews the next saved matches inline on the My calendar card and counts up
     $response->assertSee('1 upcoming');
 });
 
-it('shows the inline Upgrade link and the Pro strip for Free shooters while Pro sales are open', function () {
+it('shows the Go Pro upsell with both prices for Free shooters while Pro sales are open', function () {
     config()->set('plans.pro_enabled', true);
+    config()->set('services.paystack.plan_codes.annual', 'PLN_annual');
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->get('/me');
 
     $response->assertOk();
-    $response->assertSee('class="me-upgrade-inline"', escape: false);
+    $response->assertSee('class="me-upsell"', escape: false);
+    $response->assertSee('Go Pro');
+    $response->assertSee('Pro lifts the Free plan limits.');
     $response->assertSee('Upgrade to Pro');
     $response->assertSee('R45 / month');
-    $response->assertDontSee('R299 / year');
-    $response->assertSee('Unlimited saved matches, unlimited follows and saved searches');
+    $response->assertSee('R450 / year');
     $response->assertDontSee('Join the waitlist');
     $response->assertDontSee('Pro is coming');
+});
+
+it('leaves the annual price off the upsell until its Paystack plan exists', function () {
+    config()->set('plans.pro_enabled', true);
+    config()->set('services.paystack.plan_codes.annual', null);
+
+    $this->actingAs(User::factory()->create())
+        ->get('/me')
+        ->assertOk()
+        ->assertSee('R45 / month')
+        ->assertDontSee('R450 / year');
 });
 
 it('swaps the Pro affordance to waitlist copy while Pro sales are closed', function () {
@@ -83,10 +96,9 @@ it('swaps the Pro affordance to waitlist copy while Pro sales are closed', funct
     $response = $this->actingAs($user)->get('/me');
 
     $response->assertOk();
-    // The inline affordance stays visible — hiding Pro entirely while
-    // sales are closed would strand the shooter without a path to the
-    // waitlist.
-    $response->assertSee('class="me-upgrade-inline"', escape: false);
+    // The upsell stays visible — hiding Pro entirely while sales are
+    // closed would strand the shooter without a path to the waitlist.
+    $response->assertSee('class="me-upsell"', escape: false);
     $response->assertSee('Pro is coming');
     $response->assertSee('Join the waitlist');
     $response->assertDontSee('Upgrade to Pro');
@@ -101,7 +113,7 @@ it('hides every Pro affordance from a Pro shooter regardless of sales state', fu
     $response = $this->actingAs($pro)->get('/me');
 
     $response->assertOk();
-    $response->assertDontSee('class="me-upgrade-inline"', escape: false);
+    $response->assertDontSee('class="me-upsell"', escape: false);
     $response->assertDontSee('Pro is coming');
     $response->assertDontSee('Pro removes the limits');
 });

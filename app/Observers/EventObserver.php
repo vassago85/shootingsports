@@ -69,7 +69,7 @@ class EventObserver
             return;
         }
 
-        // The once-off R1 500 unlock overrides the club subscription
+        // The once-off event unlock overrides the club subscription
         // check: the event has already paid for its own on-site
         // registration.
         if ($event->hasPlatformFeePaid()) {
@@ -87,7 +87,7 @@ class EventObserver
         }
 
         throw ValidationException::withMessages([
-            'entry_collection' => 'On-site entries are part of the club subscription, or the R1 500 once-off event fee for this event.',
+            'entry_collection' => 'On-site entries are part of the club subscription, or the '.config('platform-fees.pricing.once_off_event.display').' event fee for this event.',
         ]);
     }
 

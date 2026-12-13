@@ -340,7 +340,7 @@ export default function CalendarScreen() {
 
   const openMatch = useCallback(
     (slug: string) =>
-      router.push({ pathname: '/matches/[slug]', params: { slug, from: 'calendar' } }),
+      router.push({ pathname: '/calendar/match/[slug]', params: { slug } }),
     [router],
   );
 

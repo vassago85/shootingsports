@@ -47,7 +47,6 @@
                         <img src="{{ $provider->logoUrl() }}" alt="{{ $provider->name }} logo">
                     @else
                         <span class="supplier-initials" aria-hidden="true">{{ $provider->initials() }}</span>
-                        <span class="supplier-logo-hint">Business logo</span>
                     @endif
                 </div>
             </section>

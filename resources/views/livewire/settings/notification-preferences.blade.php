@@ -11,6 +11,8 @@
             </div>
         </section>
 
+        <x-me-subnav current="settings" />
+
         <section class="block">
             <div class="wrap" style="max-width:820px">
                 @if (session('status'))

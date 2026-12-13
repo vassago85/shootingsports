@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MembershipInvoicePaymentMethod;
+use App\Mail\ProRenewalFailed;
 use App\Models\Event;
 use App\Models\MembershipInvoice;
 use App\Models\Organisation;
@@ -19,6 +20,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -115,7 +117,7 @@ class PaystackController extends Controller
             return redirect('/upgrade')->with('status', 'We could not match that payment to your account. If your card was charged, contact us with the reference and we will sort it out.');
         }
 
-        $cycle = $this->cycleFromMetadata($verified) ?? 'annual';
+        $cycle = $this->cycleFromMetadata($verified) ?? 'monthly';
 
         $this->applier->applyInitialSubscription($user, $reference, $verified, $cycle);
 
@@ -456,13 +458,51 @@ class PaystackController extends Controller
      */
     private function onInvoicePaymentFailed(array $data): void
     {
-        // Grace-period behaviour is minimal for v1: log the event,
-        // leave the user on Pro until plan_expires_at rolls past.
-        // Paystack retries failed charges automatically for ~72 hours.
+        // Pro stays live until plan_expires_at rolls past; Paystack
+        // retries the charge on its own. We only tell the subscriber
+        // so they can update their card before the window closes.
         Log::info('Paystack invoice payment failed', [
             'reference' => data_get($data, 'reference'),
             'customer_email' => data_get($data, 'customer.email'),
         ]);
+
+        $subscriptionCode = (string) data_get($data, 'subscription.subscription_code', '');
+
+        if ($subscriptionCode !== '' && Organisation::query()->where('paystack_subscription_code', $subscriptionCode)->exists()) {
+            return;
+        }
+
+        $user = $this->resolveUser((string) data_get($data, 'customer.email', ''), $subscriptionCode);
+
+        if (! $user instanceof User || $user->paystack_subscription_code === null) {
+            return;
+        }
+
+        Mail::send(new ProRenewalFailed($user));
+    }
+
+    /**
+     * Send the subscriber to Paystack's hosted page to replace the
+     * card on file. Reached from /me/settings and the renewal-failed
+     * email.
+     */
+    public function updateCard(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $user instanceof User || $user->paystack_subscription_code === null) {
+            return redirect()->route('me.settings')->with('status', 'There is no card subscription on this account to update.');
+        }
+
+        try {
+            $link = $this->client->subscriptionManageLink($user->paystack_subscription_code);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('me.settings')->with('status', 'Could not open the card update page. Try again in a minute, or email us if it keeps failing.');
+        }
+
+        return redirect()->away($link);
     }
 
     /**

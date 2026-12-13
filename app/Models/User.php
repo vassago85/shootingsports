@@ -340,6 +340,34 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /**
+     * Status line under the plan pill on the shooter's own settings
+     * page. Null when the pill already says everything (Free).
+     */
+    public function accountStatusLabel(): ?string
+    {
+        return match (true) {
+            $this->hasActiveSubscription(), $this->isCancelling(), $this->isOnTrial() => $this->subscriptionStatusLabel(),
+            $this->isPro() => 'Active',
+            default => null,
+        };
+    }
+
+    /**
+     * Short PlanPill text shared by /me and /me/settings: "Free",
+     * "Pro", or "Trial · N days left".
+     */
+    public function planPillLabel(): string
+    {
+        if ($this->isOnTrial()) {
+            $days = $this->trialDaysRemaining();
+
+            return 'Trial · '.$days.' '.($days === 1 ? 'day' : 'days').' left';
+        }
+
+        return $this->isPro() ? 'Pro' : 'Free';
+    }
+
+    /**
      * True while the user is inside their 30-day no-CC Pro trial. A
      * trial is identified by pro_trial_started_at being set AND them
      * having no Paystack subscription code — once they add a card the
@@ -469,7 +497,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             $this->holdsAnyMemberManagingRole(),
             $this->isSupplier(),
             $this->hasDeskAccess() => '/desk',
-            default => '/me/calendar',
+            default => '/me',
         };
     }
 

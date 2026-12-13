@@ -2,10 +2,8 @@
 
 namespace App\Livewire;
 
-use App\Enums\EnquiryStatus;
-use App\Enums\EnquiryType;
-use App\Models\Enquiry;
 use App\Models\User;
+use App\Support\ProWaitlist;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -67,47 +65,7 @@ class UpgradePrompt extends Component
             return;
         }
 
-        // One waitlist enquiry per (user, trigger). A second tap on
-        // the same trigger merges the free-text answer if one is
-        // provided, rather than duplicating rows. The prompt says
-        // "Notify me" — noise-free demand signal is the point.
-        $enquiry = Enquiry::query()
-            ->where('type', EnquiryType::ProWaitlist->value)
-            ->where('user_id', $user->id)
-            ->whereJsonContains('context->trigger', $this->trigger)
-            ->first();
-
-        $context = [
-            'trigger' => $this->trigger,
-        ];
-
-        if (filled($this->answer)) {
-            $context['answer'] = $this->answer;
-        }
-
-        if ($enquiry) {
-            $existing = $enquiry->context ?? [];
-            // Preserve the earlier answer if the second tap left the
-            // field empty. Overwrite when the user actually typed.
-            if (filled($this->answer)) {
-                $existing['answer'] = $this->answer;
-            }
-            $existing['trigger'] = $this->trigger;
-            $enquiry->forceFill(['context' => $existing])->save();
-        } else {
-            Enquiry::create([
-                'type' => EnquiryType::ProWaitlist,
-                'user_id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'subject' => 'Pro waitlist: '.$this->trigger,
-                'body' => 'Signed up from the '.$this->trigger.' upgrade prompt.',
-                'context' => $context,
-                'status' => EnquiryStatus::New,
-                'ip_address' => request()->ip(),
-                'user_agent' => (string) request()->userAgent(),
-            ]);
-        }
+        ProWaitlist::join($user, $this->trigger, $this->answer);
 
         $this->submitted = true;
 
@@ -166,7 +124,7 @@ class UpgradePrompt extends Component
         };
 
         if (! config('plans.pro_enabled')) {
-            $copy['detail'] = 'That is the free limit for now. Pro is on hold.';
+            $copy['detail'] = 'That is the free limit for now. Pro is coming. Join the waitlist to hear first when it opens.';
         }
 
         return $copy;

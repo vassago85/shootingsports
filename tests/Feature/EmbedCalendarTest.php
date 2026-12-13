@@ -131,7 +131,6 @@ it('hides club admin tools from guests and from people who do not run that club'
     $this->get(route('clubs.show', $club->slug))
         ->assertOk()
         ->assertDontSee('For club administrators')
-        ->assertDontSee('Director login')
         ->assertDontSee('Sign in to embed this calendar on your own site')
         ->assertDontSee('WordPress URL')
         ->assertDontSee('embed/calendar?club=snippet-club', false);
@@ -188,7 +187,7 @@ it('shows club admin tools only to a match director or club admin of that club',
         ->assertSee('Copy')
         ->assertSee('Manage this club')
         ->assertSee($manageUrl, false)
-        ->assertDontSee('Director login')
+        ->assertDontSee('Sign in to embed this calendar on your own site')
         ->assertDontSee('embed/calendar?club=other-snippet-club', false);
 
     $this->actingAs($matchDirector)
@@ -234,7 +233,7 @@ it('keeps the claim link on an unclaimed club and still hides the embed', functi
         ->assertSee('This is my club')
         ->assertDontSee('WordPress URL')
         ->assertDontSee('embed/calendar?club=unclaimed-snippet-club', false)
-        ->assertDontSee('Director login');
+        ->assertDontSee('Sign in to embed this calendar on your own site');
 });
 
 it('shows range and federation embed tools only to the owner of that listing', function () {

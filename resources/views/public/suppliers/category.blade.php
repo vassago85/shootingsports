@@ -6,12 +6,16 @@
 >
     <main id="main" class="dir-page">
         <div class="wrap">
-            <header class="dir-hero is-copy">
+            @php $heroUrl = \App\Support\PageHeroes::url('industry'); @endphp
+            <header @class(['dir-hero', 'is-copy' => blank($heroUrl)])>
                 <div class="dir-hero-copy">
                     <p class="label"><a href="{{ route('suppliers.index') }}">Industry</a> / {{ $category->getLabel() }}</p>
                     <h1>{{ $category->getLabel() }}@if ($province) in {{ $province->getLabel() }}@endif</h1>
                     <p class="lede">{{ $providers->count() }} {{ \Illuminate\Support\Str::plural('business', $providers->count()) }} listed.</p>
                 </div>
+                @if (filled($heroUrl))
+                    <div class="dir-hero-art" style="--hero-image: url('{{ str_replace(['\\', "'"], ['/', ''], $heroUrl) }}'); background-position: center 42%" aria-hidden="true"></div>
+                @endif
             </header>
             <div class="filters">
                 <a href="{{ route('suppliers.category', $category->urlSlug()) }}" class="{{ $province === null ? 'on' : '' }}">All provinces</a>

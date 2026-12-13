@@ -43,7 +43,7 @@
                 @else
                     @if ($proEnabled)
                         <p class="label">
-                            Pro · {{ $pricing['monthly']['display'] ?? '' }}@if (config('plans.annual_offered') && ! empty($pricing['annual']['display'])) · {{ $pricing['annual']['display'] }}@endif
+                            Pro · {{ $pricing['monthly']['display'] ?? '' }}@if (\App\Livewire\Upgrade::annualIsOffered()) · {{ $pricing['annual']['display'] }}@endif
                         </p>
                     @else
                         <p class="label">Free limit</p>
@@ -53,7 +53,10 @@
 
                     @if (! $proEnabled)
                         <div class="upgrade-prompt-actions" style="margin-top:18px">
-                            <button type="button" class="btn" wire:click="close">Close</button>
+                            @auth
+                                <a class="btn" href="{{ route('upgrade') }}">Join the waitlist</a>
+                            @endauth
+                            <button type="button" class="btn ghost" wire:click="close">Close</button>
                         </div>
                     @elseif (! $paystackReady)
                         {{-- Waitlist mode. Pro is not yet purchasable, we

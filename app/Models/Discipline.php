@@ -54,7 +54,12 @@ class Discipline extends Model
     public function tilePhoto(): ?string
     {
         return match ($this->slug) {
-            'nrl-hunter' => 'images/disciplines/nrl-hunter.png',
+            'ipsc-practical' => 'images/disciplines/ipsc-practical.jpg',
+            'steel-challenge' => 'images/disciplines/steel-challenge.jpg',
+            'action-defensive', 'idpa' => 'images/disciplines/action-defensive.jpg',
+            'elr' => 'images/disciplines/elr.jpg',
+            'bisley', 'f-class', 'target-rifle', 'f-sporting' => 'images/disciplines/bisley.jpg',
+            'nrl-hunter' => 'images/disciplines/nrl-hunter.jpg',
             'gong-shooting' => 'images/disciplines/gong-shooting.jpg',
             'multigun' => 'images/disciplines/multigun.jpg',
             'precision-rifle' => 'images/disciplines/precision-rifle.jpg',
@@ -62,9 +67,19 @@ class Discipline extends Model
         };
     }
 
-    public function tilePhotoIsMark(): bool
+    /**
+     * Background for the sport page header. An uploaded image wins,
+     * then the tile photo.
+     */
+    public function heroPhotoUrl(): ?string
     {
-        return $this->slug === 'nrl-hunter';
+        if ($uploaded = $this->imageUrl()) {
+            return $uploaded;
+        }
+
+        $tile = $this->tilePhoto();
+
+        return $tile === null ? null : asset($tile);
     }
 
     public function scopeWithoutLongerDescription(Builder $query): Builder

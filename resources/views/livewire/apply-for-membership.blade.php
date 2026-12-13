@@ -2,7 +2,7 @@
     @if (! $organisation->acceptsMembershipApplications())
         {{-- Should never render — the parent view checks the toggle before including the component --}}
     @elseif ($user === null)
-        <p><a class="btn" href="{{ route('login') }}?redirect={{ urlencode(url()->current()) }}">Log in to apply for membership</a></p>
+        <p><a class="btn" href="{{ route('login') }}?redirect={{ urlencode(url()->current()) }}">Sign in to apply for membership</a></p>
     @elseif ($submitted || ($existing && in_array($existing->status->value, ['applied', 'active', 'suspended'])))
         <p class="label">Application status</p>
         @php

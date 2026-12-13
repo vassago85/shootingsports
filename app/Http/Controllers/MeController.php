@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\DeskCapabilities;
+use App\Support\ProFeatures;
 use Illuminate\View\View;
 
 /**
@@ -26,15 +27,13 @@ class MeController extends Controller
         $logLimit = $user->limit('attended_events_slots');
         $followLimit = $user->limit('follows');
 
-        // Next two saved matches shown inline on the My calendar card so
-        // the page is useful at a glance instead of a wall of four links.
-        // Eager-loads venue so we can show the location without a per-row
-        // query — Expensive-changes rule.
+        // Next saved matches for the Saved matches column. Eager-loads
+        // venue so we can show the location without a per-row query.
         $nextSavedEvents = $user->savedEvents()
             ->with('venue:id,name,town')
             ->where('starts_at', '>=', now())
             ->orderBy('starts_at')
-            ->limit(2)
+            ->limit(5)
             ->get();
 
         // The My calendar card is forward-looking — showing total saves
@@ -52,11 +51,10 @@ class MeController extends Controller
 
         return view('public.me.index', [
             'user' => $user,
-            'planLabel' => $user->subscriptionStatusLabel(),
+            'planPill' => $user->planPillLabel(),
             'planIsPro' => $user->isPro(),
             'onTrial' => $user->isOnTrial(),
             'capabilityCards' => $capabilityCards,
-            'hasDeskAccess' => $user->hasDeskAccess(),
             'logCount' => $user->attendedEvents()->count(),
             'logLimit' => $logLimit,
             'followCount' => $user->follows()->count(),
@@ -65,6 +63,7 @@ class MeController extends Controller
             'nextSavedEvents' => $nextSavedEvents,
             'savedMagazineCount' => $savedMagazineCount,
             'proSalesOpen' => (bool) config('plans.pro_enabled'),
+            'proFeatures' => ProFeatures::for($user),
         ]);
     }
 }

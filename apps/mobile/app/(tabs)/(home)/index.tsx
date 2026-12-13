@@ -3,12 +3,15 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import homeHero from '../../../assets/images/home-hero.jpg';
+import { Discipline, featuredSports, listDisciplines } from '@/api/disciplines';
 import { bucketEvents } from '@/api/event-buckets';
 import { EventCard, listEvents } from '@/api/events';
 import { fetchMeFeed, FeedEntry, FeedReason, MeFeedResponse } from '@/api/me-feed';
 import { PROVINCES, provinceNameFromSlug } from '@/api/provinces';
 import { getAuthToken } from '@/auth/store';
 import { isHomePersonalisedEnabled } from '@/flags';
+import { greetingFor } from '@/home/greeting';
 import { getHomeProvince, setHomeProvince } from '@/prefs/home';
 import { colors, fonts, radius } from '@/theme';
 import {
@@ -21,6 +24,7 @@ import {
   MatchRow,
   SectionTitle,
   Spinner,
+  SportTile,
 } from '@/ui';
 
 /**
@@ -71,6 +75,23 @@ export default function HomeScreen() {
   // so this picker is intentionally hidden there.
   const [homeProvince, setHomeProvinceState] = useState<string | null>(null);
   const [provinceSheetOpen, setProvinceSheetOpen] = useState(false);
+  // "Explore by sport" tiles. A failed fetch just hides the section;
+  // the match list is what Home is for.
+  const [sports, setSports] = useState<Discipline[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    listDisciplines()
+      .then((all) => {
+        if (!cancelled) {
+          setSports(featuredSports(all));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Hydrate the picker from SecureStore on first render. The read is
   // async so the initial fetch below runs with homeProvince=null and
@@ -158,8 +179,16 @@ export default function HomeScreen() {
   }, [router, homeProvince]);
   const openMatch = useCallback(
     (slug: string) =>
-      router.push({ pathname: '/matches/[slug]', params: { slug, from: 'home' } }),
+      router.push({ pathname: '/match/[slug]', params: { slug } }),
     [router],
+  );
+  const openSport = useCallback(
+    (slug: string) => {
+      const params: Record<string, string> = { discipline: slug };
+      if (homeProvince !== null) params.province = homeProvince;
+      router.push({ pathname: '/calendar', params });
+    },
+    [router, homeProvince],
   );
   const openFind = useCallback(() => router.push('/find'), [router]);
   const openMe = useCallback(() => router.push('/me'), [router]);
@@ -236,6 +265,8 @@ export default function HomeScreen() {
               onOpenWeekendCalendar={openWeekendCalendar}
               onOpenNext30Calendar={openNext30Calendar}
               onOpenFind={openFind}
+              sports={sports}
+              onSportPress={openSport}
             />
           )}
         </View>
@@ -272,9 +303,15 @@ export default function HomeScreen() {
 
 function renderHero(state: ViewState) {
   if (state.kind === 'personalised') {
-    return <HeroBand eyebrow="For you" title="What's on" />;
+    return <HeroBand eyebrow="For you" title="What's on" image={homeHero} />;
   }
-  return <HeroBand eyebrow="National calendar" title="Upcoming matches" />;
+  return (
+    <HeroBand eyebrow="National calendar" title="Upcoming matches" image={homeHero}>
+      <Text style={styles.heroGreeting}>
+        {greetingFor(new Date())}. Here's what's on across South Africa.
+      </Text>
+    </HeroBand>
+  );
 }
 
 /* ============================================================
@@ -423,6 +460,8 @@ function GenericBody({
   onOpenWeekendCalendar,
   onOpenNext30Calendar,
   onOpenFind,
+  sports,
+  onSportPress,
 }: {
   events: EventCard[];
   error: string | null;
@@ -432,6 +471,8 @@ function GenericBody({
   onOpenWeekendCalendar: () => void;
   onOpenNext30Calendar: () => void;
   onOpenFind: () => void;
+  sports: Discipline[];
+  onSportPress: (slug: string) => void;
 }) {
   const sections = useMemo(() => bucketEvents(events), [events]);
 
@@ -493,10 +534,55 @@ function GenericBody({
         />
       )}
 
+      {sports.length > 0 && <SportsSection sports={sports} onSportPress={onSportPress} />}
+
       <View style={styles.ctaSection}>
         <GhostButton label="Browse the full calendar" onPress={onOpenCalendar} />
       </View>
     </>
+  );
+}
+
+/**
+ * "Explore by sport": photo tiles for the busiest sports, two per
+ * row. A grid rather than a swipe strip, so nothing can push the page
+ * wider than the screen.
+ */
+function SportsSection({
+  sports,
+  onSportPress,
+}: {
+  sports: Discipline[];
+  onSportPress: (slug: string) => void;
+}) {
+  const rows: Discipline[][] = [];
+  for (let i = 0; i < sports.length; i += 2) {
+    rows.push(sports.slice(i, i + 2));
+  }
+
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHead}>
+        <SectionTitle>Explore by sport</SectionTitle>
+      </View>
+      <View style={styles.sportGrid}>
+        {rows.map((row) => (
+          <View key={row.map((d) => d.slug).join('|')} style={styles.sportRow}>
+            {row.map((d) => (
+              <SportTile
+                key={d.slug}
+                name={d.name}
+                familyLabel={d.family_label}
+                upcomingCount={d.upcoming_count}
+                photoUrl={d.photo_url ?? null}
+                onPress={() => onSportPress(d.slug)}
+              />
+            ))}
+            {row.length === 1 && <View style={styles.sportSpacer} />}
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -698,6 +784,17 @@ const styles = StyleSheet.create({
   personalisedRow: { gap: 6, paddingBottom: 8 },
 
   ctaSection: { paddingHorizontal: 16, paddingTop: 4 },
+
+  heroGreeting: {
+    fontFamily: fonts.body,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.onForest,
+  },
+
+  sportGrid: { gap: 10, paddingHorizontal: 16 },
+  sportRow: { flexDirection: 'row', gap: 10 },
+  sportSpacer: { flex: 1 },
 
   /* ---- Reasons strip under personalised rows ----
      Left-indented to line up with the MatchRow body (date block

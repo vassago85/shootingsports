@@ -20,7 +20,14 @@
                     <div>
                         <h1>{{ $organisation->name }}</h1>
                         @if (filled($organisation->description))
-                            <p>{{ $organisation->description }}</p>
+                            @if (mb_strlen($organisation->description) > 280)
+                                <div class="hero-description" x-data="{ open: false }">
+                                    <p :class="{ 'is-clamped': ! open }" id="club-description">{{ $organisation->description }}</p>
+                                    <button type="button" class="hero-description-toggle" x-cloak x-on:click="open = ! open" :aria-expanded="open.toString()" aria-controls="club-description" x-text="open ? 'Show less' : 'Read more'">Read more</button>
+                                </div>
+                            @else
+                                <p>{{ $organisation->description }}</p>
+                            @endif
                         @endif
                         <x-verification-badge :listing="$organisation" />
                     </div>
@@ -47,7 +54,7 @@
                     <p><a class="label" href="{{ $organisation->website_url }}" rel="noopener noreferrer" style="border-bottom:1px solid var(--brass);text-decoration:none">{{ parse_url($organisation->website_url, PHP_URL_HOST) }} →</a></p>
                 @endif
                 <x-social-links :links="$organisation->socialLinks()" label="Follow on" />
-                <p style="margin:14px 0 0; display:flex; gap:10px; flex-wrap:wrap">
+                <div style="margin:14px 0 0; display:flex; gap:10px; flex-wrap:wrap; align-items:center">
                     <a class="btn" href="{{ route('enquiries.listing', ['type' => 'organisation', 'id' => $organisation->id]) }}">Enquire via platform</a>
                     <livewire:follow-button
                         type="organisation"
@@ -55,7 +62,7 @@
                         label="Follow this club"
                         :key="'follow-org-'.$organisation->id"
                     />
-                </p>
+                </div>
                 @if ($organisation->acceptsMembershipApplications())
                     <livewire:apply-for-membership
                         :organisation="$organisation"
@@ -66,9 +73,10 @@
                     <div class="club-tags" style="margin:16px 0 28px">
                         @foreach ($inferredDisciplines as $discipline)
                             @if ($discipline->is_published)
-                                <a class="tag" href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a>
                                 @if ($organisation->province)
-                                    <a class="tag" href="{{ route('disciplines.province', [$discipline->slug, $organisation->province->urlSlug()]) }}">{{ $discipline->name }} in {{ $organisation->province->getLabel() }}</a>
+                                    <a class="tag" href="{{ route('disciplines.province', [$discipline->slug, $organisation->province->urlSlug()]) }}" aria-label="{{ $discipline->name }} in {{ $organisation->province->getLabel() }}">{{ $discipline->name }}</a>
+                                @else
+                                    <a class="tag" href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a>
                                 @endif
                             @endif
                         @endforeach

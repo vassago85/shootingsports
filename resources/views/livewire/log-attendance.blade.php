@@ -6,6 +6,10 @@
     @else
         <button type="button" class="btn ghost" wire:click="openForm">
             I shot this
+            @if ($atLimit)
+                <x-pro-badge />
+                <span class="sr-only">Free shooting-log limit reached. Pro removes it.</span>
+            @endif
         </button>
     @endif
 

@@ -12,13 +12,16 @@
                 @else
                     <p style="margin-top:8px;color:var(--slate)">
                         Free tier: {{ $currentCount }}/{{ $currentCount + ($remainingSlots ?? 0) }} slots used.
-                        @if ($remainingSlots === 0 && config('plans.pro_enabled'))
-                            <a href="{{ route('upgrade') }}" style="color:var(--brass)">Go Pro for unlimited history →</a>
+                        @if ($remainingSlots === 0)
+                            <span data-test="log-limit-reached">Limit reached <x-pro-badge /></span>
+                            <a href="{{ route('upgrade') }}">Pro removes the limit</a>
                         @endif
                     </p>
                 @endif
             </div>
         </section>
+
+        <x-me-subnav current="log" />
 
         <section class="block">
             <div class="wrap" style="max-width:1000px">
@@ -76,7 +79,7 @@
                                 type="button"
                                 class="btn"
                                 onclick="Livewire.dispatch('open-upgrade-prompt', { trigger: 'export_attendance_log' })"
-                            >Export for renewals</button>
+                            >Export for renewals <x-pro-badge /></button>
                         @endcan
                     </div>
                 </form>

@@ -5,7 +5,7 @@ Hi {{ $recipientName }},
 
 You asked us to tell you when Pro opened. You can upgrade from your account.
 
-@if (config('plans.annual_offered') && config('plans.pricing.annual.display'))
+@if (\App\Livewire\Upgrade::annualIsOffered())
 {{ config('plans.pricing.annual.display') }} or {{ config('plans.pricing.monthly.display') }}. Cancel any time.
 @else
 {{ config('plans.pricing.monthly.display') }}. Cancel any time.

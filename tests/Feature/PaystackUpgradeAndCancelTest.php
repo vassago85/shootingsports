@@ -21,36 +21,31 @@ it('guests hitting /upgrade are redirected to the login page', function () {
     $this->get('/upgrade')->assertRedirect(route('login'));
 });
 
-it('a free signed-in user sees the monthly pricing card and defaults to monthly', function () {
+it('a free signed-in user sees monthly and annual pricing and defaults to monthly', function () {
     $user = User::factory()->create(['plan' => Plan::Free]);
 
     Livewire::actingAs($user)
         ->test(Upgrade::class)
         ->assertSet('selected', 'monthly')
         ->assertSee('R45 / month')
-        ->assertDontSee('R299 / year')
+        ->assertSee('R450 / year')
         ->assertSee('Unlimited saved matches')
         ->assertSee('Dedicated-status tracker')
         ->call('pick', 'annual')
-        ->assertSet('selected', 'monthly'); // annual is hidden, pick('annual') is a no-op
+        ->assertSet('selected', 'annual');
 });
 
-it('offers the annual card once annual is priced and the plan code is set', function () {
-    config([
-        'plans.annual_offered' => true,
-        'plans.pricing.annual.amount_cents' => 29900,
-        'plans.pricing.annual.display' => 'R299 / year',
-        'plans.pricing.annual.summary' => 'Save versus monthly',
-    ]);
+it('hides the annual card until the annual Paystack plan code is set', function () {
+    config(['services.paystack.plan_codes.annual' => null]);
 
     $user = User::factory()->create(['plan' => Plan::Free]);
 
     Livewire::actingAs($user)
         ->test(Upgrade::class)
-        ->assertSee('R299 / year')
+        ->assertDontSee('R450 / year')
         ->assertSee('R45 / month')
         ->call('pick', 'annual')
-        ->assertSet('selected', 'annual');
+        ->assertSet('selected', 'monthly');
 });
 
 it('the checkout button initialises a Paystack transaction and redirects out of Livewire', function () {

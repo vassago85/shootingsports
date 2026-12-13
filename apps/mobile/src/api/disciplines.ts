@@ -32,8 +32,23 @@ export type Discipline = {
   short_blurb: string | null;
   parent_id: number | null;
   upcoming_count: number;
+  /** Same picture the website shows for this sport. Absent on older servers. */
+  photo_url?: string | null;
   url: string;
 };
+
+/**
+ * The busiest sports that have a photo, for the Home "Explore by
+ * sport" tiles. Ties keep the API's sort order.
+ */
+export function featuredSports(all: Discipline[], limit = 4): Discipline[] {
+  return all
+    .filter((d) => d.upcoming_count > 0 && typeof d.photo_url === 'string' && d.photo_url.length > 0)
+    .map((d, index) => ({ d, index }))
+    .sort((a, b) => b.d.upcoming_count - a.d.upcoming_count || a.index - b.index)
+    .slice(0, limit)
+    .map(({ d }) => d);
+}
 
 /**
  * Fetch top-level (parent-null) disciplines. Only the "active" set

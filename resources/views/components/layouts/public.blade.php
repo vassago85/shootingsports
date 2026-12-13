@@ -137,7 +137,7 @@
                             <li><a href="{{ route('my-log') }}">My log</a></li>
                             <li><a href="{{ route('settings.notifications') }}">Email preferences</a></li>
                         @else
-                            <li><a href="{{ route('login') }}">Log in</a></li>
+                            <li><a href="{{ route('login') }}">Sign in</a></li>
                             <li><a href="{{ route('register') }}">Create an account</a></li>
                         @endauth
                         <li><a href="{{ route('claim') }}">For clubs</a></li>

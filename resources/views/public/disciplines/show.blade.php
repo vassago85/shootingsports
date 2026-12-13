@@ -6,7 +6,8 @@
     :json-ld="$jsonLd"
 >
     <main id="main" class="sport-page">
-        <section @class(['dhero', 'has-photo' => filled($discipline->imageUrl())]) data-family="{{ $discipline->family->value }}" @if ($discipline->imageUrl()) style="--hero-image: url('{{ str_replace(['\\', "'"], ['/', ''], $discipline->imageUrl()) }}')" @endif>
+        @php $heroPhoto = $discipline->heroPhotoUrl(); @endphp
+        <section @class(['dhero', 'has-photo' => filled($heroPhoto)]) data-family="{{ $discipline->family->value }}" @if ($heroPhoto) style="--hero-image: url('{{ str_replace(['\\', "'"], ['/', ''], $heroPhoto) }}')" @endif>
             <div class="dhero-in">
                 <p class="crumb">
                     <a href="{{ route('disciplines.index') }}">Disciplines</a>
@@ -80,7 +81,8 @@
                     <p class="label">Calendar</p>
                     <h2>Upcoming matches</h2>
                 </div>
-                @forelse ($events->groupBy(fn ($event) => $event->starts_at->timezone(config('app.timezone'))->format('Y-m')) as $monthEvents)
+                @php $upcomingShown = 10; @endphp
+                @forelse ($events->take($upcomingShown)->groupBy(fn ($event) => $event->starts_at->timezone(config('app.timezone'))->format('Y-m')) as $monthEvents)
                     <h3>{{ $monthEvents->first()->starts_at->timezone(config('app.timezone'))->format('F Y') }}</h3>
                     @foreach ($monthEvents as $event)
                         <a class="match-row" href="{{ route('events.show', $event->slug) }}">
@@ -116,6 +118,11 @@
                         <p><a class="sport-link" href="{{ route('disciplines.show', $discipline->slug) }}">All {{ $discipline->name }} matches in South Africa</a></p>
                     @endif
                 @endforelse
+                @if ($events->count() > $upcomingShown)
+                    <p style="margin-top:18px" data-test="upcoming-more">
+                        <a class="btn ghost" href="{{ route('calendar', ['discipline' => $discipline->slug, 'province' => $province?->urlSlug()]) }}">See all {{ $events->count() }} {{ $discipline->name }} matches in the calendar</a>
+                    </p>
+                @endif
             </section>
 
             <section id="provinces" class="block">
