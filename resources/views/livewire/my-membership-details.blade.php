@@ -28,6 +28,9 @@
                 @if ($openInvoices->isEmpty())
                     <div class="empty" data-test="no-open-invoices">You have nothing outstanding.</div>
                 @else
+                    @if ($onlinePayEnabled)
+                        <x-paystack-test-notice />
+                    @endif
                     <ul class="stack" style="list-style:none;padding:0;margin:0;gap:12px;display:grid" data-test="open-invoices">
                         @foreach ($openInvoices as $invoice)
                             <li class="card" data-test="open-invoice" style="padding:16px;border:1px solid var(--line);border-radius:8px">

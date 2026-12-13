@@ -13,6 +13,9 @@
                         <input type="text" wire:model="division" maxlength="80" placeholder="e.g. Open">
                     </label>
                     @error('division') <p class="err">{{ $message }}</p> @enderror
+                    @if ($event->entry_collection === \App\Enums\EntryCollection::Paystack)
+                        <x-paystack-test-notice />
+                    @endif
                     <button type="submit" class="btn">
                         @if ($event->entry_collection === \App\Enums\EntryCollection::Paystack)
                             Pay and enter

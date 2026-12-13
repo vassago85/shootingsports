@@ -59,62 +59,36 @@ class ManagePaystackSettings extends Page implements HasForms
     {
         return $schema
             ->components([
-                Section::make('API keys')
+                Section::make('Mode')
                     ->columnSpanFull()
-                    ->description(fn (): string => $this->keysDescription())
+                    ->description(fn (): string => PaystackSettings::activeMode() === 'test'
+                        ? 'Test mode is on. Every payment screen says payments are in test mode, and no real money moves.'
+                        : 'Live mode. Real cards are charged.')
                     ->columns(2)
                     ->schema([
-                        TextInput::make('public_key')
-                            ->label('Public key')
-                            ->placeholder('pk_test_… or pk_live_…')
-                            ->regex('/^pk_(test|live)_\S+$/')
-                            ->validationMessages(['regex' => 'Public keys start with pk_test_ or pk_live_.'])
-                            ->maxLength(255),
-                        TextInput::make('secret_key')
-                            ->label('Secret key')
-                            ->password()
-                            ->revealable()
-                            ->autocomplete('new-password')
-                            ->placeholder(fn (): string => $this->secretPlaceholder('secret_key'))
-                            ->regex('/^sk_(test|live)_\S+$/')
-                            ->validationMessages(['regex' => 'Secret keys start with sk_test_ or sk_live_.'])
-                            ->maxLength(255),
+                        Toggle::make('test_mode')
+                            ->label('Test mode')
+                            ->helperText('On: uses the test keys below and shows a test-mode notice on every payment screen. Off: uses the live keys.'),
+                        Toggle::make('pro_sales_open')
+                            ->label('Pro sales open')
+                            ->helperText('Off: /upgrade shows "Pro is coming" and the waitlist. On: shooters can buy Pro once the active secret key and monthly plan code are set.'),
+                    ]),
+
+                $this->keySection('test', 'Test keys', 'From the Test tab of Settings → API Keys & Webhooks in the Paystack dashboard.'),
+                $this->keySection('live', 'Live keys', 'From the Live tab. Paystack only issues these once your business is verified.'),
+
+                Section::make('Webhooks')
+                    ->columnSpanFull()
+                    ->description(fn (): string => 'Set the webhook URL to '.route('paystack.webhook').' on both the Test and Live tabs in the Paystack dashboard.')
+                    ->schema([
                         TextInput::make('webhook_secret')
                             ->label('Webhook signing secret (optional)')
-                            ->helperText('Leave blank: Paystack signs webhooks with the secret key.')
+                            ->helperText('Leave blank: Paystack signs webhooks with the active secret key.')
                             ->password()
                             ->revealable()
                             ->autocomplete('new-password')
                             ->placeholder(fn (): string => $this->secretPlaceholder('webhook_secret'))
-                            ->maxLength(255)
-                            ->columnSpanFull(),
-                    ]),
-
-                Section::make('Pro plans')
-                    ->columnSpanFull()
-                    ->description('Plan codes from Paystack (PLN_…). Use "Create Pro plans" above to make them and fill these in for you. Checkout needs the monthly plan; annual is optional.')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('plan_monthly')
-                            ->label('Monthly plan code')
-                            ->placeholder('PLN_…')
-                            ->regex('/^PLN_\S+$/')
-                            ->validationMessages(['regex' => 'Plan codes start with PLN_.'])
                             ->maxLength(255),
-                        TextInput::make('plan_annual')
-                            ->label('Annual plan code')
-                            ->placeholder('PLN_…')
-                            ->regex('/^PLN_\S+$/')
-                            ->validationMessages(['regex' => 'Plan codes start with PLN_.'])
-                            ->maxLength(255),
-                    ]),
-
-                Section::make('Pro sales')
-                    ->columnSpanFull()
-                    ->schema([
-                        Toggle::make('pro_sales_open')
-                            ->label('Pro sales open')
-                            ->helperText('Off: /upgrade shows "Pro is coming" and the waitlist. On: shooters can buy Pro, once the secret key and monthly plan code are set.'),
                     ]),
             ])
             ->statePath('data');
@@ -127,6 +101,7 @@ class ManagePaystackSettings extends Page implements HasForms
 
         Notification::make()
             ->title('Paystack settings saved')
+            ->body(PaystackSettings::activeMode() === 'test' ? 'Test mode is on.' : 'Live mode is on.')
             ->success()
             ->send();
     }
@@ -138,15 +113,15 @@ class ManagePaystackSettings extends Page implements HasForms
     {
         return [
             Action::make('createPlans')
-                ->label('Create Pro plans')
+                ->label(fn (): string => 'Create Pro plans ('.PaystackSettings::activeMode().')')
                 ->icon(Heroicon::OutlinedSparkles)
                 ->color('gray')
                 ->requiresConfirmation()
-                ->modalDescription('Finds or creates the Pro plans on the connected Paystack account at the prices in config/plans.php, then saves their codes here. Safe to run again. Save your secret key first.')
+                ->modalDescription(fn (): string => 'Finds or creates the Pro plans on your Paystack '.PaystackSettings::activeMode().' account at the prices in config/plans.php, then saves their codes under '.ucfirst(PaystackSettings::activeMode()).' keys. Safe to run again. Save the '.PaystackSettings::activeMode().' secret key first.')
                 ->action(function (): void {
                     if (blank(config('services.paystack.secret_key'))) {
                         Notification::make()
-                            ->title('Save the secret key first')
+                            ->title('Save the '.PaystackSettings::activeMode().' secret key first')
                             ->warning()
                             ->send();
 
@@ -177,31 +152,58 @@ class ManagePaystackSettings extends Page implements HasForms
         ];
     }
 
+    private function keySection(string $mode, string $heading, string $description): Section
+    {
+        return Section::make($heading)
+            ->columnSpanFull()
+            ->description($description.' Secret keys are stored encrypted.')
+            ->columns(2)
+            ->schema([
+                TextInput::make("{$mode}_public_key")
+                    ->label('Public key')
+                    ->placeholder("pk_{$mode}_…")
+                    ->regex("/^pk_{$mode}_\\S+$/")
+                    ->validationMessages(['regex' => ucfirst($mode)." public keys start with pk_{$mode}_."])
+                    ->maxLength(255),
+                TextInput::make("{$mode}_secret_key")
+                    ->label('Secret key')
+                    ->password()
+                    ->revealable()
+                    ->autocomplete('new-password')
+                    ->placeholder(fn (): string => $this->secretPlaceholder("{$mode}_secret_key"))
+                    ->regex("/^sk_{$mode}_\\S+$/")
+                    ->validationMessages(['regex' => ucfirst($mode)." secret keys start with sk_{$mode}_."])
+                    ->maxLength(255),
+                TextInput::make("{$mode}_plan_monthly")
+                    ->label('Pro monthly plan code')
+                    ->placeholder('PLN_…')
+                    ->helperText('Checkout needs this one.')
+                    ->regex('/^PLN_\S+$/')
+                    ->validationMessages(['regex' => 'Plan codes start with PLN_.'])
+                    ->maxLength(255),
+                TextInput::make("{$mode}_plan_annual")
+                    ->label('Pro annual plan code (optional)')
+                    ->placeholder('PLN_…')
+                    ->regex('/^PLN_\S+$/')
+                    ->validationMessages(['regex' => 'Plan codes start with PLN_.'])
+                    ->maxLength(255),
+            ]);
+    }
+
     private function fillForm(): void
     {
         $settings = PaystackSettings::details();
-        $settings['secret_key'] = '';
-        $settings['webhook_secret'] = '';
+
+        foreach (['test_secret_key', 'live_secret_key', 'webhook_secret'] as $secret) {
+            $settings[$secret] = '';
+        }
 
         $this->form->fill($settings);
     }
 
-    private function keysDescription(): string
-    {
-        $mode = PaystackSettings::mode(PaystackSettings::details()['secret_key']);
-
-        $status = match ($mode) {
-            'live' => 'Live mode: real cards are charged.',
-            'test' => 'Test mode: no real money moves.',
-            default => 'No secret key saved yet.',
-        };
-
-        return $status.' Keys come from the Paystack dashboard under Settings → API Keys & Webhooks. Set the webhook URL there to '.route('paystack.webhook').'. Secrets are stored encrypted.';
-    }
-
     private function secretPlaceholder(string $key): string
     {
-        return filled(PaystackSettings::details()[$key])
+        return filled(PaystackSettings::details()[$key] ?? null)
             ? 'Saved. Leave blank to keep the current value'
             : 'Not set';
     }

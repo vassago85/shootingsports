@@ -10,32 +10,50 @@ use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /**
- * Paystack keys, Pro plan codes and the Pro sales switch: admin settings
- * override .env. Secrets are stored encrypted; leave them blank on save
- * to keep the current value.
+ * Paystack keys, Pro plan codes, the test-mode switch and the Pro sales
+ * switch: admin settings override .env.
+ *
+ * Paystack issues separate test and live keys, and plans created with
+ * one set don't exist for the other, so each mode keeps its own keys and
+ * plan codes. The test-mode switch picks which set is applied to
+ * services.paystack.*. Secrets are stored encrypted; leave them blank on
+ * save to keep the current value.
  */
 final class PaystackSettings
 {
     /**
      * @var list<string>
      */
+    public const array MODES = ['test', 'live'];
+
+    /**
+     * @var list<string>
+     */
+    private const array SLOT_FIELDS = ['public_key', 'secret_key', 'plan_monthly', 'plan_annual'];
+
+    /**
+     * @var list<string>
+     */
     private const array SECRETS = ['secret_key', 'webhook_secret'];
 
     /**
-     * @return array{public_key: ?string, secret_key: ?string, webhook_secret: ?string, plan_monthly: ?string, plan_annual: ?string, pro_sales_open: bool}
+     * @return array<string, string|bool|null>
      */
     public static function details(): array
     {
-        $salesOpen = Setting::get('paystack.pro_sales_open');
-
-        return [
-            'public_key' => Setting::get('paystack.public_key', self::configString('services.paystack.public_key')),
-            'secret_key' => self::secret('secret_key', 'services.paystack.secret_key'),
-            'webhook_secret' => self::secret('webhook_secret', 'services.paystack.webhook_secret'),
-            'plan_monthly' => Setting::get('paystack.plan_monthly', self::configString('services.paystack.plan_codes.monthly')),
-            'plan_annual' => Setting::get('paystack.plan_annual', self::configString('services.paystack.plan_codes.annual')),
-            'pro_sales_open' => $salesOpen === null ? (bool) config('plans.pro_enabled') : $salesOpen === '1',
+        $details = [
+            'test_mode' => self::testMode(),
+            'webhook_secret' => self::secret('paystack.webhook_secret', self::envString('services.paystack.webhook_secret')),
+            'pro_sales_open' => self::proSalesOpen(),
         ];
+
+        foreach (self::MODES as $mode) {
+            foreach (self::slot($mode) as $field => $value) {
+                $details["{$mode}_{$field}"] = $value;
+            }
+        }
+
+        return $details;
     }
 
     /**
@@ -43,10 +61,22 @@ final class PaystackSettings
      */
     public static function save(array $data): void
     {
-        foreach (['public_key', 'secret_key', 'webhook_secret', 'plan_monthly', 'plan_annual'] as $key) {
-            $value = trim((string) ($data[$key] ?? ''));
+        $fields = ['webhook_secret'];
 
-            if (in_array($key, self::SECRETS, true)) {
+        foreach (self::MODES as $mode) {
+            foreach (self::SLOT_FIELDS as $field) {
+                $fields[] = "{$mode}_{$field}";
+            }
+        }
+
+        foreach ($fields as $key) {
+            if (! array_key_exists($key, $data)) {
+                continue;
+            }
+
+            $value = trim((string) $data[$key]);
+
+            if (self::isSecret($key)) {
                 if ($value === '') {
                     continue;
                 }
@@ -57,8 +87,10 @@ final class PaystackSettings
             Setting::put("paystack.{$key}", $value !== '' ? $value : null);
         }
 
-        if (array_key_exists('pro_sales_open', $data)) {
-            Setting::put('paystack.pro_sales_open', $data['pro_sales_open'] ? '1' : '0');
+        foreach (['test_mode', 'pro_sales_open'] as $switch) {
+            if (array_key_exists($switch, $data)) {
+                Setting::put("paystack.{$switch}", $data[$switch] ? '1' : '0');
+            }
         }
 
         self::apply();
@@ -74,16 +106,31 @@ final class PaystackSettings
             return;
         }
 
-        $settings = self::details();
+        $active = self::slot(self::activeMode());
 
         config([
-            'services.paystack.public_key' => $settings['public_key'] ?: null,
-            'services.paystack.secret_key' => $settings['secret_key'] ?: null,
-            'services.paystack.webhook_secret' => $settings['webhook_secret'] ?: null,
-            'services.paystack.plan_codes.monthly' => $settings['plan_monthly'] ?: null,
-            'services.paystack.plan_codes.annual' => $settings['plan_annual'] ?: null,
-            'plans.pro_enabled' => $settings['pro_sales_open'],
+            'services.paystack.public_key' => $active['public_key'],
+            'services.paystack.secret_key' => $active['secret_key'],
+            'services.paystack.webhook_secret' => self::secret('paystack.webhook_secret', self::envString('services.paystack.webhook_secret')),
+            'services.paystack.plan_codes.monthly' => $active['plan_monthly'],
+            'services.paystack.plan_codes.annual' => $active['plan_annual'],
+            'services.paystack.test_mode' => self::testMode(),
+            'plans.pro_enabled' => self::proSalesOpen(),
         ]);
+    }
+
+    /**
+     * Read from the applied config so it stays a cheap check on every
+     * payment screen.
+     */
+    public static function isTestMode(): bool
+    {
+        return (bool) config('services.paystack.test_mode', false);
+    }
+
+    public static function activeMode(): string
+    {
+        return self::testMode() ? 'test' : 'live';
     }
 
     /**
@@ -100,15 +147,16 @@ final class PaystackSettings
     }
 
     /**
-     * Find or create the Pro plans on the connected Paystack account for
-     * every priced cycle in config/plans.php, and store their codes.
-     * Uses the same plan names as `paystack:setup-plans`, so the two
-     * never create duplicates of each other.
+     * Find or create the Pro plans on the active Paystack account for
+     * every priced cycle in config/plans.php, and store their codes for
+     * the active mode. Uses the same plan names as `paystack:setup-plans`,
+     * so the two never create duplicates of each other.
      *
      * @return array<string, string> cycle => PLN_ code
      */
     public static function createProPlans(PaystackClient $paystack): array
     {
+        $mode = self::activeMode();
         $codes = [];
 
         foreach (['annual' => 'annually', 'monthly' => 'monthly'] as $cycle => $interval) {
@@ -125,7 +173,7 @@ final class PaystackSettings
             );
 
             $codes[$cycle] = (string) $plan['plan_code'];
-            Setting::put("paystack.plan_{$cycle}", $codes[$cycle]);
+            Setting::put("paystack.{$mode}_plan_{$cycle}", $codes[$cycle]);
         }
 
         self::apply();
@@ -133,12 +181,87 @@ final class PaystackSettings
         return $codes;
     }
 
-    private static function secret(string $key, string $configKey): ?string
+    private static function testMode(): bool
     {
-        $stored = Setting::get("paystack.{$key}");
+        $stored = Setting::get('paystack.test_mode');
+
+        return $stored === null ? self::envMode() === 'test' : $stored === '1';
+    }
+
+    private static function proSalesOpen(): bool
+    {
+        $stored = Setting::get('paystack.pro_sales_open');
+
+        return $stored === null ? (bool) config('plans.pro_enabled') : $stored === '1';
+    }
+
+    /**
+     * Keys and plan codes for one mode. Anything not saved in admin falls
+     * back to .env, but only for the mode the .env secret key belongs to.
+     *
+     * @return array{public_key: ?string, secret_key: ?string, plan_monthly: ?string, plan_annual: ?string}
+     */
+    private static function slot(string $mode): array
+    {
+        $fromEnv = self::envMode() === $mode;
+        $env = static fn (string $key): ?string => $fromEnv ? self::envString($key) : null;
+
+        return [
+            'public_key' => Setting::get("paystack.{$mode}_public_key", $env('services.paystack.public_key')),
+            'secret_key' => self::secret("paystack.{$mode}_secret_key", $env('services.paystack.secret_key')),
+            'plan_monthly' => Setting::get("paystack.{$mode}_plan_monthly", $env('services.paystack.plan_codes.monthly')),
+            'plan_annual' => Setting::get("paystack.{$mode}_plan_annual", $env('services.paystack.plan_codes.annual')),
+        ];
+    }
+
+    /**
+     * The mode the .env secret key belongs to. An unprefixed or missing
+     * key counts as test, the safe default.
+     */
+    private static function envMode(): string
+    {
+        return self::mode(self::envString('services.paystack.secret_key')) ?? 'test';
+    }
+
+    /**
+     * The .env value as loaded by config/services.php. The first read
+     * snapshots every Paystack value, because apply() overwrites them.
+     */
+    private static function envString(string $key): ?string
+    {
+        $snapshot = config('services.paystack_env');
+
+        if (! is_array($snapshot)) {
+            $snapshot = [];
+
+            foreach (['public_key', 'secret_key', 'webhook_secret', 'plan_codes.monthly', 'plan_codes.annual'] as $field) {
+                $value = config("services.paystack.{$field}");
+                $snapshot["services.paystack.{$field}"] = filled($value) ? (string) $value : null;
+            }
+
+            config(['services.paystack_env' => $snapshot]);
+        }
+
+        return $snapshot[$key] ?? null;
+    }
+
+    private static function isSecret(string $key): bool
+    {
+        foreach (self::SECRETS as $secret) {
+            if (str_ends_with($key, $secret)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function secret(string $settingKey, ?string $fallback): ?string
+    {
+        $stored = Setting::get($settingKey);
 
         if (blank($stored)) {
-            return self::configString($configKey);
+            return $fallback;
         }
 
         try {
@@ -146,12 +269,5 @@ final class PaystackSettings
         } catch (DecryptException) {
             return $stored;
         }
-    }
-
-    private static function configString(string $key): ?string
-    {
-        $value = config($key);
-
-        return filled($value) ? (string) $value : null;
     }
 }

@@ -39,6 +39,7 @@
                             </p>
 
                             @if ($onlinePayEnabled)
+                                <x-paystack-test-notice />
                                 <form method="POST" action="{{ $renewUrl }}">
                                     @csrf
                                     <button type="submit" class="btn btn-primary" data-test="renew-paystack">

@@ -19,6 +19,7 @@
                     @else
                         <p>{{ $pricing['monthly']['display'] }}. {{ $pricing['monthly']['summary'] }}</p>
                     @endif
+                    <x-paystack-test-notice />
                     <button type="button" wire:click="checkout">Continue to Paystack</button>
                 @endif
                 @if ($organisation->isPaid() && filled($organisation->paystack_subscription_code))

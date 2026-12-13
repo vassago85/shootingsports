@@ -13,35 +13,79 @@ beforeEach(function () {
     $this->withoutVite();
 });
 
-it('stores Paystack secrets encrypted, applies them to config and keeps them on a blank save', function () {
+function saveBothPaystackModes(bool $testMode): void
+{
     PaystackSettings::save([
-        'public_key' => 'pk_test_public',
-        'secret_key' => 'sk_test_secret',
-        'webhook_secret' => '',
-        'plan_monthly' => 'PLN_monthly',
-        'plan_annual' => '',
+        'test_mode' => $testMode,
         'pro_sales_open' => true,
+        'test_public_key' => 'pk_test_public',
+        'test_secret_key' => 'sk_test_secret',
+        'test_plan_monthly' => 'PLN_test_monthly',
+        'live_public_key' => 'pk_live_public',
+        'live_secret_key' => 'sk_live_secret',
+        'live_plan_monthly' => 'PLN_live_monthly',
     ]);
+}
 
-    expect(Setting::get('paystack.secret_key'))->not->toBe('sk_test_secret')
-        ->and(config('services.paystack.public_key'))->toBe('pk_test_public')
-        ->and(config('services.paystack.secret_key'))->toBe('sk_test_secret')
-        ->and(config('services.paystack.plan_codes.monthly'))->toBe('PLN_monthly')
+it('applies the test or live keys and plan codes depending on the test-mode switch', function (bool $testMode, string $secret, string $plan) {
+    saveBothPaystackModes($testMode);
+
+    expect(config('services.paystack.secret_key'))->toBe($secret)
+        ->and(config('services.paystack.plan_codes.monthly'))->toBe($plan)
+        ->and(PaystackSettings::isTestMode())->toBe($testMode)
         ->and(config('plans.pro_enabled'))->toBeTrue();
+})->with([
+    'test mode' => [true, 'sk_test_secret', 'PLN_test_monthly'],
+    'live mode' => [false, 'sk_live_secret', 'PLN_live_monthly'],
+]);
 
-    PaystackSettings::save([
-        'public_key' => 'pk_test_public',
-        'secret_key' => '',
-        'plan_monthly' => 'PLN_monthly',
-        'pro_sales_open' => false,
-    ]);
+it('stores secrets encrypted and keeps them on a blank save', function () {
+    saveBothPaystackModes(true);
+
+    expect(Setting::get('paystack.test_secret_key'))->not->toBe('sk_test_secret');
+
+    PaystackSettings::save(['test_secret_key' => '', 'pro_sales_open' => false]);
 
     expect(config('services.paystack.secret_key'))->toBe('sk_test_secret')
         ->and(config('plans.pro_enabled'))->toBeFalse();
 });
 
+it('falls back to the .env keys only for the mode they belong to', function () {
+    config([
+        'services.paystack.secret_key' => 'sk_live_from_env',
+        'services.paystack.plan_codes.monthly' => 'PLN_env',
+        'services.paystack_env' => null,
+    ]);
+
+    PaystackSettings::apply();
+
+    expect(PaystackSettings::isTestMode())->toBeFalse()
+        ->and(config('services.paystack.secret_key'))->toBe('sk_live_from_env')
+        ->and(PaystackSettings::details()['test_secret_key'])->toBeNull();
+
+    PaystackSettings::save(['test_mode' => true]);
+
+    expect(config('services.paystack.secret_key'))->toBeNull()
+        ->and(config('services.paystack.plan_codes.monthly'))->toBeNull();
+});
+
+it('tells shooters payments are in test mode at checkout, and only in test mode', function (bool $testMode) {
+    saveBothPaystackModes($testMode);
+
+    $response = $this->actingAs(User::factory()->create())->get(route('upgrade'));
+
+    $response->assertOk()->assertSee('Continue to secure checkout');
+
+    if ($testMode) {
+        $response->assertSee('Payments are in test mode.');
+    } else {
+        $response->assertDontSee('Payments are in test mode.');
+    }
+})->with(['test mode' => true, 'live mode' => false]);
+
 it('closes /upgrade to the waitlist when staff turn Pro sales off', function () {
-    PaystackSettings::save(['secret_key' => 'sk_test_secret', 'plan_monthly' => 'PLN_monthly', 'pro_sales_open' => false]);
+    saveBothPaystackModes(true);
+    PaystackSettings::save(['pro_sales_open' => false]);
 
     $this->actingAs(User::factory()->create())
         ->get(route('upgrade'))
@@ -53,7 +97,7 @@ it('lets staff reach the Paystack settings and keeps everyone else out', functio
     $this->actingAs(User::factory()->staff()->create())
         ->get(ManagePaystackSettings::getUrl())
         ->assertOk()
-        ->assertSee('Paystack')
+        ->assertSee('Test mode')
         ->assertSee(route('paystack.webhook'));
 
     $this->actingAs(User::factory()->staff()->create())
@@ -66,30 +110,31 @@ it('lets staff reach the Paystack settings and keeps everyone else out', functio
         ->assertDontSee('Secret key');
 });
 
-it('saves keys from the form and rejects a key in the wrong field', function () {
+it('saves keys from the form and rejects a live key in the test box', function () {
     $this->actingAs(User::factory()->staff()->create());
 
     Livewire::test(ManagePaystackSettings::class)
-        ->fillForm(['public_key' => 'sk_test_wrong_field'])
+        ->fillForm(['test_secret_key' => 'sk_live_wrong_box'])
         ->call('save')
-        ->assertHasFormErrors(['public_key' => 'regex']);
+        ->assertHasFormErrors(['test_secret_key' => 'regex']);
 
     Livewire::test(ManagePaystackSettings::class)
         ->fillForm([
-            'public_key' => 'pk_test_public',
-            'secret_key' => 'sk_test_secret',
-            'plan_monthly' => 'PLN_monthly',
+            'test_mode' => true,
+            'test_public_key' => 'pk_test_public',
+            'test_secret_key' => 'sk_test_secret',
+            'test_plan_monthly' => 'PLN_monthly',
         ])
         ->call('save')
         ->assertHasNoFormErrors()
-        ->assertFormSet(['secret_key' => '']);
+        ->assertFormSet(['test_secret_key' => '']);
 
     expect(config('services.paystack.secret_key'))->toBe('sk_test_secret');
 });
 
-it('creates the Pro plans on Paystack and saves their codes', function () {
+it('creates the Pro plans on the active Paystack account and saves their codes for that mode', function () {
     $this->actingAs(User::factory()->staff()->create());
-    PaystackSettings::save(['secret_key' => 'sk_test_secret']);
+    PaystackSettings::save(['test_mode' => true, 'test_secret_key' => 'sk_test_secret']);
 
     Http::fake(function (Request $request) {
         if ($request->method() === 'GET') {
@@ -103,7 +148,7 @@ it('creates the Pro plans on Paystack and saves their codes', function () {
 
     Livewire::test(ManagePaystackSettings::class)
         ->callAction('createPlans')
-        ->assertFormSet(['plan_monthly' => 'PLN_MONTHLY']);
+        ->assertFormSet(['test_plan_monthly' => 'PLN_MONTHLY', 'live_plan_monthly' => null]);
 
     expect(config('services.paystack.plan_codes.monthly'))->toBe('PLN_MONTHLY');
     Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'

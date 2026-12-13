@@ -26,6 +26,7 @@
                         <p style="margin-top:8px">We will email the organiser when this is available. In the meantime, the club subscription unlocks every event.</p>
                     </div>
                 @else
+                    <x-paystack-test-notice />
                     <p>
                         <b>{{ $pricing['display'] ?? '' }}</b>. {{ $pricing['summary'] ?? '' }}
                     </p>

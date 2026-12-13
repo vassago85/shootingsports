@@ -145,6 +145,7 @@
                         <x-pro-features :features="$proFeatures" />
 
                         <div class="pro-actions">
+                            <x-paystack-test-notice />
                             <button
                                 type="button"
                                 class="btn"
