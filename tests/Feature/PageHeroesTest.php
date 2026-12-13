@@ -66,5 +66,5 @@ it('refuses the page pictures desk to anyone who is not staff', function () {
 
     $this->actingAs($shooter)
         ->get(ManagePagePictures::getUrl())
-        ->assertRedirect(route('my-calendar'));
+        ->assertRedirect(route('me'));
 });

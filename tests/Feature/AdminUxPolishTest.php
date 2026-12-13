@@ -384,5 +384,5 @@ it('still soft-redirects non-staff away from /admin without a 403', function () 
 
     $this->actingAs($shooter)
         ->get('/admin')
-        ->assertRedirect(route('my-calendar'));
+        ->assertRedirect(route('me'));
 });

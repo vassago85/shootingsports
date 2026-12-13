@@ -114,7 +114,7 @@ it('denies the Inbox page to non-staff users', function () {
 
     $this->actingAs($shooter)
         ->get(Inbox::getUrl())
-        ->assertRedirect(route('my-calendar'));
+        ->assertRedirect(route('me'));
 });
 
 it('reports open counts that match the sum of inbox tabs', function () {
