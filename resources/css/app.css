@@ -443,6 +443,22 @@ html[lang] body.ss-public .quiz-option-mark img { width: 38%; height: auto; }
 html[lang] body.ss-public .quiz-option-label { padding: 14px 16px; }
 html[lang] body.ss-public .quiz-result { display: flex; gap: 16px; align-items: center; margin-top: 14px; }
 html[lang] body.ss-public .quiz-result > img { width: 112px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+html[lang] body.ss-public .quiz-option { position: relative; }
+
+/* "Illustrative photo" label on our AI photos (see App\Support\IllustrativePhotos). */
+html[lang] body.ss-public .photo-note {
+    position: absolute; right: 10px; bottom: 10px; z-index: 3;
+    padding: 3px 8px; border-radius: 999px;
+    background: rgba(14, 51, 40, .82); color: #fff;
+    font-family: var(--f-mono); font-size: 10px; font-weight: 400;
+    letter-spacing: .06em; line-height: 1.4; text-transform: none;
+    pointer-events: none;
+}
+html[lang] body.ss-public .photo-note.is-top { top: 10px; bottom: auto; }
+html[lang] body.ss-public .disc-photo,
+html[lang] body.ss-public .division-choice,
+html[lang] body.ss-public .division-hero { position: relative; }
+html[lang] body.ss-public .photo-caption { margin-top: 12px; color: var(--slate); font-size: 13px; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 24px; }
 .filters a, .filters button {

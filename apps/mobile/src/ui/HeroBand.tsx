@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts } from '@/theme';
 
+import PhotoNote from './PhotoNote';
+
 type Props = {
   /** Mono eyebrow label above the H1 — "National calendar", "My home", etc. */
   eyebrow: string;
@@ -19,6 +21,8 @@ type Props = {
    * the band is plain forest.
    */
   image?: ImageSourcePropType;
+  /** True when `image` is one of our AI photos; adds the "Illustrative photo" label. */
+  imageIsIllustrative?: boolean;
   style?: ViewStyle;
 };
 
@@ -37,7 +41,15 @@ type Props = {
  *   [H1 title                                       ]
  *   [children ....................................]
  */
-export default function HeroBand({ eyebrow, title, pill, children, image, style }: Props) {
+export default function HeroBand({
+  eyebrow,
+  title,
+  pill,
+  children,
+  image,
+  imageIsIllustrative = false,
+  style,
+}: Props) {
   const insets = useSafeAreaInsets();
 
   const content = (
@@ -65,6 +77,7 @@ export default function HeroBand({ eyebrow, title, pill, children, image, style 
     >
       <View style={styles.tint} pointerEvents="none" />
       {content}
+      {imageIsIllustrative && <PhotoNote />}
     </ImageBackground>
   );
 }

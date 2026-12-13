@@ -343,6 +343,7 @@ export default function MatchDetail({ parentTitle, parentHref }: Props) {
           eyebrow={discipline?.name ?? 'Match'}
           title={event.title}
           image={!showBanner && sportPhoto !== null ? { uri: sportPhoto } : undefined}
+          imageIsIllustrative={discipline?.photo_is_illustrative === true}
         >
           {/* numberOfLines=2 so a date + long multi-token location
               can wrap rather than lose its province. */}

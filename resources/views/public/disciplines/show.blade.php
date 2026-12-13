@@ -8,6 +8,9 @@
     <main id="main" class="sport-page">
         @php $heroPhoto = $discipline->heroPhotoUrl(); @endphp
         <section @class(['dhero', 'has-photo' => filled($heroPhoto)]) data-family="{{ $discipline->family->value }}" @if ($heroPhoto) style="--hero-image: url('{{ str_replace(['\\', "'"], ['/', ''], $heroPhoto) }}')" @endif>
+            @if ($heroPhoto && $discipline->heroPhotoIsIllustrative())
+                <x-photo-note />
+            @endif
             <div class="dhero-in">
                 <p class="crumb">
                     <a href="{{ route('disciplines.index') }}">Disciplines</a>

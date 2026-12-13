@@ -30,6 +30,9 @@
                                 @if ($photos !== null)
                                     @if (isset($photos[$value]))
                                         <img src="{{ asset($photos[$value]) }}" alt="" loading="lazy">
+                                        @if (\App\Support\IllustrativePhotos::isPublicFile($photos[$value]))
+                                            <x-photo-note class="is-top" />
+                                        @endif
                                     @else
                                         <span class="quiz-option-mark" aria-hidden="true"><img src="{{ asset('images/brand/mark.png') }}" alt=""></span>
                                     @endif
@@ -58,6 +61,9 @@
                     @empty
                         <p class="empty">No published sports matched those answers yet.</p>
                     @endforelse
+                    @if (collect($sports)->contains(fn ($sport) => $sport->tilePhotoIsIllustrative()))
+                        <p class="photo-caption" data-test="photo-caption">Photos are illustrative.</p>
+                    @endif
 
                     <label class="field" style="margin-top:22px">
                         <span>Province, if you want nearby clubs</span>

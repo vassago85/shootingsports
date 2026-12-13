@@ -4,6 +4,9 @@
 >
     <main id="main" class="division-page">
         <section @class(['page-hero', 'division-hero', 'has-photo' => filled($division->cardPhoto())]) @if (filled($division->cardPhoto())) style="--hero-image: url('{{ asset($division->cardPhoto()) }}')" @endif>
+            @if (\App\Support\IllustrativePhotos::isPublicFile($division->cardPhoto()))
+                <x-photo-note />
+            @endif
             <div class="wrap">
                 <p class="label">Division</p>
                 <h1>{{ $division->getLabel() }}</h1>

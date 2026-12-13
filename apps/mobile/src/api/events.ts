@@ -38,6 +38,7 @@ export type EventDiscipline = {
   family: string | null;
   /** Same picture the website shows for this sport. Absent on older servers. */
   photo_url?: string | null;
+  photo_is_illustrative?: boolean;
 };
 
 export type EventCard = {

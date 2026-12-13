@@ -97,6 +97,9 @@
                 <div class="division-choices">
                     @foreach (\App\Enums\Division::publicCases() as $division)
                         <a @class(['division-choice', 'has-photo' => filled($division->cardPhoto())]) href="{{ route('divisions.show', $division->value) }}" @if (filled($division->cardPhoto())) style="--hero-image: url('{{ asset($division->cardPhoto()) }}')" @endif>
+                            @if (\App\Support\IllustrativePhotos::isPublicFile($division->cardPhoto()))
+                                <x-photo-note class="is-top" />
+                            @endif
                             <span class="kicker">Division</span>
                             <span class="nm">{{ $division->getLabel() }}</span>
                             <span class="go">Open {{ strtolower($division->getLabel()) }}</span>

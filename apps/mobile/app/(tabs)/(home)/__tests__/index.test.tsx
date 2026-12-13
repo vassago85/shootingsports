@@ -156,6 +156,14 @@ describe('HomeScreen — signed out', () => {
     });
   });
 
+  it('labels the AI header photo as illustrative', async () => {
+    mockListEvents.mockResolvedValue({ events: [], count: 0, suggestion: null });
+
+    await render(<HomeScreen />);
+
+    expect(await screen.findByText('Illustrative photo', { includeHiddenElements: true })).toBeTruthy();
+  });
+
   it('shows "Explore by sport" photo tiles that open the Calendar for that sport', async () => {
     mockListEvents.mockResolvedValue({ events: [sampleEvent()], count: 1, suggestion: null });
     mockListDisciplines.mockResolvedValue([

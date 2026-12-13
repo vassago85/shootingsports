@@ -32,6 +32,7 @@ class DisciplineResource extends JsonResource
             'parent_id' => $this->parent_id,
             'upcoming_count' => $this->whenNotNull($this->events_count ?? null),
             'photo_url' => $this->heroPhotoUrl(),
+            'photo_is_illustrative' => $this->heroPhotoIsIllustrative(),
             'url' => route('disciplines.show', $this->slug),
         ];
     }

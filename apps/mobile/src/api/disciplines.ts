@@ -34,6 +34,8 @@ export type Discipline = {
   upcoming_count: number;
   /** Same picture the website shows for this sport. Absent on older servers. */
   photo_url?: string | null;
+  /** True when `photo_url` is one of our AI photos (show "Illustrative photo"). */
+  photo_is_illustrative?: boolean;
   url: string;
 };
 

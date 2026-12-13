@@ -17,6 +17,7 @@ export { default as HeroBand } from './HeroBand';
 export { default as LinkableText } from './LinkableText';
 export { default as MatchCard } from './MatchCard';
 export { default as MatchRow } from './MatchRow';
+export { default as PhotoNote } from './PhotoNote';
 export { default as PlanPill } from './PlanPill';
 export { default as PrimaryButton } from './PrimaryButton';
 export { default as ProFeatureList } from './ProFeatureList';

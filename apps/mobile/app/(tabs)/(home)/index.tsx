@@ -303,10 +303,10 @@ export default function HomeScreen() {
 
 function renderHero(state: ViewState) {
   if (state.kind === 'personalised') {
-    return <HeroBand eyebrow="For you" title="What's on" image={homeHero} />;
+      return <HeroBand eyebrow="For you" title="What's on" image={homeHero} imageIsIllustrative />;
   }
   return (
-    <HeroBand eyebrow="National calendar" title="Upcoming matches" image={homeHero}>
+      <HeroBand eyebrow="National calendar" title="Upcoming matches" image={homeHero} imageIsIllustrative>
       <Text style={styles.heroGreeting}>
         {greetingFor(new Date())}. Here's what's on across South Africa.
       </Text>
@@ -575,6 +575,7 @@ function SportsSection({
                 familyLabel={d.family_label}
                 upcomingCount={d.upcoming_count}
                 photoUrl={d.photo_url ?? null}
+                photoIsIllustrative={d.photo_is_illustrative === true}
                 onPress={() => onSportPress(d.slug)}
               />
             ))}

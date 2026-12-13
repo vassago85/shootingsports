@@ -102,6 +102,18 @@ it('puts the sport photo behind the title when the match has no poster', async (
 
   expect(await screen.findByTestId('hero-band-photo')).toBeTruthy();
   expect(screen.getByText('Test Match Title')).toBeTruthy();
+  expect(screen.queryByText('Illustrative photo', { includeHiddenElements: true })).toBeNull();
+});
+
+it('labels the borrowed sport photo when it is one of our AI photos', async () => {
+  mockGetAuthToken.mockResolvedValue(null);
+  mockFetchEvent.mockResolvedValue({
+    ...fakeEvent,
+    disciplines: [{ ...sportWithPhoto, photo_is_illustrative: true }],
+  } as never);
+  await render(<MatchDetail parentTitle="Calendar" parentHref="/calendar" />);
+
+  expect(await screen.findByText('Illustrative photo', { includeHiddenElements: true })).toBeTruthy();
 });
 
 it('keeps the plain hero when the match has its own poster', async () => {

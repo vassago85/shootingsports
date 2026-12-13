@@ -2,6 +2,8 @@ import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { colors, fonts, radius } from '@/theme';
 
+import PhotoNote from './PhotoNote';
+
 type Props = {
   name: string;
   familyLabel: string | null;
@@ -21,6 +23,8 @@ type Props = {
    * tiles, which stay quiet on purpose.
    */
   photoUrl?: string | null;
+  /** API `photo_is_illustrative`: adds the "Illustrative photo" label. */
+  photoIsIllustrative?: boolean;
 };
 
 /**
@@ -41,6 +45,7 @@ export default function SportTile({
   onPress,
   showFamilyLabel = true,
   photoUrl = null,
+  photoIsIllustrative = false,
 }: Props) {
   const isMuted = upcomingCount === 0;
   const countLabel = isMuted ? 'NO UPCOMING' : `${upcomingCount} UPCOMING`;
@@ -92,6 +97,7 @@ export default function SportTile({
         >
           <View style={styles.photoTint} pointerEvents="none" />
           <View style={styles.inner}>{body}</View>
+          {photoIsIllustrative && <PhotoNote corner="top" />}
         </ImageBackground>
       ) : (
         <View style={styles.inner}>{body}</View>

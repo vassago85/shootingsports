@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\DisciplineFamily;
 use App\Enums\Division;
 use App\Support\DivisionCatalog;
+use App\Support\IllustrativePhotos;
 use App\Support\ThisWeekend;
 use Database\Factories\DisciplineFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -80,6 +81,18 @@ class Discipline extends Model
         $tile = $this->tilePhoto();
 
         return $tile === null ? null : asset($tile);
+    }
+
+    public function tilePhotoIsIllustrative(): bool
+    {
+        return IllustrativePhotos::isPublicFile($this->tilePhoto());
+    }
+
+    public function heroPhotoIsIllustrative(): bool
+    {
+        return filled($this->image_path)
+            ? IllustrativePhotos::isMediaFile($this->image_path)
+            : $this->tilePhotoIsIllustrative();
     }
 
     public function scopeWithoutLongerDescription(Builder $query): Builder

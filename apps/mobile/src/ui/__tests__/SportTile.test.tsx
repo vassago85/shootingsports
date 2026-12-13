@@ -20,6 +20,31 @@ describe('SportTile', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('labels an AI photo as illustrative, and only an AI photo', async () => {
+    const { rerender } = await render(
+      <SportTile
+        name="IPSC"
+        familyLabel="Handgun"
+        upcomingCount={4}
+        photoUrl="https://example.test/ipsc.jpg"
+        photoIsIllustrative
+        onPress={jest.fn()}
+      />,
+    );
+    expect(screen.getByText('Illustrative photo', { includeHiddenElements: true })).toBeTruthy();
+
+    await rerender(
+      <SportTile
+        name="IPSC"
+        familyLabel="Handgun"
+        upcomingCount={4}
+        photoUrl="https://example.test/club-upload.jpg"
+        onPress={jest.fn()}
+      />,
+    );
+    expect(screen.queryByText('Illustrative photo', { includeHiddenElements: true })).toBeNull();
+  });
+
   it('keeps a quiet tile without a photo when nothing is upcoming', async () => {
     await render(
       <SportTile

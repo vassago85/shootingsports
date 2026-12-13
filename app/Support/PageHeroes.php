@@ -79,7 +79,31 @@ class PageHeroes
 
     public static function fallbackUrl(string $page): ?string
     {
-        $file = match ($page) {
+        $file = self::fallbackFile($page);
+
+        if ($file === null || ! is_file(public_path($file))) {
+            return null;
+        }
+
+        return asset($file);
+    }
+
+    /**
+     * True when the page shows its built-in picture and that picture is
+     * one of our AI photos. A staff upload is never illustrative.
+     */
+    public static function isIllustrative(string $page): bool
+    {
+        $url = self::url($page);
+
+        return $url !== null
+            && $url === self::fallbackUrl($page)
+            && IllustrativePhotos::isPublicFile(self::fallbackFile($page));
+    }
+
+    private static function fallbackFile(string $page): ?string
+    {
+        return match ($page) {
             'home' => 'images/pages/home.jpg',
             'ranges' => 'images/pages/ranges.jpg',
             'clubs' => 'images/pages/clubs.jpg',
@@ -88,12 +112,6 @@ class PageHeroes
             'search' => 'images/pages/search.jpg',
             default => null,
         };
-
-        if ($file === null || ! is_file(public_path($file))) {
-            return null;
-        }
-
-        return asset($file);
     }
 
     public static function isStoredPhoto(string $path): bool

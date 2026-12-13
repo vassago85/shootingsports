@@ -8,4 +8,7 @@
 
 <section {{ $attributes->except('style')->class(['has-photo' => filled($url)])->merge(['style' => $style !== '' ? $style : false]) }}>
     {{ $slot }}
+    @if (\App\Support\PageHeroes::isIllustrative($page))
+        <x-photo-note />
+    @endif
 </section>
