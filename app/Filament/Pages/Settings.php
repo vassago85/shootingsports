@@ -55,6 +55,12 @@ class Settings extends Page
                 'icon' => Heroicon::OutlinedEnvelope,
             ],
             [
+                'title' => 'Paystack',
+                'description' => 'API keys, Pro plan codes and the switch that opens Pro sales.',
+                'href' => ManagePaystackSettings::getUrl(),
+                'icon' => Heroicon::OutlinedCreditCard,
+            ],
+            [
                 'title' => 'Page pictures',
                 'description' => 'Hero and section imagery used across the public site.',
                 'href' => ManagePagePictures::getUrl(),

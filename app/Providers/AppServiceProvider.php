@@ -31,6 +31,7 @@ use App\Policies\OrganisationPolicy;
 use App\Services\Geocoding\Geocoder;
 use App\Services\Geocoding\NominatimGeocoder;
 use App\Support\MailSettings;
+use App\Support\PaystackSettings;
 use App\Support\PublicCache;
 use App\Support\TurnstileSettings;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse as FilamentLogoutResponse;
@@ -86,6 +87,7 @@ class AppServiceProvider extends ServiceProvider
 
         MailSettings::apply();
         TurnstileSettings::apply();
+        PaystackSettings::apply();
 
         // Livewire's temporary upload default is max:12288 (12 MB), which
         // blocks magazine PDFs before Filament's own ->maxSize() rule even
