@@ -3,7 +3,7 @@
     :description="'Sports, clubs, ranges and matches for '.$division->getLabel().'.'"
 >
     <main id="main" class="division-page">
-        <section @class(['page-hero', 'division-hero', 'has-photo' => filled($division->cardPhoto())]) @if (filled($division->cardPhoto())) style="--hero-image: url('{{ asset($division->cardPhoto()) }}')" @endif>
+        <section @class(['page-hero', 'division-hero', 'has-photo' => filled($division->cardPhoto())]) @if (filled($division->cardPhoto())) style="--hero-image: url('{{ \App\Support\VersionedAsset::url($division->cardPhoto()) }}')" @endif>
             @if (\App\Support\IllustrativePhotos::isPublicFile($division->cardPhoto()))
                 <x-photo-note />
             @endif

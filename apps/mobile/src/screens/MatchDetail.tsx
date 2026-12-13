@@ -390,6 +390,11 @@ export default function MatchDetail({ parentTitle, parentHref }: Props) {
             />
           </View>
 
+          <Text style={styles.datesNote}>
+            Match dates and details come from the organisers. Shooting Sports does not confirm them.
+            Check with the organiser before you travel.
+          </Text>
+
           {event.description !== null && event.description.length > 0 && (
             <View style={styles.descBlock}>
               {/* LinkableText turns SA phone numbers and emails in
@@ -768,6 +773,14 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'right',
     lineHeight: 20,
+  },
+
+  datesNote: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.muted,
+    paddingHorizontal: 4,
   },
 
   /* Match description — plain prose below the details list. */

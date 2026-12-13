@@ -93,6 +93,7 @@
                             <x-event-card :event="$event" />
                         @endforeach
                     </div>
+                    <x-match-disclaimer />
                 @endif
                 <p style="margin-top:18px">
                     <a class="label" href="{{ route('ical.organisation', $organisation->slug) }}" style="text-decoration:none;border-bottom:1px solid var(--brass)">Subscribe via iCal →</a>

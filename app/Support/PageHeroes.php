@@ -85,7 +85,7 @@ class PageHeroes
             return null;
         }
 
-        return asset($file);
+        return VersionedAsset::url($file);
     }
 
     /**

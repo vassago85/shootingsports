@@ -159,6 +159,7 @@
                             <x-event-card :event="$event" />
                         @endforeach
                     </div>
+                    <x-match-disclaimer />
                 @endif
 
                 @if ($clubsUsingRange->isNotEmpty())

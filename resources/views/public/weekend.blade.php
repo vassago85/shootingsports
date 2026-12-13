@@ -54,6 +54,9 @@
             <div class="wrap" style="max-width:820px">
                 @forelse ($events as $event)
                     <x-match-row :event="$event" wire:key="weekend-event-{{ $event->id }}" />
+                    @if ($loop->last)
+                        <x-match-disclaimer />
+                    @endif
                 @empty
                     <div class="empty-state" role="status">
                         <p class="empty">

@@ -10,7 +10,6 @@
     $family = $discipline?->family->value;
     $status = $event->status;
     $level = $event->level;
-    $planned = $event->isProvisional();
 
     $host = $event->hostOrganisation;
     $logoUrl = $host?->logoUrl() ?? $host?->parent?->logoUrl();
@@ -33,7 +32,6 @@
             EventStatus::EntriesOpen => ['Entries open', 'is-open'],
             EventStatus::Confirmed => ['Confirmed', 'is-confirmed'],
             EventStatus::Full => ['Full', 'is-full'],
-            EventStatus::Planned => ['Provisional', 'is-planned'],
             EventStatus::Cancelled => ['Cancelled', 'is-cancelled'],
             EventStatus::Postponed => ['Postponed', 'is-postponed'],
             EventStatus::Completed => ['Completed', 'is-completed'],
@@ -48,7 +46,7 @@
     invisibly across the entire article so clicking anywhere navigates to
     the match detail page. No nested anchors, valid HTML.
 --}}
-<article class="mb-row {{ $planned ? 'is-planned' : '' }}" data-fam="{{ $family }}" {{ $attributes }}>
+<article class="mb-row" data-fam="{{ $family }}" {{ $attributes }}>
     <div class="mb-date {{ EventDate::isMultiDay($event->starts_at, $event->ends_at) ? 'is-range' : '' }}">
         <span class="dow">{{ EventDate::weekday($event->starts_at, $event->ends_at) }}</span>
         <b>{{ EventDate::dayOfMonth($event->starts_at, $event->ends_at) }}</b>

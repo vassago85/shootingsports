@@ -1,0 +1,1 @@
+<p {{ $attributes->class('dates-note') }} data-test="match-disclaimer">Match dates and details come from the organisers. Shooting Sports does not confirm them. Check with the organiser before you travel.</p>

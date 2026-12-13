@@ -275,7 +275,7 @@
             @elseif ($weekend)
                 <p class="empty">Nothing listed for this weekend ({{ $weekendLabel }}). Planned dates still appear when clubs publish them. Try next month or clear the filter.</p>
             @else
-                <p class="empty">No matches in this window. Planned dates still appear on the calendar. They render as provisional.</p>
+                <p class="empty">No matches in this window. Try next month or clear the filter.</p>
             @endif
             @if ($hasActiveFilters && ($weekend || filled($from) || filled($to)))
                 <div class="mb-empty-actions empty-actions">
@@ -301,6 +301,7 @@
                 </div>
             </section>
         @endforeach
+        <x-match-disclaimer />
     @endif
 
     @if ($showMore)

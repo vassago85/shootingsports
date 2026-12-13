@@ -182,7 +182,7 @@ it('match row renders classification tags (national, series, novice) as outlined
         ->toContain('View match');
 });
 
-it('match row uses distinct state classes for open, planned, full, cancelled', function () {
+it('match row uses distinct state classes for open, full, cancelled', function () {
     $host = Organisation::factory()->create([
         'status' => ListingStatus::Published,
         'type' => OrganisationType::Club,
@@ -190,7 +190,6 @@ it('match row uses distinct state classes for open, planned, full, cancelled', f
 
     $states = [
         [EventStatus::EntriesOpen, 'is-open', 'Entries open'],
-        [EventStatus::Planned, 'is-planned', 'Provisional'],
         [EventStatus::Full, 'is-full', 'Full'],
         [EventStatus::Cancelled, 'is-cancelled', 'Cancelled'],
     ];

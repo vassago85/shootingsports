@@ -121,6 +121,9 @@
                         <p><a class="sport-link" href="{{ route('disciplines.show', $discipline->slug) }}">All {{ $discipline->name }} matches in South Africa</a></p>
                     @endif
                 @endforelse
+                @if ($events->isNotEmpty())
+                    <x-match-disclaimer />
+                @endif
                 @if ($events->count() > $upcomingShown)
                     <p style="margin-top:18px" data-test="upcoming-more">
                         <a class="btn ghost" href="{{ route('calendar', ['discipline' => $discipline->slug, 'province' => $province?->urlSlug()]) }}">See all {{ $events->count() }} {{ $discipline->name }} matches in the calendar</a>

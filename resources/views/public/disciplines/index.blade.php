@@ -32,7 +32,7 @@
                             @php $tilePhoto = $discipline->tilePhoto(); @endphp
                             <a @class(['disc', 'has-photo' => filled($tilePhoto)]) href="{{ route('disciplines.show', $discipline->slug) }}">
                                 @if (filled($tilePhoto))
-                                    <span class="disc-photo" style="--hero-image: url('{{ asset($tilePhoto) }}')" aria-hidden="true">
+                                    <span class="disc-photo" style="--hero-image: url('{{ \App\Support\VersionedAsset::url($tilePhoto) }}')" aria-hidden="true">
                                         @if ($discipline->tilePhotoIsIllustrative())
                                             <x-photo-note />
                                         @endif
@@ -62,7 +62,7 @@
                             @php $tilePhoto = $discipline->tilePhoto(); @endphp
                             <a @class(['disc', 'is-quiet', 'has-photo' => filled($tilePhoto)]) href="{{ route('disciplines.show', $discipline->slug) }}">
                                 @if (filled($tilePhoto))
-                                    <span class="disc-photo" style="--hero-image: url('{{ asset($tilePhoto) }}')" aria-hidden="true">
+                                    <span class="disc-photo" style="--hero-image: url('{{ \App\Support\VersionedAsset::url($tilePhoto) }}')" aria-hidden="true">
                                         @if ($discipline->tilePhotoIsIllustrative())
                                             <x-photo-note />
                                         @endif

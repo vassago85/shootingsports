@@ -129,6 +129,15 @@ it('keeps the plain hero when the match has its own poster', async () => {
   expect(screen.queryByTestId('hero-band-photo')).toBeNull();
 });
 
+it('tells the shooter that Shooting Sports does not confirm match dates', async () => {
+  mockGetAuthToken.mockResolvedValue(null);
+  await render(<MatchDetail parentTitle="Calendar" parentHref="/calendar" />);
+
+  expect(
+    await screen.findByText(/Match dates and details come from the organisers\. Shooting Sports does not confirm them\./),
+  ).toBeTruthy();
+});
+
 it('explains the Free saved-match limit and offers the Pro list', async () => {
   const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
   mockGetAuthToken.mockResolvedValue('token');

@@ -458,7 +458,9 @@ html[lang] body.ss-public .photo-note.is-top { top: 10px; bottom: auto; }
 html[lang] body.ss-public .disc-photo,
 html[lang] body.ss-public .division-choice,
 html[lang] body.ss-public .division-hero { position: relative; }
-html[lang] body.ss-public .photo-caption { margin-top: 12px; color: var(--slate); font-size: 13px; }
+html[lang] body.ss-public .photo-caption,
+html[lang] body.ss-public .dates-note { margin-top: 12px; color: var(--slate); font-size: 13px; }
+html[lang] body.ss-public .page-hero .dates-note { color: inherit; max-width: 58ch; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 24px; }
 .filters a, .filters button {
@@ -1017,7 +1019,6 @@ html[lang] body.ss-public .photo-caption { margin-top: 12px; color: var(--slate)
     box-shadow: inset 3px 0 0 var(--mb-accent);
     padding-left: 12px;
 }
-.mb-row.is-planned { opacity: .82; }
 
 .mb-date {
     font-family: var(--f-mono); font-size: 11px; letter-spacing: .18em;
@@ -1035,8 +1036,6 @@ html[lang] body.ss-public .photo-caption { margin-top: 12px; color: var(--slate)
 }
 .mb-date .mo { display: block; color: var(--mb-accent-lt); letter-spacing: .18em; }
 .mb-date.is-range b { font-size: 18px; }
-.mb-row.is-planned .mb-date b { color: var(--mb-ink-muted); }
-.mb-row.is-planned .mb-date .mo { color: var(--mb-ink-quiet); }
 
 .mb-info { min-width: 0; }
 .mb-info-main {
@@ -1107,7 +1106,6 @@ html[lang] body.ss-public .photo-caption { margin-top: 12px; color: var(--slate)
 }
 .mb-state.is-confirmed { background: #235f45; color: #e6f4ec; }
 .mb-state.is-open { background: var(--brass); color: #1a1405; }
-.mb-state.is-planned { background: transparent; color: #cdd0cc; border: 1px solid rgba(238, 240, 238, .3); }
 .mb-state.is-full { background: #6c4a44; color: #f6e6e3; }
 .mb-state.is-cancelled { background: #5a2a2a; color: #f2d6d1; }
 .mb-state.is-postponed, .mb-state.is-completed {
@@ -1300,8 +1298,6 @@ html[lang] body.ss-public .photo-caption { margin-top: 12px; color: var(--slate)
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 .dope:hover { border-color: var(--fam-accent); box-shadow: 0 2px 12px rgba(22, 25, 26, .1); }
-.dope.is-planned { border-top-color: var(--slate); }
-.dope.is-planned { --fam-accent: var(--slate); }
 
 /* UX audit cool-factor: DOPE-card discipline-family accents.
    Rifle stays the canonical brass. Handgun / shotgun / airgun /
@@ -1343,7 +1339,6 @@ html[lang] body.ss-public .photo-caption { margin-top: 12px; color: var(--slate)
 .dope-date b { display: block; font-size: 23px; font-weight: 600; color: var(--ink); }
 .dope-date .mo { display: block; text-transform: uppercase; }
 .dope-date.is-range b { font-size: 16px; letter-spacing: 0; }
-.dope.is-planned .dope-date b { color: var(--slate); }
 .dope-where { padding: 12px 17px 4px; font-family: var(--f-mono); }
 .dope-venue { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
 .dope-place { font-size: 12px; color: var(--slate); margin-top: 3px; letter-spacing: .04em; }
@@ -1524,7 +1519,6 @@ button.wiz-step-btn:hover { border-color: var(--brass); color: var(--ink); }
 .pill { font-family: var(--f-mono); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; padding: 3px 7px; font-weight: 500; }
 .pill.confirmed { background: #235f45; color: #e6f4ec; }
 .pill.open { background: #6B7D3A; color: #1a1405; }
-.pill.planned { background: #f2f5f1; color: #10251f; border: 1px solid #10251f; }
 .pill.full { background: #6c4a44; color: #f6e6e3; }
 .pill.novice { background: #f0ede2; color: #4a3a0e; }
 .pill.draft, .pill.cancelled, .pill.postponed, .pill.completed { background: var(--surface-2); color: var(--slate); border: 1px solid var(--rule); }
@@ -3804,7 +3798,6 @@ html[lang] body.ss-public .mb-state {
     color: #1a4a32;
 }
 html[lang] body.ss-public .mb-state.is-open { background: #c5e07a; color: #10251f; }
-html[lang] body.ss-public .mb-state.is-planned { background: #f2f5f1; color: #52655e; border: 1px solid #dce3de; }
 html[lang] body.ss-public .mb-action-wrap {
     font-size: 0;
     letter-spacing: 0;

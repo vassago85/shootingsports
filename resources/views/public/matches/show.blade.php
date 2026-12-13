@@ -71,6 +71,7 @@
                 <div class="pill-row" style="position:static;margin-top:8px">
                     <x-event-status-pill :event="$event" />
                 </div>
+                <x-match-disclaimer />
                 </div>
             </div>
         </section>

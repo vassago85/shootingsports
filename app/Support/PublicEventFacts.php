@@ -149,10 +149,6 @@ final class PublicEventFacts
             $parts[] = $venue;
         }
 
-        if ($this->event->status === EventStatus::Planned) {
-            $parts[] = $this->event->status->getLabel();
-        }
-
         $price = $this->priceSentence();
 
         if ($price !== null && ! str_contains(implode("\n", $parts), $price)) {

@@ -77,6 +77,7 @@
                             <x-event-card :event="$event" />
                         @endforeach
                     </div>
+                    <x-match-disclaimer />
                 @endif
                 @if ($canAdminister)
                     <x-owner-panel title="For federation administrators">

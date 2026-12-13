@@ -80,7 +80,7 @@ it('omits scheduled status and offer availability while a date is provisional', 
 
     expect($payload)->not->toHaveKey('eventStatus')
         ->and($payload['offers'])->not->toHaveKey('availability')
-        ->and($payload['description'])->toContain('Planned, date provisional');
+        ->and($payload['description'])->not->toContain('Planned');
 });
 
 it('flags a description date that contradicts the listed start and leaves the text alone', function () {

@@ -29,7 +29,7 @@
                             <button type="button" class="quiz-option" wire:click="choose('{{ $question['field'] }}', '{{ $value }}')">
                                 @if ($photos !== null)
                                     @if (isset($photos[$value]))
-                                        <img src="{{ asset($photos[$value]) }}" alt="" loading="lazy">
+                                        <img src="{{ \App\Support\VersionedAsset::url($photos[$value]) }}" alt="" loading="lazy">
                                         @if (\App\Support\IllustrativePhotos::isPublicFile($photos[$value]))
                                             <x-photo-note class="is-top" />
                                         @endif
@@ -49,7 +49,7 @@
                     @forelse ($sports as $sport)
                         <article class="club-card quiz-result">
                             @if ($tile = $sport->tilePhoto())
-                                <img src="{{ asset($tile) }}" alt="" loading="lazy">
+                                <img src="{{ \App\Support\VersionedAsset::url($tile) }}" alt="" loading="lazy">
                             @endif
                             <div>
                                 <h3><a href="{{ route('disciplines.show', $sport->slug) }}">{{ $sport->name }}</a></h3>

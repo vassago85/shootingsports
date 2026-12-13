@@ -7,6 +7,7 @@ use App\Enums\Division;
 use App\Support\DivisionCatalog;
 use App\Support\IllustrativePhotos;
 use App\Support\ThisWeekend;
+use App\Support\VersionedAsset;
 use Database\Factories\DisciplineFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +19,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'slug', 'name', 'keywords', 'family', 'parent_id', 'federation_organisation_id',
@@ -45,7 +45,7 @@ class Discipline extends Model
             return null;
         }
 
-        return Storage::disk('media')->url($this->image_path);
+        return VersionedAsset::mediaUrl($this->image_path);
     }
 
     /**
@@ -80,7 +80,7 @@ class Discipline extends Model
 
         $tile = $this->tilePhoto();
 
-        return $tile === null ? null : asset($tile);
+        return $tile === null ? null : VersionedAsset::url($tile);
     }
 
     public function tilePhotoIsIllustrative(): bool

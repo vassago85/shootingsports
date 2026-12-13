@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\EventStatus;
 use App\Enums\Province;
 use App\Models\Discipline;
 use App\Models\Event;
@@ -138,7 +139,7 @@ final readonly class Seo
         $sentence = collect([
             $event->hostOrganisation !== null ? 'Hosted by '.$event->hostOrganisation->name.'.' : null,
             $discipline !== null ? $discipline.' match.' : null,
-            $event->status !== null ? 'Status: '.$event->status->getLabel().'.' : null,
+            $event->status !== null && $event->status !== EventStatus::Planned ? 'Status: '.$event->status->getLabel().'.' : null,
             $entry,
             filled($event->description) ? $event->description : null,
         ])->filter()->implode(' ');

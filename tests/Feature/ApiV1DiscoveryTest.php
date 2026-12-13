@@ -130,7 +130,7 @@ it('sends each discipline photo so the app can show the same pictures as the web
 
     $ipsc = collect($this->getJson('/api/v1/disciplines')->assertOk()->json('data'))->firstWhere('slug', 'ipsc-practical');
 
-    expect($ipsc['photo_url'])->toBe(asset('images/disciplines/ipsc-practical.jpg'));
+    expect($ipsc['photo_url'])->toStartWith(asset('images/disciplines/ipsc-practical.jpg').'?v=');
 });
 
 it('lists published venues for the Find Ranges mode', function (): void {

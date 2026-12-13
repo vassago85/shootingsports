@@ -2,7 +2,6 @@
 
 @php
     $specs = \App\Support\EventSpecRows::for($event);
-    $planned = $event->isProvisional();
     $bannerUrl = $event->bannerUrl();
     $coverUrl = $event->coverImageUrl();
     $usingHostLogo = $coverUrl && ! $bannerUrl;
@@ -38,7 +37,7 @@
     the overlay and still fire their own clicks — without nesting
     anchors, which is invalid HTML.
 --}}
-<article class="dope {{ $planned ? 'is-planned' : '' }}" data-fam="{{ $family }}">
+<article class="dope" data-fam="{{ $family }}">
     <div class="dope-fam-tick" aria-hidden="true"></div>
     <div class="dope-banner {{ $coverUrl ? ($usingHostLogo ? 'logo-fallback' : 'has-poster') : 'fallback' }}">
         @if ($coverUrl && ! $usingHostLogo)

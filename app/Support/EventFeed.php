@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Enums\EventStatus;
 use App\Models\Event;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -82,10 +81,6 @@ final class EventFeed
             if ($end instanceof Carbon && $start->lt($today) && $end->endOfDay()->gte($today)) {
                 $when .= ' (ongoing)';
             }
-        }
-
-        if ($event->status === EventStatus::Planned) {
-            $when .= ' (provisional)';
         }
 
         $facts = PublicEventFacts::for($event);

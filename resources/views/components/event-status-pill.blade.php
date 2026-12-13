@@ -8,7 +8,7 @@
         $pills[] = ['confirmed', 'Confirmed'];
     }
 
-    if ($status) {
+    if ($status && $status !== \App\Enums\EventStatus::Planned) {
         $label = $status->getLabel();
         $class = $status->pillClass();
         if ($status->isConfirmedDate() && $status !== \App\Enums\EventStatus::Confirmed) {
