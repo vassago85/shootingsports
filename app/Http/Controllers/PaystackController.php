@@ -7,10 +7,12 @@ use App\Mail\ProRenewalFailed;
 use App\Models\Event;
 use App\Models\MembershipInvoice;
 use App\Models\Organisation;
+use App\Models\PartnerCheckout;
 use App\Models\PaystackEvent;
 use App\Models\User;
 use App\Services\Entries\RecordEventEntryPayment;
 use App\Services\Memberships\RecordMembershipPayment;
+use App\Services\Partners\RecordPartnerCheckoutPayment;
 use App\Services\Paystack\ClubSubscriptionApplier;
 use App\Services\Paystack\EventPlatformFeeApplier;
 use App\Services\Paystack\PaystackClient;
@@ -65,6 +67,22 @@ class PaystackController extends Controller
 
         if (($verified['status'] ?? '') !== 'success') {
             return redirect('/upgrade')->with('status', 'Payment was not completed. Nothing was charged.');
+        }
+
+        if ($this->isPartnerCheckoutPayment($verified)) {
+            $checkout = app(RecordPartnerCheckoutPayment::class)->apply($verified);
+
+            // Send the member back to their pay page — it will show the
+            // receipt (on success) or the failure state. From there they
+            // click "Back to <partner>" to return to the partner site.
+            if ($checkout instanceof PartnerCheckout) {
+                return redirect()->route('pay.show', ['token' => $checkout->public_token]);
+            }
+
+            // Fallback: no checkout could be resolved from the verified
+            // payload. Send the member somewhere safe rather than the
+            // Pro upgrade page (which would be nonsensical here).
+            return redirect('/')->with('status', 'We could not match that payment. If your card was charged, contact the club with the Paystack reference.');
         }
 
         if ($this->isEventEntryPayment($verified)) {
@@ -283,6 +301,14 @@ class PaystackController extends Controller
     /**
      * @param  array<string, mixed>  $data
      */
+    private function isPartnerCheckoutPayment(array $data): bool
+    {
+        return $this->metadataPurposeIs($data, 'partner_checkout');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
     private function metadataPurposeIs(array $data, string $expected): bool
     {
         $purpose = data_get($data, 'metadata.purpose');
@@ -344,6 +370,12 @@ class PaystackController extends Controller
      */
     private function onChargeSuccess(array $data): void
     {
+        if ($this->isPartnerCheckoutPayment($data)) {
+            app(RecordPartnerCheckoutPayment::class)->apply($data);
+
+            return;
+        }
+
         if ($this->isEventEntryPayment($data)) {
             app(RecordEventEntryPayment::class)->markPaid($data);
 

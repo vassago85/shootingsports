@@ -47,6 +47,8 @@ class RobotsController extends Controller
         '/suppliers/onboard',
         '/suppliers/start',
         '/paystack',
+        '/pay',
+        '/api/partner',
         '/enquiries/thread',
         '/enquiries/thanks',
         '/coming-soon',

@@ -27,6 +27,7 @@ use App\Http\Controllers\MeController;
 use App\Http\Controllers\MembershipPaymentController;
 use App\Http\Controllers\MembershipRenewalResponseController;
 use App\Http\Controllers\OrganisationController;
+use App\Http\Controllers\PayPageController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\PlacementClickController;
 use App\Http\Controllers\ProviderController;
@@ -417,6 +418,20 @@ Route::post('/upgrade/cancel', [PaystackController::class, 'cancel'])
     ->name('upgrade.cancel');
 Route::get('/paystack/callback', [PaystackController::class, 'callback'])->name('paystack.callback');
 Route::post('/paystack/webhook', [PaystackController::class, 'webhook'])->name('paystack.webhook');
+
+// Partner card payment page. Opened from PPRC (and future partners)
+// by an unguessable 40-char token; no login is required and the
+// routes are per-IP throttled so the token space cannot be walked.
+// See docs/superpowers/specs/2026-12-15-pprc-partner-payments-design.md.
+Route::middleware('throttle:60,1')->group(function (): void {
+    Route::get('/pay/{token}', [PayPageController::class, 'show'])
+        ->where('token', '[A-Za-z0-9]{40}')
+        ->name('pay.show');
+
+    Route::post('/pay/{token}', [PayPageController::class, 'start'])
+        ->where('token', '[A-Za-z0-9]{40}')
+        ->name('pay.start');
+});
 
 // RevenueCat posts one webhook per subscription event (purchase,
 // renewal, cancellation, expiration). The controller authenticates

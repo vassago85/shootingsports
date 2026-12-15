@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureComingSoonAccess;
 use App\Http\Middleware\RedirectLegacyWordPressUrls;
 use App\Http\Middleware\RedirectRetiredAdminUrls;
 use App\Http\Middleware\RestrictHealthEndpoint;
+use App\Http\Middleware\VerifyPartnerSignature;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -64,6 +65,13 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureComingSoonAccess::class,
             RedirectRetiredAdminUrls::class,
             ApplySecurityHeaders::class,
+        ]);
+
+        // Alias for the partner-API signature check. Applied on the
+        // /api/partner/v1 group in routes/api.php; the middleware
+        // itself owns the headers / timestamp / HMAC verification.
+        $middleware->alias([
+            'partner.signed' => VerifyPartnerSignature::class,
         ]);
 
         // Paystack and RevenueCat post webhooks from their own

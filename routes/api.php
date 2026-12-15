@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Partner\CheckoutController as PartnerCheckoutController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CapabilitiesController;
 use App\Http\Controllers\Api\V1\DeviceTokenController;
@@ -117,3 +118,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('placements', [ManagedPlacementController::class, 'index'])->name('placements.index');
     });
 });
+
+/*
+ * Partner gateway. A completely separate surface from the shooter
+ * mobile API: HMAC-signed server-to-server calls from PPRC (and future
+ * partners) that let them create card checkouts on this site.
+ *
+ * See docs/superpowers/specs/2026-12-15-pprc-partner-payments-design.md.
+ */
+Route::prefix('partner/v1')
+    ->middleware(['partner.signed', 'throttle:60,1'])
+    ->name('api.partner.v1.')
+    ->group(function (): void {
+        Route::post('checkouts', [PartnerCheckoutController::class, 'store'])
+            ->name('checkouts.store');
+
+        Route::get('checkouts/{reference}', [PartnerCheckoutController::class, 'show'])
+            ->where('reference', '[A-Za-z0-9._-]{1,120}')
+            ->name('checkouts.show');
+    });

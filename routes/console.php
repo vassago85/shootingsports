@@ -46,3 +46,8 @@ Schedule::command('answers:refresh')->dailyAt('05:10')->withoutOverlapping();
 // Venue, title, and import-source problems. Output is also written
 // to the log for whoever is watching the scheduler.
 Schedule::command('data-quality:report')->dailyAt('05:40')->withoutOverlapping();
+
+// Partner-checkout safety net: a pending partner checkout older than
+// 24 hours gets one last Paystack verify (in case the member paid
+// while the webhook was down) and then flips to expired.
+Schedule::command('partners:expire-checkouts')->hourly()->withoutOverlapping();
