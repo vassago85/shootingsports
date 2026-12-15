@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Jobs\ExtractMagazineLinks;
+use App\Jobs\ExtractMagazineText;
 use App\Models\MagazineIssue;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -10,7 +12,7 @@ use RuntimeException;
 
 /**
  * On Target Africa issues. Reading stays on this site.
- * Issues 88, 89, and 90 ship with the app and are copied onto the media disk.
+ * Issues 88 to 91 ship with the app and are copied onto the media disk.
  * Later issues are added from /admin.
  */
 class OnTargetAfricaSeeder extends Seeder
@@ -54,16 +56,37 @@ class OnTargetAfricaSeeder extends Seeder
                     $existing->cover_path = $coverPath;
                 }
                 $existing->save();
+                $this->extract($existing);
 
                 continue;
             }
 
-            MagazineIssue::query()->create($issue + [
+            $created = MagazineIssue::query()->create($issue + [
                 'slug' => $slug,
                 'user_id' => $userId,
                 'pdf_download_enabled' => filled($issue['pdf_path'] ?? null),
                 'cover_path' => $coverPath,
             ]);
+            $this->extract($created);
+        }
+    }
+
+    /**
+     * The test suite fakes the media disk and must not parse the shipped
+     * PDFs. A real seed fills text and links once they are missing.
+     */
+    private function extract(MagazineIssue $issue): void
+    {
+        if (app()->runningUnitTests() || $issue->pdf_path === null) {
+            return;
+        }
+
+        if (! $issue->hasReadableText()) {
+            ExtractMagazineText::dispatch($issue->id);
+        }
+
+        if ($issue->hotspots()->whereIn('source', ['annotation', 'text'])->doesntExist()) {
+            ExtractMagazineLinks::dispatch($issue->id);
         }
     }
 
@@ -77,6 +100,7 @@ class OnTargetAfricaSeeder extends Seeder
             $this->issue(88, '2026-09-01', 'September 2026'),
             $this->issue(89, '2026-10-01', 'October 2026'),
             $this->issue(90, '2026-11-01', 'November 2026'),
+            $this->issue(91, '2026-12-01', 'December 2026'),
         ];
     }
 

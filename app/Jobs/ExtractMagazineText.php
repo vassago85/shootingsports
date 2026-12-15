@@ -3,6 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\MagazineIssue;
+use App\Support\Magazines\MagazinePageText;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -21,11 +23,18 @@ use Throwable;
  * Fired after the Desk resource saves (upload or replace). Idempotent:
  * running it again on the same file produces the same result.
  */
-class ExtractMagazineText implements ShouldQueue
+class ExtractMagazineText implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
+    public int $uniqueFor = 600;
+
     public function __construct(public int $magazineIssueId) {}
+
+    public function uniqueId(): string
+    {
+        return (string) $this->magazineIssueId;
+    }
 
     public function handle(): void
     {
@@ -114,7 +123,7 @@ class ExtractMagazineText implements ShouldQueue
                 array_pop($chunks);
             }
 
-            return array_map($this->cleanWhitespace(...), $chunks);
+            return array_map(MagazinePageText::clean(...), $chunks);
         } finally {
             if (is_file($inputPath)) {
                 @unlink($inputPath);
@@ -134,7 +143,7 @@ class ExtractMagazineText implements ShouldQueue
         $pages = [];
 
         foreach ($document->getPages() as $page) {
-            $pages[] = $this->cleanWhitespace($page->getText());
+            $pages[] = MagazinePageText::clean($page->getText());
         }
 
         return $pages;
@@ -152,14 +161,5 @@ class ExtractMagazineText implements ShouldQueue
         $path = trim(Str::before($result->output(), "\n"));
 
         return $path === '' ? null : $path;
-    }
-
-    private function cleanWhitespace(string $text): string
-    {
-        $normalised = (string) preg_replace("/[ \t\x{00A0}]+/u", ' ', $text);
-        $normalised = (string) preg_replace("/\r\n|\r/", "\n", $normalised);
-        $normalised = (string) preg_replace("/\n{3,}/", "\n\n", $normalised);
-
-        return trim($normalised);
     }
 }
