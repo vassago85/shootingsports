@@ -38,8 +38,24 @@ class OrganisationPayoutAccount extends Model
     protected static function booted(): void
     {
         static::saving(function (OrganisationPayoutAccount $account): void {
+            // Strip spaces, dashes, and any other non-digit characters
+            // that the user typed in the bank account number. Paystack
+            // rejects the subaccount with "Account Number should be a
+            // numeric string" if even a single space slips through.
             if ($account->isDirty('account_number') && filled($account->account_number)) {
+                $account->account_number = self::digitsOnly((string) $account->account_number);
                 $account->account_last_four = self::lastFour((string) $account->account_number);
+            }
+
+            // Same clean-up for the SA ID number. CIPC business
+            // registration numbers are kept verbatim because the
+            // canonical format `2012/123456/07` contains slashes.
+            if (
+                $account->isDirty('document_number')
+                && filled($account->document_number)
+                && $account->document_type === PayoutDocumentType::IdentityNumber
+            ) {
+                $account->document_number = self::digitsOnly((string) $account->document_number);
             }
         });
     }
@@ -106,6 +122,37 @@ class OrganisationPayoutAccount extends Model
     public static function lastFour(string $accountNumber): string
     {
         return Str::substr(trim($accountNumber), -4);
+    }
+
+    /**
+     * Keep only the digits from a user-entered account or ID number so
+     * Paystack receives the numeric string it demands.
+     */
+    public static function digitsOnly(string $value): string
+    {
+        return (string) preg_replace('/\D+/', '', $value);
+    }
+
+    /**
+     * Placeholder copy for the masked `account_number` input on the
+     * edit form. Leaving the field blank keeps the stored value.
+     */
+    public function accountNumberEditPlaceholder(): string
+    {
+        return $this->account_last_four !== null && $this->account_last_four !== ''
+            ? 'Saved — '.$this->maskedAccountNumber().'. Leave blank to keep the current value.'
+            : 'Leave blank to keep the current value.';
+    }
+
+    /**
+     * Placeholder copy for the masked `document_number` input on the
+     * edit form.
+     */
+    public function documentNumberEditPlaceholder(): string
+    {
+        return $this->exists
+            ? 'Saved. Leave blank to keep the current value.'
+            : '';
     }
 
     public function scopeAwaitingApproval(Builder $query): Builder

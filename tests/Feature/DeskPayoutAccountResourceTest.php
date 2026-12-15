@@ -254,3 +254,45 @@ it('serves the payout terms page with the current version string', function () {
     $response->assertOk()
         ->assertSeeText((string) config('paystack.terms_version'));
 });
+
+it('leaves the stored account number alone when the edit form submits with a blank account number', function () {
+    // The encrypted account number is on the model's $hidden list, so
+    // the form never re-shows it on edit. The field must therefore be
+    // optional on edit and only overwrite the stored value when the
+    // user actually types a new one — otherwise the draft record ends
+    // up with a cleared account number the first time a club admin
+    // tweaks the bank name or holder name.
+    Cache::put('paystack:banks:zar:v1', [
+        ['name' => 'ABSA Bank', 'code' => '632005', 'enabled_for_verification' => true, 'supported_types' => ['business']],
+    ], now()->addHour());
+
+    $club = Organisation::factory()->create();
+    $admin = User::factory()->create();
+    attachPayoutRole($admin, $club, OrganisationUserRole::Admin);
+
+    $account = OrganisationPayoutAccount::factory()->create([
+        'organisation_id' => $club->id,
+        'status' => PayoutStatus::Draft,
+        'account_holder_name' => 'Original Holder',
+        'bank_code' => '632005',
+        'bank_name' => 'ABSA Bank',
+        'account_number' => '6212340817',
+    ]);
+
+    $this->actingAs($admin);
+
+    Livewire::test(EditOrganisationPayoutAccount::class, ['record' => $account->getRouteKey()])
+        ->fillForm([
+            'account_holder_name' => 'Renamed Holder',
+            'account_number' => '',
+            'document_number' => '',
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $fresh = $account->fresh();
+
+    expect($fresh->account_holder_name)->toBe('Renamed Holder')
+        ->and($fresh->account_number)->toBe('6212340817')
+        ->and($fresh->account_last_four)->toBe('0817');
+});

@@ -146,11 +146,23 @@ class OrganisationPayoutAccountResource extends Resource
                             ->dehydrated()
                             ->helperText('Filled in from the bank select.'),
                         TextInput::make('account_number')
-                            ->required()
+                            // Create: required. Edit: optional — leaving
+                            // the field blank keeps the stored value,
+                            // because the encrypted number is never
+                            // rehydrated into the form (it lives on the
+                            // model's $hidden list).
+                            ->required(fn (string $operation): bool => $operation === 'create')
+                            ->dehydrated(fn (?string $state): bool => filled($state))
                             ->maxLength(32)
                             ->password()
                             ->revealable()
-                            ->helperText('Encrypted at rest. Only the last four digits are shown in lists and receipts.'),
+                            ->placeholder(fn (?OrganisationPayoutAccount $record): string => $record?->exists
+                                ? $record->accountNumberEditPlaceholder()
+                                : '')
+                            ->extraInputAttributes(['inputmode' => 'numeric'])
+                            ->rule('regex:/^[\d\s\-]+$/')
+                            ->validationMessages(['regex' => 'Use digits only. Spaces and dashes are ignored.'])
+                            ->helperText('Digits only — any spaces or dashes you type are stripped. Encrypted at rest; only the last four digits are shown in lists and receipts.'),
                         Select::make('account_type')
                             ->options(PayoutAccountType::class)
                             ->required()
@@ -173,11 +185,15 @@ class OrganisationPayoutAccountResource extends Resource
                             ->required()
                             ->default(PayoutDocumentType::BusinessRegistrationNumber->value),
                         TextInput::make('document_number')
-                            ->required()
+                            ->required(fn (string $operation): bool => $operation === 'create')
+                            ->dehydrated(fn (?string $state): bool => filled($state))
                             ->maxLength(80)
                             ->password()
                             ->revealable()
-                            ->helperText('SA ID number for personal accounts, CIPC registration (e.g. 2012/123456/07) for business.'),
+                            ->placeholder(fn (?OrganisationPayoutAccount $record): string => $record?->exists
+                                ? $record->documentNumberEditPlaceholder()
+                                : '')
+                            ->helperText('SA ID number for personal accounts, CIPC registration (e.g. 2012/123456/07) for business. Encrypted at rest. Leave blank on edit to keep the current value.'),
                     ]),
             ]);
     }
