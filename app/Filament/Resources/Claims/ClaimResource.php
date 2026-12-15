@@ -13,11 +13,8 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
-use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -49,6 +46,14 @@ class ClaimResource extends Resource
         return false;
     }
 
+    /**
+     * All fields are read-only on purpose. State changes (approve,
+     * reject, delete) must go through the row actions so that
+     * {@see Claim::approve()} / {@see Claim::reject()} fire — the
+     * admin form used to let staff flip `status` directly, which
+     * silently skipped creating the organisation_user pivot and
+     * setting `claimed_by`.
+     */
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -56,26 +61,19 @@ class ClaimResource extends Resource
                 Placeholder::make('claimable')
                     ->label('Record')
                     ->content(fn (?Claim $record): string => RecordLinker::label($record?->claimable)),
-                Select::make('user_id')
-                    ->relationship('user', 'name')
-                    ->required(),
-                Textarea::make('evidence')
-                    ->required()
-                    ->columnSpanFull(),
-                Select::make('status')
-                    ->options(ClaimStatus::class)
-                    ->default('pending')
-                    ->required(),
-                Select::make('reviewed_by')
-                    ->relationship(
-                        name: 'reviewer',
-                        titleAttribute: 'name',
-                        modifyQueryUsing: fn ($query) => $query->where('is_staff', true),
-                    )
-                    ->default(fn (): ?int => auth()->user()?->is_staff ? auth()->id() : null)
-                    ->searchable()
-                    ->preload(),
-                DateTimePicker::make('reviewed_at'),
+                Placeholder::make('user')
+                    ->label('Claimed by')
+                    ->content(fn (?Claim $record): string => $record?->user?->name ?? '—'),
+                Placeholder::make('evidence')
+                    ->columnSpanFull()
+                    ->content(fn (?Claim $record): string => $record?->evidence ?? '—'),
+                Placeholder::make('status')
+                    ->content(fn (?Claim $record): string => $record?->status?->value ?? '—'),
+                Placeholder::make('reviewer')
+                    ->label('Reviewed by')
+                    ->content(fn (?Claim $record): string => $record?->reviewer?->name ?? '—'),
+                Placeholder::make('reviewed_at')
+                    ->content(fn (?Claim $record): string => $record?->reviewed_at?->toDayDateTimeString() ?? '—'),
             ]);
     }
 
@@ -134,7 +132,15 @@ class ClaimResource extends Resource
                     })
                     ->requiresConfirmation()
                     ->action(function (Claim $record, array $data): void {
-                        $role = OrganisationUserRole::tryFrom((string) ($data['role'] ?? '')) ?? OrganisationUserRole::Admin;
+                        // Filament's Select->options(EnumClass) returns the
+                        // enum instance in $data, but older paths and legacy
+                        // tests pass the backing string — handle both.
+                        $roleRaw = $data['role'] ?? null;
+                        $role = match (true) {
+                            $roleRaw instanceof OrganisationUserRole => $roleRaw,
+                            is_string($roleRaw) => OrganisationUserRole::tryFrom($roleRaw) ?? OrganisationUserRole::Admin,
+                            default => OrganisationUserRole::Admin,
+                        };
 
                         $record->approve(auth()->user(), $role);
                     }),
@@ -143,7 +149,6 @@ class ClaimResource extends Resource
                     ->visible(fn (Claim $record): bool => $record->status === ClaimStatus::Pending)
                     ->requiresConfirmation()
                     ->action(fn (Claim $record) => $record->reject(auth()->user())),
-                EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
