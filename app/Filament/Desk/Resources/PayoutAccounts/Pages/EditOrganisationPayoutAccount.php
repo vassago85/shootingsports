@@ -134,19 +134,45 @@ class EditOrganisationPayoutAccount extends EditRecord
                 ->modalHeading('Submit to Paystack')
                 ->modalDescription('Paystack takes the submission to KYC. A staff member reviews the account and marks it Active before shooters can pay entry fees online.')
                 ->modalSubmitActionLabel('Submit')
-                ->schema([
-                    Checkbox::make('accept_payout_terms')
-                        ->label(new HtmlString(
-                            'I have read and accept the <a href="'.route('payout-terms').'" target="_blank" class="underline">payout terms</a>. '.
-                            'Match fees settle straight to this account; Paystack takes its own processing fee off each transaction.',
-                        ))
-                        ->required()
-                        ->accepted()
-                        ->validationMessages([
-                            'accepted' => 'You must accept the payout terms before submitting.',
-                            'required' => 'You must accept the payout terms before submitting.',
-                        ]),
-                ])
+                ->schema(function (): array {
+                    /** @var OrganisationPayoutAccount $record */
+                    $record = $this->getRecord();
+                    $actor = Auth::user();
+
+                    $fields = [
+                        Checkbox::make('accept_payout_terms')
+                            ->label(new HtmlString(
+                                'I have read and accept the <a href="'.route('payout-terms').'" target="_blank" class="underline">payout terms</a>. '.
+                                'Match fees settle straight to this account; Paystack takes its own processing fee off each transaction.',
+                            ))
+                            ->required()
+                            ->accepted()
+                            ->validationMessages([
+                                'accepted' => 'You must accept the payout terms before submitting.',
+                                'required' => 'You must accept the payout terms before submitting.',
+                            ]),
+                    ];
+
+                    // Staff-only override: when the Paystack pre-check
+                    // cannot run (e.g. the Shooting Sports Paystack
+                    // wallet is empty and `/bank/validate` returns
+                    // "insufficient balance"), staff can skip the
+                    // pre-check and push the submission straight to
+                    // `/subaccount`, which performs its own validation
+                    // at creation time.
+                    if (
+                        $actor instanceof User
+                        && $actor->is_staff
+                        && ! $record->validation_verified
+                    ) {
+                        $fields[] = Checkbox::make('force_submit')
+                            ->label('Submit without the Paystack pre-check (I accept Paystack will validate at subaccount creation).')
+                            ->helperText('Only staff see this. Use when the pre-check cannot run — for example "insufficient balance to perform account validation".')
+                            ->default(false);
+                    }
+
+                    return $fields;
+                })
                 ->visible(fn (): bool => in_array(
                     $this->recordStatus(),
                     [PayoutStatus::Draft, PayoutStatus::ValidationFailed],
@@ -155,8 +181,13 @@ class EditOrganisationPayoutAccount extends EditRecord
                 ->action(function (array $data, SubaccountEnroller $enroller): void {
                     /** @var OrganisationPayoutAccount $record */
                     $record = $this->getRecord();
+                    $actor = Auth::user();
 
-                    if (! $record->validation_verified) {
+                    $forced = ($data['force_submit'] ?? false)
+                        && $actor instanceof User
+                        && $actor->is_staff;
+
+                    if (! $record->validation_verified && ! $forced) {
                         Notification::make()
                             ->title('Validate the account first.')
                             ->body('Run "Validate account" so the bank confirms the details before pushing to Paystack.')
@@ -175,8 +206,6 @@ class EditOrganisationPayoutAccount extends EditRecord
 
                         return;
                     }
-
-                    $actor = Auth::user();
 
                     if (! $actor instanceof User) {
                         return;
@@ -197,8 +226,10 @@ class EditOrganisationPayoutAccount extends EditRecord
                     }
 
                     Notification::make()
-                        ->title('Submitted to Paystack.')
-                        ->body('A staff member will review the account and mark it Active. We will email you when it is live.')
+                        ->title($forced ? 'Submitted to Paystack without the local pre-check.' : 'Submitted to Paystack.')
+                        ->body($forced
+                            ? 'Paystack will run its own validation at subaccount creation and KYC the submission from their side.'
+                            : 'A staff member will review the account and mark it Active. We will email you when it is live.')
                         ->success()
                         ->send();
 

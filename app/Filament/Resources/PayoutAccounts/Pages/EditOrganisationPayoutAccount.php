@@ -10,6 +10,7 @@ use App\Services\Paystack\BankDirectory;
 use App\Services\Paystack\SubaccountEnroller;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Checkbox;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
@@ -86,18 +87,40 @@ class EditOrganisationPayoutAccount extends EditRecord
                 ->label('Submit to Paystack')
                 ->icon(Heroicon::OutlinedPaperAirplane)
                 ->color('primary')
-                ->requiresConfirmation()
                 ->modalDescription('This sends the account to Paystack and moves the record to Pending approval. Only an admin can mark it Active.')
-                ->visible(fn (): bool => in_array(
-                    $this->recordStatus(),
-                    [PayoutStatus::Draft, PayoutStatus::PendingApproval, PayoutStatus::Active],
-                    true,
-                ))
-                ->action(function (SubaccountEnroller $enroller): void {
+                ->schema(function (): array {
                     /** @var OrganisationPayoutAccount $record */
                     $record = $this->getRecord();
 
-                    if (! $record->validation_verified) {
+                    if ($record->validation_verified) {
+                        return [];
+                    }
+
+                    // Override for when Paystack's `/bank/validate`
+                    // pre-check cannot run — e.g. the Paystack wallet
+                    // is empty and returns "insufficient balance to
+                    // perform account validation". Submission then
+                    // goes straight to `/subaccount`, which performs
+                    // its own validation at creation time.
+                    return [
+                        Checkbox::make('force_submit')
+                            ->label('Submit without the Paystack pre-check (Paystack will validate at subaccount creation).')
+                            ->helperText('Use when the pre-check cannot run — for example "insufficient balance to perform account validation".')
+                            ->default(false),
+                    ];
+                })
+                ->visible(fn (): bool => in_array(
+                    $this->recordStatus(),
+                    [PayoutStatus::Draft, PayoutStatus::ValidationFailed, PayoutStatus::PendingApproval, PayoutStatus::Active],
+                    true,
+                ))
+                ->action(function (array $data, SubaccountEnroller $enroller): void {
+                    /** @var OrganisationPayoutAccount $record */
+                    $record = $this->getRecord();
+
+                    $forced = (bool) ($data['force_submit'] ?? false);
+
+                    if (! $record->validation_verified && ! $forced) {
                         Notification::make()
                             ->title('Validate the account first.')
                             ->body('Run "Validate account" so the bank confirms the details before pushing to Paystack.')
@@ -128,8 +151,10 @@ class EditOrganisationPayoutAccount extends EditRecord
                     }
 
                     Notification::make()
-                        ->title('Submitted to Paystack.')
-                        ->body('Review and mark Active once the KYC team is happy.')
+                        ->title($forced ? 'Submitted to Paystack without the local pre-check.' : 'Submitted to Paystack.')
+                        ->body($forced
+                            ? 'Paystack will run its own validation at subaccount creation. Review and mark Active once the KYC team is happy.'
+                            : 'Review and mark Active once the KYC team is happy.')
                         ->success()
                         ->send();
 

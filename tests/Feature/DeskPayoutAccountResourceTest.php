@@ -255,6 +255,77 @@ it('serves the payout terms page with the current version string', function () {
         ->assertSeeText((string) config('paystack.terms_version'));
 });
 
+it('lets staff force-submit an unvalidated account when the Paystack pre-check cannot run', function () {
+    // Mirrors the "insufficient balance to perform account validation"
+    // case, where Paystack returns a verification error but the
+    // underlying bank account is fine. Staff tick the force-submit
+    // checkbox and the submission still reaches /subaccount, which
+    // does its own validation at creation time.
+    Http::fake([
+        'https://api.paystack.co/subaccount' => Http::response([
+            'status' => true,
+            'data' => [
+                'subaccount_code' => 'ACCT_force123',
+                'is_verified' => true,
+                'active' => true,
+            ],
+        ]),
+    ]);
+
+    $staff = User::factory()->staff()->create();
+    $club = Organisation::factory()->create();
+    attachPayoutRole($staff, $club, OrganisationUserRole::Admin);
+
+    $account = OrganisationPayoutAccount::factory()->create([
+        'organisation_id' => $club->id,
+        'status' => PayoutStatus::ValidationFailed,
+        'validation_verified' => false,
+        'validation_message' => 'You have insufficient balance to perform account validation.',
+    ]);
+
+    $this->actingAs($staff);
+
+    Livewire::test(EditOrganisationPayoutAccount::class, ['record' => $account->getRouteKey()])
+        ->callAction('submit', data: [
+            'accept_payout_terms' => true,
+            'force_submit' => true,
+        ])
+        ->assertHasNoActionErrors();
+
+    $fresh = $account->fresh();
+
+    expect($fresh->status)->toBe(PayoutStatus::PendingApproval)
+        ->and($fresh->paystack_subaccount_code)->toBe('ACCT_force123');
+});
+
+it('still blocks a non-staff club admin from force-submitting without validation', function () {
+    Http::fake();
+
+    $admin = User::factory()->create(['is_staff' => false]);
+    $club = Organisation::factory()->create();
+    attachPayoutRole($admin, $club, OrganisationUserRole::Admin);
+
+    $account = OrganisationPayoutAccount::factory()->create([
+        'organisation_id' => $club->id,
+        'status' => PayoutStatus::ValidationFailed,
+        'validation_verified' => false,
+    ]);
+
+    $this->actingAs($admin);
+
+    // A non-staff user never sees the force_submit field, and even
+    // if they posted it directly the action ignores the flag unless
+    // the actor is_staff.
+    Livewire::test(EditOrganisationPayoutAccount::class, ['record' => $account->getRouteKey()])
+        ->callAction('submit', data: [
+            'accept_payout_terms' => true,
+            'force_submit' => true,
+        ]);
+
+    expect($account->fresh()->status)->toBe(PayoutStatus::ValidationFailed)
+        ->and($account->fresh()->paystack_subaccount_code)->toBeNull();
+});
+
 it('leaves the stored account number alone when the edit form submits with a blank account number', function () {
     // The encrypted account number is on the model's $hidden list, so
     // the form never re-shows it on edit. The field must therefore be
