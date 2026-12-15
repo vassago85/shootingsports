@@ -158,16 +158,18 @@ class EditOrganisationPayoutAccount extends EditRecord
                     // wallet is empty and `/bank/validate` returns
                     // "insufficient balance"), staff can skip the
                     // pre-check and push the submission straight to
-                    // `/subaccount`, which performs its own validation
-                    // at creation time.
+                    // `/subaccount`. The subaccount is created
+                    // `is_verified=false` and still has to be KYC'd by
+                    // hand on the Paystack dashboard before it is
+                    // marked Active here.
                     if (
                         $actor instanceof User
                         && $actor->is_staff
                         && ! $record->validation_verified
                     ) {
                         $fields[] = Checkbox::make('force_submit')
-                            ->label('Submit without the Paystack pre-check (I accept Paystack will validate at subaccount creation).')
-                            ->helperText('Only staff see this. Use when the pre-check cannot run — for example "insufficient balance to perform account validation".')
+                            ->label('Submit without the local bank-verification pre-check.')
+                            ->helperText('Staff only. The subaccount is created unverified and still needs to be KYC\'d on the Paystack dashboard before it can be marked Active.')
                             ->default(false);
                     }
 
@@ -226,9 +228,9 @@ class EditOrganisationPayoutAccount extends EditRecord
                     }
 
                     Notification::make()
-                        ->title($forced ? 'Submitted to Paystack without the local pre-check.' : 'Submitted to Paystack.')
+                        ->title($forced ? 'Subaccount created on Paystack. KYC it on the Paystack dashboard.' : 'Submitted to Paystack.')
                         ->body($forced
-                            ? 'Paystack will run its own validation at subaccount creation and KYC the submission from their side.'
+                            ? 'The subaccount exists but is still unverified. Finish the bank verification on the Paystack dashboard, then a staff member can mark it Active here.'
                             : 'A staff member will review the account and mark it Active. We will email you when it is live.')
                         ->success()
                         ->send();
