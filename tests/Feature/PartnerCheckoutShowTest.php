@@ -42,7 +42,8 @@ it('returns the checkout for the partner that owns it', function () {
             'status' => 'pending',
             'amount_cents' => 95000,
             'currency' => 'ZAR',
-        ]);
+        ])
+        ->assertJsonPath('expires_at', $checkout->created_at->copy()->addHours(24)->toIso8601String());
 });
 
 it('returns 404 when the reference belongs to another partner', function () {

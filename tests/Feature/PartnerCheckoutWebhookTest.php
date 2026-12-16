@@ -106,7 +106,7 @@ it('is a no-op on a duplicate webhook for the same checkout', function () {
         ->and($checkout->fresh()->status)->toBe(PartnerCheckoutStatus::Paid);
 });
 
-it('flags a mismatched amount as failed and does not dispatch the notify job', function () {
+it('flags a mismatched amount as failed and dispatches a .failed notification', function () {
     Queue::fake();
 
     $partner = PartnerSite::factory()->create();
@@ -128,5 +128,11 @@ it('flags a mismatched amount as failed and does not dispatch the notify job', f
     ])->assertStatus(200);
 
     expect($checkout->fresh()->status)->toBe(PartnerCheckoutStatus::Failed);
-    Queue::assertNotPushed(NotifyPartnerOfCheckout::class);
+
+    Queue::assertPushed(
+        NotifyPartnerOfCheckout::class,
+        fn (NotifyPartnerOfCheckout $job) => $job->partnerCheckoutId === $checkout->id
+            && $job->event === NotifyPartnerOfCheckout::EventFailed
+            && $job->reason === 'amount_or_currency_mismatch',
+    );
 });

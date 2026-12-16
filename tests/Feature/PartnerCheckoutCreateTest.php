@@ -17,6 +17,7 @@ function createCheckoutPayload(array $overrides = []): array
         'amount_cents' => 95000,
         'currency' => 'ZAR',
         'email' => 'member@example.com',
+        'customer_name' => 'Jane Smith',
         'description' => 'PPRC membership renewal 2027',
         'return_url' => 'https://pretoriaprc.co.za/payments/card/return',
     ], $overrides);
@@ -49,7 +50,7 @@ it('creates a checkout and returns a pay_url without touching Paystack', functio
     $response = signedPost($partner, createCheckoutPayload());
 
     $response->assertCreated()
-        ->assertJsonStructure(['reference', 'status', 'pay_url'])
+        ->assertJsonStructure(['reference', 'status', 'pay_url', 'expires_at'])
         ->assertJsonPath('status', 'pending');
 
     $payUrl = $response->json('pay_url');
@@ -61,10 +62,31 @@ it('creates a checkout and returns a pay_url without touching Paystack', functio
     expect($checkout->status)->toBe(PartnerCheckoutStatus::Pending)
         ->and($checkout->partner_site_id)->toBe($partner->id)
         ->and($checkout->partner_reference)->toBe('PPRC-20261215-0042')
+        ->and($checkout->customer_name)->toBe('Jane Smith')
         ->and($checkout->paystack_reference)->toBeNull()
         ->and(strlen($checkout->public_token))->toBe(40);
 
+    // expires_at is the created_at + 24h deadline, in ISO-8601, so
+    // partners can stop polling once that moment passes.
+    $expiresAt = $response->json('expires_at');
+    expect($expiresAt)->toBeString()
+        ->and($expiresAt)->toBe($checkout->created_at->copy()->addHours(24)->toIso8601String());
+
     Http::assertNothingSent();
+});
+
+it('rejects a create missing the customer_name', function () {
+    $partner = PartnerSite::factory()->create();
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $partner->organisation_id,
+    ]);
+
+    $payload = createCheckoutPayload();
+    unset($payload['customer_name']);
+
+    signedPost($partner, $payload)
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['customer_name']);
 });
 
 it('returns payee_not_ready when the payout account is not active', function () {
@@ -91,19 +113,19 @@ it('rejects a return_url that is not on the allowed host', function () {
         ->assertJson(['error' => 'return_url_host_not_allowed']);
 });
 
-it('refuses a payee slug that is not the partner or a child of it', function () {
+it('refuses a payee_organisation_slug that is not the partner or a child of it', function () {
     $partner = PartnerSite::factory()->create();
     OrganisationPayoutAccount::factory()->active()->create([
         'organisation_id' => $partner->organisation_id,
     ]);
     $stranger = Organisation::factory()->create(['slug' => 'another-club']);
 
-    signedPost($partner, createCheckoutPayload(['payee' => $stranger->slug]))
+    signedPost($partner, createCheckoutPayload(['payee_organisation_slug' => $stranger->slug]))
         ->assertStatus(422)
         ->assertJson(['error' => 'payee_not_allowed']);
 });
 
-it('accepts a payee that is a child of the partner organisation and uses its subaccount', function () {
+it('accepts a payee_organisation_slug that is a child of the partner organisation and uses its subaccount', function () {
     $partner = PartnerSite::factory()->create();
     OrganisationPayoutAccount::factory()->active()->create([
         'organisation_id' => $partner->organisation_id,
@@ -117,13 +139,33 @@ it('accepts a payee that is a child of the partner organisation and uses its sub
         'organisation_id' => $child->id,
     ]);
 
-    signedPost($partner, createCheckoutPayload(['payee' => 'pprc-handgun']))
+    signedPost($partner, createCheckoutPayload(['payee_organisation_slug' => 'pprc-handgun']))
         ->assertCreated();
 
     $checkout = PartnerCheckout::query()->firstOrFail();
 
     expect($checkout->payee_organisation_id)->toBe($child->id)
         ->and($checkout->subaccount_code)->toBe($childPayout->paystack_subaccount_code);
+});
+
+it('still accepts the deprecated `payee` alias for one release', function () {
+    $partner = PartnerSite::factory()->create();
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $partner->organisation_id,
+    ]);
+
+    $child = Organisation::factory()->create([
+        'slug' => 'pprc-handgun',
+        'parent_id' => $partner->organisation_id,
+    ]);
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $child->id,
+    ]);
+
+    signedPost($partner, createCheckoutPayload(['payee' => 'pprc-handgun']))
+        ->assertCreated();
+
+    expect(PartnerCheckout::query()->firstOrFail()->payee_organisation_id)->toBe($child->id);
 });
 
 it('returns the same pay_url for a repeat pending reference with the same amount', function () {

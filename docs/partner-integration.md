@@ -110,9 +110,10 @@ Request body:
   "amount_cents": 95000,
   "currency": "ZAR",
   "email": "member@example.com",
+  "customer_name": "Jane Smith",
   "description": "PPRC membership renewal 2027",
   "return_url": "https://pretoriaprc.co.za/payments/card/return",
-  "payee": null
+  "payee_organisation_slug": null
 }
 ```
 
@@ -122,9 +123,10 @@ Field notes:
 - `purpose` — one of `membership`, `match_entry`, `shop_order`. Shows up in the webhook body so your router does not have to decode metadata.
 - `amount_cents` — integer, minimum 100. Currency is `ZAR`.
 - `email` — the member's email. Shown masked on the pay page and sent to Paystack as the Checkout customer.
+- `customer_name` — the person's full name. Shown under the amount on the pay page and forwarded to Paystack as a `custom_fields` entry so the receipt reads "Payer: Jane Smith" instead of a masked email. Required.
 - `description` — one line shown on the pay page and on the Paystack receipt.
 - `return_url` — HTTPS URL where the member lands after paying. The host must match the `allowed_return_host` you registered. We append `?reference={your_reference}` when we send them back.
-- `payee` — leave `null` to use your organisation's default subaccount. Pass an organisation slug to redirect the payout to a different organisation that you own (your organisation or a direct child of it on Shooting Sports).
+- `payee_organisation_slug` — leave `null` to use your organisation's default subaccount. Pass an organisation slug to redirect the payout to a different organisation that you own (your organisation or a direct child of it on Shooting Sports). The pre-rename key `payee` is still accepted as a deprecated alias for one release.
 
 Response (`201 Created` on first call, `200 OK` on a repeat of a pending row):
 
@@ -132,10 +134,12 @@ Response (`201 Created` on first call, `200 OK` on a repeat of a pending row):
 {
   "reference": "PPRC-20261215-0042",
   "status": "pending",
-  "pay_url": "https://shootingsports.co.za/pay/Xk3...40chars"
+  "pay_url": "https://shootingsports.co.za/pay/Xk3...40chars",
+  "expires_at": "2026-12-16T06:58:12+02:00"
 }
 ```
 
+- `expires_at` is 24 hours after the row was created — past that point our `partners:expire-checkouts` safety net will flip the row to `expired` and send you a `partner_checkout.expired` webhook. Treat it as a hint for your reconcile loop.
 - We do **not** call Paystack here. The split transaction fires on the pay page when the member presses Pay.
 - Repeat the exact same body and you get the same `pay_url` back. Safe to retry on timeouts.
 
@@ -147,7 +151,7 @@ Nothing else is required on your side until the member returns.
 
 ## 5. Handle the webhook
 
-As soon as Paystack confirms the charge we queue a signed `POST` to the `webhook_url` you registered.
+As soon as Paystack confirms the charge we queue a signed `POST` to the `webhook_url` you registered. The same endpoint also receives `.failed` (amount or currency mismatch between what we told Paystack to charge and what Paystack reports) and `.expired` (24 hours of pending with no successful charge).
 
 The same `X-Partner-*` header trio used for inbound calls is reused for outbound deliveries, so you only ever implement one signing scheme and one set of header names.
 
@@ -160,7 +164,7 @@ Headers:
 | `X-Partner-Signature`  | `hex(hmac_sha256(timestamp + "." + raw_body, webhook_secret))`   |
 | `Content-Type`         | `application/json`                                               |
 
-Body:
+Body for `partner_checkout.paid`:
 
 ```json
 {
@@ -174,13 +178,38 @@ Body:
 }
 ```
 
+Body for `partner_checkout.failed` — no `paystack_reference`, no `paid_at`, with an optional `reason` string:
+
+```json
+{
+  "event": "partner_checkout.failed",
+  "reference": "PPRC-20261215-0042",
+  "purpose": "membership",
+  "amount_cents": 95000,
+  "currency": "ZAR",
+  "reason": "amount_or_currency_mismatch"
+}
+```
+
+Body for `partner_checkout.expired` — same fields as `.failed` minus `reason`:
+
+```json
+{
+  "event": "partner_checkout.expired",
+  "reference": "PPRC-20261215-0042",
+  "purpose": "membership",
+  "amount_cents": 95000,
+  "currency": "ZAR"
+}
+```
+
 What your handler must do:
 
 1. Read the **raw** request body before any framework middleware parses or re-serialises it.
 2. Verify `X-Partner-Timestamp` is within ±5 minutes of your clock.
 3. Compute `hash_hmac('sha256', $timestamp.'.'.$rawBody, $webhookSecret)` and `hash_equals` it against `X-Partner-Signature`. Reject with `401` on mismatch.
-4. Look up your record by `reference`. If the reference is unknown, log it and return `200` so we stop retrying.
-5. Settle idempotently — `paystack_reference` is unique per charge, use it as the idempotency key.
+4. Route on `event`, then look up your record by `reference`. If the reference is unknown, log it and return `200` so we stop retrying.
+5. Settle idempotently on `.paid` — `paystack_reference` is unique per charge, use it as the idempotency key. On `.failed` / `.expired` just mark your row and release any hold on the underlying resource (shop stock, match slot, etc.).
 6. Return any `2xx` status within 15 seconds to ACK. Anything else (or a timeout) is treated as a failure and we retry.
 
 ### PHP verification snippet
@@ -230,6 +259,7 @@ Response shape:
   "amount_cents": 95000,
   "currency": "ZAR",
   "paid_at": "2026-12-15T06:58:12+02:00",
+  "expires_at": "2026-12-16T06:58:12+02:00",
   "channel": "card"
 }
 ```
@@ -254,8 +284,8 @@ Response shape:
 
 ## Expiry and retries
 
-- A pending checkout is marked `expired` 24 hours after it was created. We run one final `verifyTransaction` against Paystack first in case the member paid at the last second; if that is successful we settle and send you the webhook instead of expiring.
-- `checkout.paid` is retried with backoff `1, 5, 15, 60, 240` minutes then hourly for up to 24 hours. Your 500 or timeout will come back. Your 2xx stops the retries.
+- A pending checkout is marked `expired` 24 hours after it was created. We run one final `verifyTransaction` against Paystack first in case the member paid at the last second; if that is successful we settle and send you the `partner_checkout.paid` webhook instead of expiring. Otherwise we flip the row to `expired` and send you `partner_checkout.expired`.
+- All three event types (`partner_checkout.paid` / `.failed` / `.expired`) are retried with backoff `1, 5, 15, 60, 240` minutes then hourly for up to 24 hours. Your 500 or timeout will come back. Your 2xx stops the retries.
 - `notified_at` is stamped the first time you ACK. A retry after that is a no-op.
 
 Your settler must be idempotent on `paystack_reference`. Design for "the webhook arrives twice" and "the return handler and the webhook settle at the same moment" — both are expected.

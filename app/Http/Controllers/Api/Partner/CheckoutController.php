@@ -42,8 +42,14 @@ class CheckoutController extends Controller
             'amount_cents' => ['required', 'integer', 'min:100'],
             'currency' => ['required', 'string', 'in:ZAR'],
             'email' => ['required', 'email:rfc'],
+            'customer_name' => ['required', 'string', 'max:120'],
             'description' => ['required', 'string', 'max:255'],
             'return_url' => ['required', 'url'],
+            'payee_organisation_slug' => ['nullable', 'string', 'max:120'],
+            // `payee` is the pre-rename name. Kept as a deprecated
+            // alias for one release so partners that already shipped
+            // against the old contract do not break the day we deploy
+            // this change. New integrations should use the slug key.
             'payee' => ['nullable', 'string', 'max:120'],
         ]);
 
@@ -53,7 +59,16 @@ class CheckoutController extends Controller
             return response()->json(['error' => 'return_url_host_not_allowed'], 422);
         }
 
-        $payee = $this->resolvePayee($partner, $validated['payee'] ?? null);
+        $payeeSlug = $validated['payee_organisation_slug'] ?? $validated['payee'] ?? null;
+
+        if (($validated['payee_organisation_slug'] ?? null) === null && ($validated['payee'] ?? null) !== null) {
+            Log::info('partner_checkout: deprecated `payee` field used; migrate to `payee_organisation_slug`', [
+                'partner_site_id' => $partner->id,
+                'reference' => $validated['reference'],
+            ]);
+        }
+
+        $payee = $this->resolvePayee($partner, $payeeSlug);
 
         if (! $payee instanceof Organisation) {
             return response()->json(['error' => 'payee_not_allowed'], 422);
@@ -97,6 +112,7 @@ class CheckoutController extends Controller
                 'payee_organisation_id' => $payee->id,
                 'subaccount_code' => $payoutAccount->paystack_subaccount_code,
                 'email' => $validated['email'],
+                'customer_name' => $validated['customer_name'],
                 'return_url' => $validated['return_url'],
                 'description' => $validated['description'],
                 'purpose' => $validated['purpose'],
@@ -114,6 +130,7 @@ class CheckoutController extends Controller
             'amount_cents' => (int) $validated['amount_cents'],
             'currency' => $validated['currency'],
             'email' => $validated['email'],
+            'customer_name' => $validated['customer_name'],
             'return_url' => $validated['return_url'],
             'description' => $validated['description'],
             'public_token' => PartnerCheckout::generatePublicToken(),
@@ -222,6 +239,7 @@ class CheckoutController extends Controller
             'reference' => $checkout->partner_reference,
             'status' => $checkout->status->value,
             'pay_url' => $checkout->payUrl(),
+            'expires_at' => $checkout->expiresAt()?->toIso8601String(),
         ];
     }
 
@@ -239,6 +257,7 @@ class CheckoutController extends Controller
             'amount_cents' => $checkout->amount_cents,
             'currency' => $checkout->currency,
             'paid_at' => $checkout->paid_at?->toIso8601String(),
+            'expires_at' => $checkout->expiresAt()?->toIso8601String(),
             'channel' => $channel !== '' ? $channel : null,
         ];
     }

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\PartnerCheckoutStatus;
+use App\Jobs\NotifyPartnerOfCheckout;
 use App\Models\PartnerCheckout;
 use App\Services\Partners\RecordPartnerCheckoutPayment;
 use App\Services\Paystack\PaystackClient;
@@ -62,6 +63,14 @@ class ExpirePartnerCheckouts extends Command
                     $checkout->forceFill([
                         'status' => PartnerCheckoutStatus::Expired,
                     ])->save();
+
+                    // Tell the partner the row is gone so they can
+                    // reconcile without waiting on a poll. Uses the
+                    // same signing recipe and retry schedule as paid.
+                    NotifyPartnerOfCheckout::dispatch(
+                        $checkout->id,
+                        NotifyPartnerOfCheckout::EventExpired,
+                    );
 
                     $expired++;
                 }

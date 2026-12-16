@@ -16,12 +16,13 @@ beforeEach(function () {
     Http::preventStrayRequests();
 });
 
-it('shows the pay button, amount, and masked email for a pending checkout', function () {
+it('shows the pay button, amount, payer name, and masked email for a pending checkout', function () {
     $partner = PartnerSite::factory()->create();
     $checkout = PartnerCheckout::factory()->create([
         'partner_site_id' => $partner->id,
         'payee_organisation_id' => $partner->organisation_id,
         'email' => 'member@example.com',
+        'customer_name' => 'Jane Smith',
         'amount_cents' => 95000,
         'description' => 'PPRC membership renewal 2027',
     ]);
@@ -31,6 +32,7 @@ it('shows the pay button, amount, and masked email for a pending checkout', func
     $response->assertOk()
         ->assertSee('Pay R950.00 by card')
         ->assertSee('PPRC membership renewal 2027')
+        ->assertSee('Jane Smith')
         ->assertSee('me•••@example.com')
         ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 });
@@ -41,7 +43,7 @@ it('404s on an unknown token', function () {
     $this->get('/pay/'.str_repeat('a', 40))->assertStatus(404);
 });
 
-it('calls Paystack with the split payload and redirects on POST', function () {
+it('calls Paystack with the split payload and the payer name in custom_fields, and redirects on POST', function () {
     $partner = PartnerSite::factory()->create();
     $payout = OrganisationPayoutAccount::factory()->active()->create([
         'organisation_id' => $partner->organisation_id,
@@ -51,6 +53,7 @@ it('calls Paystack with the split payload and redirects on POST', function () {
         'payee_organisation_id' => $partner->organisation_id,
         'subaccount_code' => $payout->paystack_subaccount_code,
         'amount_cents' => 95000,
+        'customer_name' => 'Jane Smith',
     ]);
 
     Http::fake([
@@ -72,13 +75,17 @@ it('calls Paystack with the split payload and redirects on POST', function () {
 
     Http::assertSent(function (Request $request) use ($payout) {
         $body = json_decode($request->body(), true);
+        $customFields = $body['metadata']['custom_fields'] ?? [];
 
         return $request->url() === 'https://api.paystack.co/transaction/initialize'
             && $body['subaccount'] === $payout->paystack_subaccount_code
             && $body['transaction_charge'] === 0
             && $body['bearer'] === 'subaccount'
             && $body['amount'] === 95000
-            && ($body['metadata']['purpose'] ?? null) === 'partner_checkout';
+            && ($body['metadata']['purpose'] ?? null) === 'partner_checkout'
+            && count($customFields) === 1
+            && $customFields[0]['variable_name'] === 'payer_name'
+            && $customFields[0]['value'] === 'Jane Smith';
     });
 });
 

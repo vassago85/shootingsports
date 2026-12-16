@@ -74,6 +74,12 @@ final class RecordPartnerCheckoutPayment
                     'last_notify_error' => 'amount_or_currency_mismatch',
                 ])->save();
 
+                NotifyPartnerOfCheckout::dispatch(
+                    $locked->id,
+                    NotifyPartnerOfCheckout::EventFailed,
+                    'amount_or_currency_mismatch',
+                );
+
                 return $locked;
             }
 

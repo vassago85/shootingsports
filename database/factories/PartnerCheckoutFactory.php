@@ -28,6 +28,7 @@ class PartnerCheckoutFactory extends Factory
             'amount_cents' => 95000,
             'currency' => 'ZAR',
             'email' => fake()->safeEmail(),
+            'customer_name' => fake()->name(),
             'return_url' => 'https://pretoriaprc.co.za/payments/card/return',
             'description' => 'PPRC membership renewal 2027',
             'public_token' => PartnerCheckout::generatePublicToken(),

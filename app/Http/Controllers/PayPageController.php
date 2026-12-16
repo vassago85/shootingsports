@@ -77,11 +77,7 @@ class PayPageController extends Controller
                 bearer: PaystackFeeBearer::Subaccount->value,
                 callbackUrl: route('paystack.callback'),
                 reference: $reference,
-                metadata: [
-                    'purpose' => 'partner_checkout',
-                    'partner_checkout_id' => $checkout->id,
-                    'partner_reference' => $checkout->partner_reference,
-                ],
+                metadata: $this->paystackMetadata($checkout),
             );
         } catch (\Throwable $e) {
             report($e);
@@ -128,6 +124,39 @@ class PayPageController extends Controller
         return $url.$separator.http_build_query([
             'reference' => $checkout->partner_reference,
         ]);
+    }
+
+    /**
+     * Paystack `metadata.custom_fields` entries render on the hosted
+     * receipt under the amount. We use that to put a human name on
+     * the receipt instead of leaving a stranger to recognise the
+     * partner's reference. `partner_checkout_id` / `partner_reference`
+     * remain top-level on metadata because the webhook settler
+     * reads them by name, not from custom_fields.
+     *
+     * @return array<string, mixed>
+     */
+    private function paystackMetadata(PartnerCheckout $checkout): array
+    {
+        $metadata = [
+            'purpose' => 'partner_checkout',
+            'partner_checkout_id' => $checkout->id,
+            'partner_reference' => $checkout->partner_reference,
+        ];
+
+        $customerName = (string) $checkout->customer_name;
+
+        if ($customerName !== '') {
+            $metadata['custom_fields'] = [
+                [
+                    'display_name' => 'Payer',
+                    'variable_name' => 'payer_name',
+                    'value' => $customerName,
+                ],
+            ];
+        }
+
+        return $metadata;
     }
 
     private function maskEmail(string $email): string

@@ -9,12 +9,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 #[Fillable([
     'partner_site_id', 'payee_organisation_id', 'subaccount_code',
     'partner_reference', 'purpose', 'amount_cents', 'currency',
-    'email', 'return_url', 'description',
+    'email', 'customer_name', 'return_url', 'description',
     'public_token', 'paystack_reference',
     'status', 'paid_at', 'paystack_payload',
     'notified_at', 'notify_attempts', 'last_notify_error',
@@ -78,6 +79,17 @@ class PartnerCheckout extends Model
         return route('pay.show', ['token' => $this->public_token]);
     }
 
+    /**
+     * Deadline past which the hourly `partners:expire-checkouts` safety
+     * net will flip the row to `expired`. Returned to partners in the
+     * create and status responses so their reconcile jobs know when it
+     * is safe to stop polling.
+     */
+    public function expiresAt(): ?Carbon
+    {
+        return $this->created_at?->copy()->addHours(self::ExpiryHours);
+    }
+
     public function isPending(): bool
     {
         return $this->status === PartnerCheckoutStatus::Pending;
@@ -87,4 +99,11 @@ class PartnerCheckout extends Model
     {
         return $this->status === PartnerCheckoutStatus::Paid;
     }
+
+    /**
+     * Matches the default `--hours` option on the
+     * `partners:expire-checkouts` safety net so the deadline we tell
+     * partners about is the same one the command enforces.
+     */
+    public const int ExpiryHours = 24;
 }

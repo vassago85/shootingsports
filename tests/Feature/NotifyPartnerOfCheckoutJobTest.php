@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PartnerCheckoutStatus;
 use App\Jobs\NotifyPartnerOfCheckout;
 use App\Models\PartnerCheckout;
 use App\Models\PartnerSite;
@@ -87,4 +88,68 @@ it('is a no-op when the checkout is already notified', function () {
     (new NotifyPartnerOfCheckout($checkout->id))->handle();
 
     Http::assertNothingSent();
+});
+
+it('sends a .failed body with the reason and no paystack_reference or paid_at', function () {
+    $partner = PartnerSite::factory()->create([
+        'webhook_url' => 'https://pretoriaprc.co.za/webhooks/shootingsports',
+    ]);
+    $checkout = PartnerCheckout::factory()->create([
+        'partner_site_id' => $partner->id,
+        'payee_organisation_id' => $partner->organisation_id,
+        'partner_reference' => 'PPRC-20261215-0042',
+        'amount_cents' => 95000,
+        'status' => PartnerCheckoutStatus::Failed,
+        'paystack_reference' => 'ssp_mismatch',
+    ]);
+
+    Http::fake(['https://pretoriaprc.co.za/webhooks/shootingsports' => Http::response('', 200)]);
+
+    (new NotifyPartnerOfCheckout(
+        $checkout->id,
+        NotifyPartnerOfCheckout::EventFailed,
+        'amount_or_currency_mismatch',
+    ))->handle();
+
+    Http::assertSent(function (Request $request) {
+        $body = json_decode($request->body(), true);
+
+        return $body['event'] === 'partner_checkout.failed'
+            && $body['reference'] === 'PPRC-20261215-0042'
+            && $body['reason'] === 'amount_or_currency_mismatch'
+            && $body['amount_cents'] === 95000
+            && ! array_key_exists('paystack_reference', $body)
+            && ! array_key_exists('paid_at', $body);
+    });
+});
+
+it('sends an .expired body with no paystack_reference, no paid_at, no reason', function () {
+    $partner = PartnerSite::factory()->create([
+        'webhook_url' => 'https://pretoriaprc.co.za/webhooks/shootingsports',
+    ]);
+    $checkout = PartnerCheckout::factory()->create([
+        'partner_site_id' => $partner->id,
+        'payee_organisation_id' => $partner->organisation_id,
+        'partner_reference' => 'PPRC-20261215-0099',
+        'amount_cents' => 50000,
+        'status' => PartnerCheckoutStatus::Expired,
+    ]);
+
+    Http::fake(['https://pretoriaprc.co.za/webhooks/shootingsports' => Http::response('', 200)]);
+
+    (new NotifyPartnerOfCheckout(
+        $checkout->id,
+        NotifyPartnerOfCheckout::EventExpired,
+    ))->handle();
+
+    Http::assertSent(function (Request $request) {
+        $body = json_decode($request->body(), true);
+
+        return $body['event'] === 'partner_checkout.expired'
+            && $body['reference'] === 'PPRC-20261215-0099'
+            && $body['amount_cents'] === 50000
+            && ! array_key_exists('reason', $body)
+            && ! array_key_exists('paystack_reference', $body)
+            && ! array_key_exists('paid_at', $body);
+    });
 });

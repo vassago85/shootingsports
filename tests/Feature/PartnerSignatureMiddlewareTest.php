@@ -34,6 +34,7 @@ it('lets a correctly signed request through', function () {
         'amount_cents' => 95000,
         'currency' => 'ZAR',
         'email' => 'member@example.com',
+        'customer_name' => 'Jane Smith',
         'description' => 'PPRC membership renewal 2027',
         'return_url' => 'https://pretoriaprc.co.za/payments/card/return',
     ];

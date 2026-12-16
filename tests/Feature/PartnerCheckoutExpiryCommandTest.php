@@ -15,7 +15,9 @@ beforeEach(function () {
     Http::preventStrayRequests();
 });
 
-it('expires a stale pending checkout with no paystack reference', function () {
+it('expires a stale pending checkout with no paystack reference and dispatches a .expired notification', function () {
+    Queue::fake();
+
     $partner = PartnerSite::factory()->create();
     $checkout = PartnerCheckout::factory()->create([
         'partner_site_id' => $partner->id,
@@ -28,6 +30,12 @@ it('expires a stale pending checkout with no paystack reference', function () {
     $this->artisan('partners:expire-checkouts')->assertSuccessful();
 
     expect($checkout->fresh()->status)->toBe(PartnerCheckoutStatus::Expired);
+
+    Queue::assertPushed(
+        NotifyPartnerOfCheckout::class,
+        fn (NotifyPartnerOfCheckout $job) => $job->partnerCheckoutId === $checkout->id
+            && $job->event === NotifyPartnerOfCheckout::EventExpired,
+    );
 });
 
 it('leaves a recent pending checkout alone', function () {

@@ -35,6 +35,12 @@
                         <dt>Reference</dt>
                         <dd><code>{{ $checkout->partner_reference }}</code></dd>
                     </div>
+                    @if (filled($checkout->customer_name))
+                        <div>
+                            <dt>Payer</dt>
+                            <dd data-test="pay-payer">{{ $checkout->customer_name }}</dd>
+                        </div>
+                    @endif
                     <div>
                         <dt>Email</dt>
                         <dd>{{ $maskedEmail }}</dd>
