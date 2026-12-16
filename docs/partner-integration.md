@@ -305,3 +305,48 @@ If `webhook_secret` leaks:
 3. The next `checkout.paid` we send will be signed with the new secret.
 
 To stop traffic entirely while you investigate: Filament → Partner sites → Edit → Active off. Every subsequent request from your `key_id` 401s `unknown_or_inactive_key` until you flip it back on.
+
+## Embed match results
+
+Shooting Sports publishes every match result at a stable URL you can embed directly in your own site. Nothing on your side has to be built — it is a plain HTML iframe, no JavaScript, no signing, no credentials.
+
+Two modes:
+
+- **Single match:** `?event={match-slug}` renders that one match's results, grouped by discipline and division with the podium highlighted.
+- **Club or federation roll-up:** `?organisation={club-or-federation-slug}` renders the organisation's most recent 25 results across every hosted match.
+
+The hosted embed page lives at:
+
+```text
+https://shootingsports.co.za/embed/results?event={slug}
+https://shootingsports.co.za/embed/results?organisation={slug}
+```
+
+Both URLs serve a `noindex` themed page and accept the same theme query parameters (`theme=light|dark`, plus hex `accent`, `color`, `bg`, `ink`, and an allow-listed `font`) as the calendar embed. Height is set by the iframe itself, so pick whatever fits your layout (320–1600 px).
+
+Organisation embeds require the organisation's `embed` feature flag on their Shooting Sports plan — the embed 404s otherwise. Event embeds have no gate: if the match is published, the results page is public.
+
+### Raw iframe
+
+```html
+<iframe
+  src="https://shootingsports.co.za/embed/results?event=2027-pprc-club-champs"
+  width="100%" height="520" loading="lazy"
+  style="width:100%;min-height:520px;border:0" title="Match results">
+</iframe>
+```
+
+### WordPress shortcode
+
+If you install the [Shooting Sports WordPress plugin](https://shootingsports.co.za/partners/integration), drop either shortcode on a page:
+
+```text
+[ss_results event="2027-pprc-club-champs"]
+[ss_results organisation="pprc" height="640" theme="dark"]
+```
+
+Exactly one of `event` or `organisation` is required. If both are given, `event` wins. All the theme parameters (`theme`, `accent`, `color`, `bg`, `ink`, `font`) are passed through to the embed URL so the frame colour-matches your site.
+
+### oEmbed
+
+Both URL shapes advertise oEmbed discovery via `<link rel="alternate" type="application/json+oembed">`, so the WordPress block editor (and anything else that follows oEmbed) will render a Shooting Sports results embed from a bare URL paste. The oEmbed endpoint only honours same-host embed URLs — pasting an evil third-party look-alike URL 404s.

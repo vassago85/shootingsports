@@ -12,6 +12,7 @@ use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\EmbedController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventResultsController;
 use App\Http\Controllers\EventsJsonController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\GlossaryController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\MeController;
 use App\Http\Controllers\MembershipPaymentController;
 use App\Http\Controllers\MembershipRenewalResponseController;
 use App\Http\Controllers\OrganisationController;
+use App\Http\Controllers\OrganisationResultsController;
 use App\Http\Controllers\PartnerIntegrationDocsController;
 use App\Http\Controllers\PayPageController;
 use App\Http\Controllers\PaystackController;
@@ -158,10 +160,12 @@ Route::redirect('/clubs/muletech-ridge-range', '/ranges/muletech-ridge-range', 3
 Route::redirect('/clubs/dwarskloof-shooting-range', '/ranges/dwarskloof-shooting-range', 301);
 
 Route::get('/clubs/{organisation:slug}', [OrganisationController::class, 'show'])->name('clubs.show');
+Route::get('/clubs/{organisation:slug}/results', [OrganisationResultsController::class, 'show'])->name('clubs.results');
 Route::get('/claim/{type}/{slug}', SubmitClaim::class)
     ->whereIn('type', ['club', 'range', 'match'])
     ->name('listings.claim');
 Route::get('/federations/{organisation:slug}', [OrganisationController::class, 'federation'])->name('federations.show');
+Route::get('/federations/{organisation:slug}/results', [OrganisationResultsController::class, 'federation'])->name('federations.results');
 
 Route::get('/ranges', [VenueController::class, 'index'])->name('ranges.index');
 // Plain-string param instead of implicit `{venue:slug}` binding so
@@ -237,6 +241,7 @@ Route::get('/matches/submit/{slug}/thanks', function (string $slug) {
 });
 
 Route::get('/events/{event:slug}', [EventController::class, 'show'])->name('events.show');
+Route::get('/events/{event:slug}/results', EventResultsController::class)->name('events.results');
 Route::get('/matches/{slug}', function (string $slug) {
     return redirect()->route('events.show', $slug, 301);
 })->where('slug', '^(?!submit$).+');
@@ -277,6 +282,8 @@ Route::get('/shooters/{shooter}', [ShooterCalendarController::class, 'show'])->n
 
 Route::get('/embed/calendar', [EmbedController::class, 'calendar'])->name('embed.calendar');
 Route::get('/embed/calendar.js', [EmbedController::class, 'script'])->name('embed.script');
+Route::get('/embed/results', [EmbedController::class, 'results'])->name('embed.results');
+Route::get('/embed/results.js', [EmbedController::class, 'scriptResults'])->name('embed.results.script');
 Route::get('/embed', [StaticPageController::class, 'embedDocs'])->name('embed.docs');
 Route::get('/oembed', [EmbedController::class, 'oembed'])->name('oembed');
 

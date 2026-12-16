@@ -4,6 +4,10 @@ namespace App\Support;
 
 class EmbedUrl
 {
+    public const KIND_CALENDAR = 'calendar';
+
+    public const KIND_RESULTS = 'results';
+
     /**
      * @var list<string>
      */
@@ -14,6 +18,7 @@ class EmbedUrl
         'shooter',
         'discipline',
         'province',
+        'event',
         'accent',
         'color',
         'bg',
@@ -24,13 +29,40 @@ class EmbedUrl
     ];
 
     /**
+     * Paths this helper recognises, keyed by their `kind`. Each path
+     * defines the shape of a valid embed URL — oEmbed requests for
+     * anything else 404 instead of looking up a listing.
+     *
+     * @var array<string, string>
+     */
+    private const KIND_PATHS = [
+        self::KIND_CALENDAR => '/embed/calendar',
+        self::KIND_RESULTS => '/embed/results',
+    ];
+
+    /**
      * @param  array<string, string>  $query
      */
     public function __construct(
-        public string $calendarUrl,
+        public string $url,
         public array $query,
         public int $height,
+        public string $kind = self::KIND_CALENDAR,
     ) {}
+
+    /**
+     * Backward-compatible alias — the first embed (calendar) referred
+     * to this as `calendarUrl`; keeping the property name works for
+     * every caller that still reads it.
+     */
+    public function __get(string $name): ?string
+    {
+        if ($name === 'calendarUrl') {
+            return $this->url;
+        }
+
+        return null;
+    }
 
     public static function fromString(string $url): ?self
     {
@@ -53,8 +85,9 @@ class EmbedUrl
         }
 
         $path = rtrim($parts['path'] ?? '', '/') ?: '/';
+        $kind = array_search($path, self::KIND_PATHS, true);
 
-        if ($path !== '/embed/calendar') {
+        if ($kind === false) {
             return null;
         }
 
@@ -91,13 +124,13 @@ class EmbedUrl
         $height = isset($query['height']) ? (int) $query['height'] : 520;
         $height = max(320, min(1600, $height));
 
-        $calendarUrl = url('/embed/calendar');
+        $canonical = url(self::KIND_PATHS[$kind]);
 
         if ($query !== []) {
-            $calendarUrl .= '?'.http_build_query($query);
+            $canonical .= '?'.http_build_query($query);
         }
 
-        return new self($calendarUrl, $query, $height);
+        return new self($canonical, $query, $height, (string) $kind);
     }
 
     /**

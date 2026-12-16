@@ -99,6 +99,11 @@
                     <a class="label" href="{{ route('ical.organisation', $organisation->slug) }}" style="text-decoration:none;border-bottom:1px solid var(--brass)">Subscribe via iCal →</a>
                 </p>
 
+                @include('public.partials.recent-results-teaser', [
+                    'recentResults' => $recentResults,
+                    'moreUrl' => route('clubs.results', $organisation->slug),
+                ])
+
                 @if ($commonRanges->isNotEmpty())
                     <div class="sec-head" style="margin-top:36px">
                         <p class="label">Where they shoot</p>

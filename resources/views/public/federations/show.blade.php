@@ -79,6 +79,12 @@
                     </div>
                     <x-match-disclaimer />
                 @endif
+
+                @include('public.partials.recent-results-teaser', [
+                    'recentResults' => $recentResults,
+                    'moreUrl' => route('federations.results', $organisation->slug),
+                ])
+
                 @if ($canAdminister)
                     <x-owner-panel title="For federation administrators">
                         <p>Manage this listing — update information, publish federation-hosted events, or embed the calendar on your site.</p>

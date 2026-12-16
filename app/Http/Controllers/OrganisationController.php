@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Queries\PublicEventQuery;
 use App\Services\Discovery\DiscoveryStats;
 use App\Support\JsonLd;
+use App\Support\OrganisationResultsQuery;
 use App\Support\PageIndex;
 use App\Support\Seo;
 use Illuminate\Database\Eloquent\Builder;
@@ -141,10 +142,12 @@ class OrganisationController extends Controller
         $organisation->load('disciplines');
 
         $events = (new PublicEventQuery(organisationId: $organisation->id))->get();
+        $recentResults = OrganisationResultsQuery::forOrganisation($organisation)->limit(10)->get();
 
         return view('public.clubs.show', [
             'organisation' => $organisation,
             'events' => $events,
+            'recentResults' => $recentResults,
             'canAdminister' => $this->viewerAdministersOrganisation($organisation),
             'manageUrl' => OrganisationResource::getUrl('edit', ['record' => $organisation], panel: 'desk'),
             'seo' => Seo::forOrganisation($organisation),
@@ -172,10 +175,12 @@ class OrganisationController extends Controller
         $organisation->load(['disciplines', 'federatedDisciplines', 'children']);
 
         $events = (new PublicEventQuery(organisationId: $organisation->id))->get();
+        $recentResults = OrganisationResultsQuery::forOrganisation($organisation)->limit(10)->get();
 
         return view('public.federations.show', [
             'organisation' => $organisation,
             'events' => $events,
+            'recentResults' => $recentResults,
             'canAdminister' => $this->viewerAdministersOrganisation($organisation),
             'manageUrl' => OrganisationResource::getUrl('edit', ['record' => $organisation], panel: 'desk'),
             'seo' => Seo::forOrganisation($organisation),
