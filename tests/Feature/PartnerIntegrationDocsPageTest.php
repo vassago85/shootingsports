@@ -39,6 +39,8 @@ it('is indexable so partners can find it from a web search', function () {
 
     // Pay-page view sets robots to noindex. This page must not, or
     // nobody will ever land on it from a search for "shooting sports
-    // partner integration".
-    expect($html)->not->toContain('noindex');
+    // partner integration". Match the actual meta-tag shape rather
+    // than the bare word so the docs can freely mention `noindex`
+    // in prose (e.g. when documenting the embed robots header).
+    expect($html)->not->toContain('content="noindex"');
 });
