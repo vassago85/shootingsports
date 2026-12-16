@@ -35,17 +35,19 @@ it('signs the outbound notification with the partner webhook secret and stamps n
         ->and($fresh->last_notify_error)->toBeNull();
 
     Http::assertSent(function (Request $request) use ($partner) {
-        $timestamp = (int) $request->header('X-SS-Timestamp')[0];
-        $signature = $request->header('X-SS-Signature')[0];
+        $timestamp = (int) $request->header('X-Partner-Timestamp')[0];
+        $signature = $request->header('X-Partner-Signature')[0];
+        $key = $request->header('X-Partner-Key')[0];
 
         return $request->url() === 'https://pretoriaprc.co.za/webhooks/shootingsports'
+            && $key === $partner->key_id
             && PartnerSignature::verify(
                 $signature,
                 $timestamp,
                 $request->body(),
                 (string) $partner->webhook_secret,
             )
-            && str_contains($request->body(), '"event":"checkout.paid"')
+            && str_contains($request->body(), '"event":"partner_checkout.paid"')
             && str_contains($request->body(), '"reference":"PPRC-20261215-0042"');
     });
 });

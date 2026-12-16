@@ -66,7 +66,7 @@ class NotifyPartnerOfCheckout implements ShouldQueue
         }
 
         $body = json_encode([
-            'event' => 'checkout.paid',
+            'event' => 'partner_checkout.paid',
             'reference' => $checkout->partner_reference,
             'paystack_reference' => $checkout->paystack_reference,
             'purpose' => $checkout->purpose?->value,
@@ -79,12 +79,20 @@ class NotifyPartnerOfCheckout implements ShouldQueue
         $signature = PartnerSignature::compute($timestamp, $body, (string) $checkout->partnerSite->webhook_secret);
 
         try {
+            // Headers mirror the inbound convention enforced by
+            // {@see \App\Http\Middleware\VerifyPartnerSignature}: the
+            // same `X-Partner-*` trio both directions, so partners
+            // only need to implement one signature scheme and one set
+            // of header names. The `X-Partner-Key` is informational
+            // on the inbound side the partner can verify we are who
+            // we say we are before even running HMAC.
             $response = Http::timeout(15)
                 ->connectTimeout(5)
                 ->withHeaders([
                     'Content-Type' => 'application/json',
-                    'X-SS-Timestamp' => (string) $timestamp,
-                    'X-SS-Signature' => $signature,
+                    'X-Partner-Key' => (string) $checkout->partnerSite->key_id,
+                    'X-Partner-Timestamp' => (string) $timestamp,
+                    'X-Partner-Signature' => $signature,
                 ])
                 ->withBody($body, 'application/json')
                 ->post($checkout->partnerSite->webhook_url);

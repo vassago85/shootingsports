@@ -1,6 +1,6 @@
 # Shooting Sports partner payments: integration guide
 
-Take card payments on `shootingsports.co.za` on behalf of your website. The payment is made on a Shooting Sports pay page, Paystack splits it straight into your organisation's subaccount, and we POST a signed `checkout.paid` notification back to your site so you can settle the matching record on your end.
+Take card payments on `shootingsports.co.za` on behalf of your website. The payment is made on a Shooting Sports pay page, Paystack splits it straight into your organisation's subaccount, and we POST a signed `partner_checkout.paid` notification back to your site so you can settle the matching record on your end.
 
 This guide is for engineers at a partner site. The reference implementation lives at [`pretoriaprc/app/Services/Payments/ShootingSportsGateway`](https://github.com/vassago85/pprc) (PPRC). Everything on this page is the gateway side — Shooting Sports does not touch your database.
 
@@ -48,8 +48,8 @@ Staff can either use Filament → Partner sites → Create, or the Artisan comma
 
 ```bash
 php artisan partners:register \
-    "Pretoria Rifle & Pistol Club" \
-    pretoria-rifle-and-pistol-club \
+    "Pretoria Precision Rifle Club" \
+    pprc \
     https://pretoriaprc.co.za/webhooks/shootingsports
 ```
 
@@ -149,19 +149,22 @@ Nothing else is required on your side until the member returns.
 
 As soon as Paystack confirms the charge we queue a signed `POST` to the `webhook_url` you registered.
 
+The same `X-Partner-*` header trio used for inbound calls is reused for outbound deliveries, so you only ever implement one signing scheme and one set of header names.
+
 Headers:
 
-| Header           | Value                                                            |
-|------------------|------------------------------------------------------------------|
-| `X-SS-Timestamp` | Unix seconds of when we signed the body.                         |
-| `X-SS-Signature` | `hex(hmac_sha256(timestamp + "." + raw_body, webhook_secret))`   |
-| `Content-Type`   | `application/json`                                               |
+| Header                 | Value                                                            |
+|------------------------|------------------------------------------------------------------|
+| `X-Partner-Key`        | Your `key_id`. Informational — lets you reject deliveries for someone else's key before you even run HMAC. |
+| `X-Partner-Timestamp`  | Unix seconds of when we signed the body.                         |
+| `X-Partner-Signature`  | `hex(hmac_sha256(timestamp + "." + raw_body, webhook_secret))`   |
+| `Content-Type`         | `application/json`                                               |
 
 Body:
 
 ```json
 {
-  "event": "checkout.paid",
+  "event": "partner_checkout.paid",
   "reference": "PPRC-20261215-0042",
   "paystack_reference": "ssp_abc123...",
   "purpose": "membership",
@@ -174,8 +177,8 @@ Body:
 What your handler must do:
 
 1. Read the **raw** request body before any framework middleware parses or re-serialises it.
-2. Verify `X-SS-Timestamp` is within ±5 minutes of your clock.
-3. Compute `hash_hmac('sha256', $timestamp.'.'.$rawBody, $webhookSecret)` and `hash_equals` it against `X-SS-Signature`. Reject with `401` on mismatch.
+2. Verify `X-Partner-Timestamp` is within ±5 minutes of your clock.
+3. Compute `hash_hmac('sha256', $timestamp.'.'.$rawBody, $webhookSecret)` and `hash_equals` it against `X-Partner-Signature`. Reject with `401` on mismatch.
 4. Look up your record by `reference`. If the reference is unknown, log it and return `200` so we stop retrying.
 5. Settle idempotently — `paystack_reference` is unique per charge, use it as the idempotency key.
 6. Return any `2xx` status within 15 seconds to ACK. Anything else (or a timeout) is treated as a failure and we retry.
@@ -184,8 +187,8 @@ What your handler must do:
 
 ```php
 $rawBody = file_get_contents('php://input');
-$timestamp = (int) ($_SERVER['HTTP_X_SS_TIMESTAMP'] ?? 0);
-$signature = (string) ($_SERVER['HTTP_X_SS_SIGNATURE'] ?? '');
+$timestamp = (int) ($_SERVER['HTTP_X_PARTNER_TIMESTAMP'] ?? 0);
+$signature = (string) ($_SERVER['HTTP_X_PARTNER_SIGNATURE'] ?? '');
 
 if (abs(time() - $timestamp) > 300) {
     http_response_code(401);
