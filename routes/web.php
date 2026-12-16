@@ -27,6 +27,7 @@ use App\Http\Controllers\MeController;
 use App\Http\Controllers\MembershipPaymentController;
 use App\Http\Controllers\MembershipRenewalResponseController;
 use App\Http\Controllers\OrganisationController;
+use App\Http\Controllers\PartnerIntegrationDocsController;
 use App\Http\Controllers\PayPageController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\PlacementClickController;
@@ -432,6 +433,12 @@ Route::middleware('throttle:60,1')->group(function (): void {
         ->where('token', '[A-Za-z0-9]{40}')
         ->name('pay.start');
 });
+
+// Hosted partner integration guide. Renders docs/partner-integration.md
+// so prospective integrators can read the contract without a GitHub
+// account. One source of truth — the markdown file in the repo.
+Route::get('/partners/integration', PartnerIntegrationDocsController::class)
+    ->name('partners.integration');
 
 // RevenueCat posts one webhook per subscription event (purchase,
 // renewal, cancellation, expiration). The controller authenticates
