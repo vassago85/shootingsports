@@ -208,7 +208,7 @@ it('groups results under the right headings', function () {
         ->assertOk()
         ->assertSee('Clubs &amp; associations', false)
         ->assertSee('Ranges')
-        ->assertSee('Industry')
+        ->assertSee('Suppliers')
         ->assertSee('Zebra Shooting Club')
         ->assertSee('Zebra Mountain Range')
         ->assertSee('Zebra Gun Shop');

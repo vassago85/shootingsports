@@ -80,6 +80,40 @@ it('shows next weekend on the home rail when this weekend is already over', func
     Carbon::setTestNow();
 });
 
+it('offers a filter for every sport in the next 30 days, not only this weekend', function () {
+    Carbon::setTestNow(Carbon::create(2026, 9, 16, 10, 0, 0, 'Africa/Johannesburg'));
+
+    $trap = Discipline::factory()->create(['name' => 'Trap', 'slug' => 'trap-home-filter', 'is_published' => true]);
+    $multigun = Discipline::factory()->create(['name' => 'Multigun', 'slug' => 'multigun-home-filter', 'is_published' => true]);
+
+    $weekend = Event::factory()->confirmed()->create([
+        'title' => 'Weekend Trap Only',
+        'starts_at' => Carbon::create(2026, 9, 19, 9, 0, 0, 'Africa/Johannesburg'),
+    ]);
+    $weekend->syncDisciplines([$trap->id], $trap->id);
+
+    $laterTrap = Event::factory()->confirmed()->create([
+        'title' => 'Midweek Trap',
+        'starts_at' => Carbon::create(2026, 9, 23, 9, 0, 0, 'Africa/Johannesburg'),
+    ]);
+    $laterTrap->syncDisciplines([$trap->id], $trap->id);
+
+    $laterMultigun = Event::factory()->confirmed()->create([
+        'title' => 'Later Multigun',
+        'starts_at' => Carbon::create(2026, 9, 26, 9, 0, 0, 'Africa/Johannesburg'),
+    ]);
+    $laterMultigun->syncDisciplines([$multigun->id], $multigun->id);
+
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('>Trap<')
+        ->toContain('>Multigun<')
+        ->toContain('Later Multigun');
+
+    Carbon::setTestNow();
+});
+
 it('lists upcoming matches on the calendar', function () {
     Event::factory()->confirmed()->create(['title' => 'Highveld Club Match']);
     Event::factory()->draft()->create(['title' => 'Hidden draft']);

@@ -21,7 +21,7 @@ it('uses the built-in range photo on the ranges directory', function () {
         ->assertSee('images/pages/ranges.jpg', false)
         ->assertSee('class="ss-public"', false);
 
-    expect(PageHeroes::fallbackUrl('home'))->toContain('images/pages/home.jpg')
+    expect(PageHeroes::fallbackUrl('home'))->toContain('images/pages/clubs.jpg')
         ->and(PageHeroes::fallbackUrl('ranges'))->toContain('images/pages/ranges.jpg')
         ->and(PageHeroes::fallbackUrl('calendar'))->toContain('images/pages/sports.jpg')
         ->and(PageHeroes::fallbackUrl('clubs'))->toContain('images/pages/clubs.jpg')

@@ -114,11 +114,11 @@ it('keeps Industry out of the home stats bar even when the directory is populate
         ->assertSee('clubs listed', false);
 });
 
-it('rebrands the /suppliers page as Industry', function () {
+it('names the /suppliers page Suppliers', function () {
     $this->get(route('suppliers.index'))
         ->assertOk()
-        ->assertSee('<h1>Industry</h1>', false)
-        ->assertDontSee('<h1>Suppliers</h1>', false)
+        ->assertSee('<h1>Suppliers</h1>', false)
+        ->assertDontSee('<h1>Industry</h1>', false)
         ->assertSee('businesses across', false)
         ->assertSee('categories', false)
         ->assertSee('dir-hero-art', false)

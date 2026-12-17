@@ -9,7 +9,7 @@
             <header class="dir-hero">
                 <div class="dir-hero-copy">
                     <p class="label">Directory</p>
-                    <h1>Industry</h1>
+                    <h1>Suppliers</h1>
                     <div class="lede">
                         <p>
                             Every shooting-related business, listed free. We do not sell firearms or take a cut of a transfer.
@@ -35,7 +35,7 @@
                         <input type="hidden" name="division" value="{{ $division->value }}">
                     @endif
                     <label class="dir-field" style="flex:1;min-width:220px">
-                        <span>Search industry</span>
+                        <span>Search suppliers</span>
                         <input type="search" name="q" value="{{ $search }}" placeholder="Business, service or town">
                     </label>
                     <button class="btn dir-filter" type="submit">Search</button>

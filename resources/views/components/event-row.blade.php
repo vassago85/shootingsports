@@ -1,4 +1,4 @@
-@props(['event', 'layout' => 'stack'])
+@props(['event', 'layout' => 'stack', 'filterable' => false])
 @php
     $when = $event->starts_at?->timezone('Africa/Johannesburg');
     $discipline = ($event->primaryDiscipline() ?? $event->disciplines->first())?->name;
@@ -14,7 +14,11 @@
     $fullLine = $discipline ? $discipline.' at '.$fullPlace : $fullPlace;
     $shortLine = $discipline ? $discipline.' at '.$shortPlace : $shortPlace;
 @endphp
-<a class="ss-event ss-event-{{ $layout }}" href="{{ route('events.show', $event->slug) }}">
+<a
+    class="ss-event ss-event-{{ $layout }}"
+    href="{{ route('events.show', $event->slug) }}"
+    @if ($filterable) x-show="sport === '' || sport === @js($discipline ?? '')" @endif
+>
     @if ($layout === 'table')
         <span class="ss-event-when">{{ $when?->format('D j M') }}</span>
         <span class="ss-event-title">{{ $event->title }}</span>

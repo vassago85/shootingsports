@@ -4,13 +4,15 @@
     :branded="false"
 >
     <main id="main" class="ss-home">
-        <section class="ss-hero">
+        @php $homePhoto = \App\Support\PageHeroes::url('home'); @endphp
+        <section @class(['ss-hero', 'has-photo' => filled($homePhoto)]) @if (filled($homePhoto)) style="--hero-image: url('{{ $homePhoto }}')" @endif>
             <div class="wrap ss-hero-grid">
-                <div>
+                <div class="ss-hero-copy">
                     <h1>South Africa's shooting calendar</h1>
                     <p class="ss-hero-lede">Matches, clubs and ranges from trap to PRS, in one place. Free to list, free to use.</p>
                     <p class="ss-hero-jump"><a href="{{ route('calendar', ['weekend' => 1]) }}">This weekend</a></p>
-                    <form class="ss-search" method="get" action="{{ route('search') }}" role="search">
+                </div>
+                <form class="ss-search" method="get" action="{{ route('search') }}" role="search">
                         <label class="ss-sr" for="home-q">Search</label>
                         <input id="home-q" type="search" name="q" placeholder="Club, range, match or discipline" maxlength="120">
                         <label class="ss-sr" for="home-prov">Province</label>
@@ -21,8 +23,7 @@
                             @endforeach
                         </select>
                         <button class="btn lime" type="submit">Search</button>
-                    </form>
-                </div>
+                </form>
                 <p class="ss-stats">
                     {{ $stats['matches'] }} matches, {{ $stats['ranges'] }} ranges and {{ $stats['directory'] }} clubs listed across {{ $stats['disciplines'] }} disciplines.
                     <span>Counts as of {{ now()->timezone('Africa/Johannesburg')->format('j F Y') }}</span>
@@ -64,25 +65,33 @@
                     </div>
                 </section>
 
-                <section>
+                @php
+                    $monthSports = $upcoming
+                        ->map(fn ($event) => ($event->primaryDiscipline() ?? $event->disciplines->first())?->name)
+                        ->filter()
+                        ->unique()
+                        ->sort()
+                        ->values();
+                @endphp
+                <section @if ($monthSports->isNotEmpty()) x-data="{ sport: '' }" @endif>
                     <x-section-heading>
                         Next 30 days
                         <x-slot:aside>
                             <a href="{{ route('calendar') }}">Full calendar</a>
                         </x-slot:aside>
                     </x-section-heading>
-                    @if ($weekendDisciplines->isNotEmpty())
-                        <div class="ss-chips">
-                            <a class="is-on" href="{{ route('calendar') }}">All</a>
-                            @foreach ($weekendDisciplines as $hub)
-                                <a href="{{ route('disciplines.show', $hub->slug) }}">{{ $hub->name }}</a>
-                            @endforeach
-                        </div>
-                    @endif
                     <div class="ss-card">
+                        @if ($monthSports->isNotEmpty())
+                            <div class="ss-chips">
+                                <button type="button" :class="{ 'is-on': sport === '' }" @click="sport = ''">All</button>
+                                @foreach ($monthSports as $sportName)
+                                    <button type="button" :class="{ 'is-on': sport === @js($sportName) }" @click="sport = @js($sportName)">{{ $sportName }}</button>
+                                @endforeach
+                            </div>
+                        @endif
                         <div class="ss-table-head"><span>Date</span><span>Match</span><span>Discipline</span><span>Where</span></div>
                         @forelse ($upcoming as $event)
-                            <x-event-row :event="$event" layout="table" />
+                            <x-event-row :event="$event" layout="table" :filterable="$monthSports->isNotEmpty()" />
                         @empty
                             <p class="ss-empty">No upcoming matches are listed yet.</p>
                         @endforelse

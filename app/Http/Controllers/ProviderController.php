@@ -94,7 +94,7 @@ class ProviderController extends Controller
 
         $breadcrumbs = JsonLd::breadcrumbs([
             ['name' => 'Home', 'url' => route('home')],
-            ['name' => 'Industry', 'url' => route('suppliers.index')],
+            ['name' => 'Suppliers', 'url' => route('suppliers.index')],
         ]);
 
         $page = PageIndex::forDirectoryIndex('suppliers.index', $request);
@@ -139,7 +139,7 @@ class ProviderController extends Controller
 
         $crumbs = [
             ['name' => 'Home', 'url' => route('home')],
-            ['name' => 'Industry', 'url' => route('suppliers.index')],
+            ['name' => 'Suppliers', 'url' => route('suppliers.index')],
             ['name' => $categoryEnum->getLabel(), 'url' => route('suppliers.category', $categoryEnum->urlSlug())],
         ];
 
@@ -196,7 +196,7 @@ class ProviderController extends Controller
                 JsonLd::provider($provider),
                 JsonLd::breadcrumbs([
                     ['name' => 'Home', 'url' => route('home')],
-                    ['name' => 'Industry', 'url' => route('suppliers.index')],
+                    ['name' => 'Suppliers', 'url' => route('suppliers.index')],
                     ['name' => $provider->category->getLabel(), 'url' => route('suppliers.category', $provider->category->urlSlug())],
                     ['name' => $provider->name, 'url' => route('suppliers.show', $provider->slug)],
                 ]),

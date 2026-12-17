@@ -23,7 +23,7 @@
                     @if (\App\Models\MagazineIssue::query()->published()->exists())
                         <li><a href="{{ route('magazines.index') }}">Magazine</a></li>
                     @endif
-                    <li><a href="{{ route('suppliers.index') }}">Industry listings</a></li>
+                    <li><a href="{{ route('suppliers.index') }}">Suppliers</a></li>
                     <li><a href="{{ route('contact') }}">Contact us</a></li>
                     <li><a href="{{ route('advertise') }}">Advertise</a></li>
                     <li><a href="{{ route('safe-citizen') }}">Safe Citizen</a></li>

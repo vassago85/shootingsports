@@ -36,7 +36,7 @@
                         <a href="{{ route('clubs.index') }}">Clubs</a> &middot;
                         <a href="{{ route('ranges.index') }}">Ranges</a> &middot;
                         <a href="{{ route('calendar') }}">Events</a> &middot;
-                        <a href="{{ route('suppliers.index') }}">Industry</a>.
+                        <a href="{{ route('suppliers.index') }}">Suppliers</a>.
                     </p>
                 </div>
             @else
@@ -108,7 +108,7 @@
 
                 @if ($groups['suppliers']->isNotEmpty())
                     <section class="search-group" aria-labelledby="search-suppliers">
-                        <h2 id="search-suppliers">Industry</h2>
+                        <h2 id="search-suppliers">Suppliers</h2>
                         <ul class="search-list">
                             @foreach ($groups['suppliers'] as $supplier)
                                 <li>

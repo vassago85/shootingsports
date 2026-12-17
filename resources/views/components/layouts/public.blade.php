@@ -41,7 +41,6 @@
         <div class="nav-in">
             <a class="brand" href="{{ route('home') }}">
                 <x-brand-logo />
-                <span class="brand-kicker">SA register</span>
             </a>
             <x-public-nav />
             <div class="nav-cta">
@@ -100,7 +99,6 @@
                 <div class="foot-about">
                     <a class="brand" href="{{ route('home') }}" style="margin-right:0">
                         <x-brand-logo />
-                        <span class="brand-kicker">SA register</span>
                     </a>
                     <p>Free for clubs and federations. We don't take sides.</p>
                     <p class="foot-quiet">Not a firearms dealer. We don't handle sales or transfers.</p>
