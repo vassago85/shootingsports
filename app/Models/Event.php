@@ -174,8 +174,8 @@ class Event extends Model
      *
      * The member rate applies when the shooter has an active
      * {@see ClubMember} on an organisation under the same federation
-     * as the host — the NLR22 setup, where each club (including the
-     * Match Director's own organisation) sits as a child of NLR22.
+     * as the host — the NRL22 setup, where each club (including the
+     * Match Director's own organisation) sits as a child of NRL22.
      *
      * Without a member fee, without a signed-in user, or without a
      * federation parent on the host, the plain entry fee applies. That

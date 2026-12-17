@@ -13,7 +13,7 @@ namespace App\Support;
  * — see the settlement partial for the full context those numbers are
  * quoted in.
  *
- * The NLR22 match-director deck (/presentations/nlr22) is a separate
+ * The NRL22 match-director deck (/presentations/nrl22) is a separate
  * arrangement: R10 per paid transaction, and next year's match fees of
  * R300 (member) and R350 (non-member). It does not change the 0%
  * commission on the club and organiser decks.
@@ -66,26 +66,26 @@ class PresentationPricing
         return 0;
     }
 
-    /** NLR22 arrangement: ShootingSports' fee on one paid transaction, in whole rand. */
-    public static function nlr22TransactionRand(): int
+    /** NRL22 arrangement: ShootingSports' fee on one paid transaction, in whole rand. */
+    public static function nrl22TransactionRand(): int
     {
         return 10;
     }
 
-    /** Next year's NLR22 member match fee, in whole rand. */
-    public static function nlr22MemberFeeRand(): int
+    /** Next year's NRL22 member match fee, in whole rand. */
+    public static function nrl22MemberFeeRand(): int
     {
         return 300;
     }
 
-    /** Next year's NLR22 non-member match fee, in whole rand. */
-    public static function nlr22NonMemberFeeRand(): int
+    /** Next year's NRL22 non-member match fee, in whole rand. */
+    public static function nrl22NonMemberFeeRand(): int
     {
         return 350;
     }
 
     /**
-     * Local-card settlement for one NLR22 match fee.
+     * Local-card settlement for one NRL22 match fee.
      *
      * Paystack's fee is 2.9% + R1 excluding VAT, then 15% VAT on that
      * fee. The R10 ShootingSports fee comes off the same payment. The
@@ -94,7 +94,7 @@ class PresentationPricing
      *
      * @return array{paystack_incl_vat: float, director: float}
      */
-    public static function nlr22CardSettlement(int $feeRand): array
+    public static function nrl22CardSettlement(int $feeRand): array
     {
         $grossCents = max(0, $feeRand) * 100;
         $exclCents = 0;
@@ -105,7 +105,7 @@ class PresentationPricing
         }
 
         $vatCents = (int) round($exclCents * 15 / 100);
-        $platformCents = self::nlr22TransactionRand() * 100;
+        $platformCents = self::nrl22TransactionRand() * 100;
         $directorCents = max(0, $grossCents - $exclCents - $vatCents - $platformCents);
 
         return [
@@ -181,7 +181,7 @@ class PresentationPricing
      * Config exposed to the browser calculators as a plain array. Only
      * the figures the vanilla-JS math actually needs — no VAT, no
      * discount tiers, no edge cases the decks do not advertise.
-     * The NLR22 keys are whole-rand fees; that calculator still
+     * The NRL22 keys are whole-rand fees; that calculator still
      * estimates Paystack excluding VAT, the same basis as the others.
      *
      * @return array<string, int|float>
@@ -194,9 +194,9 @@ class PresentationPricing
             'paystackPercent' => self::paystackFeePercent(),
             'paystackFlatRand' => self::paystackFlatRand(),
             'platformCommissionPercent' => self::platformCommissionPercent(),
-            'nlr22TransactionRand' => self::nlr22TransactionRand(),
-            'nlr22MemberFeeRand' => self::nlr22MemberFeeRand(),
-            'nlr22NonMemberFeeRand' => self::nlr22NonMemberFeeRand(),
+            'nrl22TransactionRand' => self::nrl22TransactionRand(),
+            'nrl22MemberFeeRand' => self::nrl22MemberFeeRand(),
+            'nrl22NonMemberFeeRand' => self::nrl22NonMemberFeeRand(),
         ];
     }
 }

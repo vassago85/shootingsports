@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
  * cents. Null means the default — zero — which keeps the public
  * clubs and organisers decks on 0% platform commission.
  *
- * NLR22 and its child Match Director organisations are seeded with
+ * NRL22 and its child Match Director organisations are seeded with
  * 1000 (R10). The value is read on an event's host organisation at
  * checkout and sent to Paystack as the split transaction_charge, so
  * the amount comes off the top of the subaccount payout.

@@ -133,28 +133,28 @@ it('keeps both decks open when the coming-soon gate is on', function () {
 
     $this->get(route('presentations.clubs'))->assertOk();
     $this->get(route('presentations.organisers'))->assertOk();
-    $this->get(route('presentations.nlr22'))->assertOk();
+    $this->get(route('presentations.nrl22'))->assertOk();
 });
 
-it('shows the NLR22 match-director deck to a guest', function () {
-    $body = $this->get(route('presentations.nlr22'))
+it('shows the NRL22 match-director deck to a guest', function () {
+    $body = $this->get(route('presentations.nrl22'))
         ->assertOk()
-        ->assertSee('For NLR22 Match Directors', false)
+        ->assertSee('For NRL22 Match Directors', false)
         ->assertSee('Your match.', false)
         ->assertSee('Your money.', false)
         ->assertSee('Our admin.', false)
-        ->assertSee('R'.PresentationPricing::nlr22TransactionRand(), false)
-        ->assertSee('R'.PresentationPricing::nlr22MemberFeeRand(), false)
-        ->assertSee('R'.PresentationPricing::nlr22NonMemberFeeRand(), false)
-        ->assertSee('Active NLR22 membership', false)
+        ->assertSee('R'.PresentationPricing::nrl22TransactionRand(), false)
+        ->assertSee('R'.PresentationPricing::nrl22MemberFeeRand(), false)
+        ->assertSee('R'.PresentationPricing::nrl22NonMemberFeeRand(), false)
+        ->assertSee('Active NRL22 membership', false)
         ->assertSee('2.9% + R1', false)
-        ->assertSee('The full NLR22 match calendar.', false)
+        ->assertSee('The full NRL22 match calendar.', false)
         ->assertSee('Register first. Pay online, or pay cash.', false)
-        ->assertSee('the cash mark on the list', false)
+        ->assertSee('You mark the payment on the list.', false)
         ->assertSee('Download a CSV', false)
         ->assertSee('No payout request', false)
         ->assertSee('Each Match Director gets their own payout.', false)
-        ->assertSee('data-calc="nlr22"', false)
+        ->assertSee('data-calc="nrl22"', false)
         ->assertSee(route('contact'), false)
         ->assertSee(route('home'), false)
         ->getContent();
@@ -166,15 +166,15 @@ it('shows the NLR22 match-director deck to a guest', function () {
         ->and($body)->not->toContain('R'.PresentationPricing::eventUnlockRand().' per event');
 });
 
-it('reads its NLR22 pricing from the single source of truth', function () {
-    $body = $this->get(route('presentations.nlr22'))->assertOk()->getContent();
+it('reads its NRL22 pricing from the single source of truth', function () {
+    $body = $this->get(route('presentations.nrl22'))->assertOk()->getContent();
 
     expect($body)
-        ->toContain('"nlr22TransactionRand":'.PresentationPricing::nlr22TransactionRand())
+        ->toContain('"nrl22TransactionRand":'.PresentationPricing::nrl22TransactionRand())
         ->and($body)
-        ->toContain('"nlr22MemberFeeRand":'.PresentationPricing::nlr22MemberFeeRand())
+        ->toContain('"nrl22MemberFeeRand":'.PresentationPricing::nrl22MemberFeeRand())
         ->and($body)
-        ->toContain('"nlr22NonMemberFeeRand":'.PresentationPricing::nlr22NonMemberFeeRand());
+        ->toContain('"nrl22NonMemberFeeRand":'.PresentationPricing::nrl22NonMemberFeeRand());
 });
 
 it('has every CTA pointing at a real public route', function () {
@@ -212,7 +212,7 @@ it('does not fabricate a shooter plan price when Pro is still off', function () 
     // Pro is disabled by default (config/plans.php, 'pro_enabled').
     // None of the three decks should quote the shooter R45/month price
     // — those are not clubs-and-organisers conversations.
-    foreach (['presentations.clubs', 'presentations.organisers', 'presentations.nlr22'] as $route) {
+    foreach (['presentations.clubs', 'presentations.organisers', 'presentations.nrl22'] as $route) {
         $this->get(route($route))
             ->assertOk()
             ->assertDontSee('R45 / month');

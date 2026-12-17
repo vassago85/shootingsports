@@ -150,7 +150,7 @@ it('starts a split paystack charge when the host has an approved subaccount', fu
     });
 });
 
-it('charges the NLR22 member fee when the shooter belongs to a sibling club', function () {
+it('charges the NRL22 member fee when the shooter belongs to a sibling club', function () {
     config(['services.paystack.secret_key' => 'sk_test_dummy']);
 
     Http::fake([
@@ -164,12 +164,12 @@ it('charges the NLR22 member fee when the shooter belongs to a sibling club', fu
         ]),
     ]);
 
-    $nlr22 = Organisation::factory()->clubPlan()->create();
+    $nrl22 = Organisation::factory()->clubPlan()->create();
     $matchDirector = Organisation::factory()->clubPlan()->create([
-        'parent_id' => $nlr22->id,
+        'parent_id' => $nrl22->id,
     ]);
     $memberClub = Organisation::factory()->clubPlan()->create([
-        'parent_id' => $nlr22->id,
+        'parent_id' => $nrl22->id,
     ]);
     OrganisationPayoutAccount::factory()->active()->create([
         'organisation_id' => $matchDirector->id,
@@ -202,7 +202,7 @@ it('charges the NLR22 member fee when the shooter belongs to a sibling club', fu
     Http::assertSent(fn ($request): bool => ($request->data()['amount'] ?? null) === 30000);
 });
 
-it('charges the NLR22 non-member fee when the shooter has no sibling membership', function () {
+it('charges the NRL22 non-member fee when the shooter has no sibling membership', function () {
     config(['services.paystack.secret_key' => 'sk_test_dummy']);
 
     Http::fake([
@@ -216,9 +216,9 @@ it('charges the NLR22 non-member fee when the shooter has no sibling membership'
         ]),
     ]);
 
-    $nlr22 = Organisation::factory()->clubPlan()->create();
+    $nrl22 = Organisation::factory()->clubPlan()->create();
     $matchDirector = Organisation::factory()->clubPlan()->create([
-        'parent_id' => $nlr22->id,
+        'parent_id' => $nrl22->id,
     ]);
     OrganisationPayoutAccount::factory()->active()->create([
         'organisation_id' => $matchDirector->id,
@@ -250,25 +250,25 @@ it('charges the per-organisation platform fee as the Paystack transaction_charge
         'https://api.paystack.co/transaction/initialize' => Http::response([
             'status' => true,
             'data' => [
-                'authorization_url' => 'https://checkout.paystack.com/nlr22',
-                'access_code' => 'nlr22',
+                'authorization_url' => 'https://checkout.paystack.com/nrl22',
+                'access_code' => 'nrl22',
                 'reference' => 'ignored',
             ],
         ]),
     ]);
 
-    // NLR22 as the parent sets the R10 fee; the Match Director's
+    // NRL22 as the parent sets the R10 fee; the Match Director's
     // organisation inherits it through parent_id, which is the setup
-    // the NLR22 Match Director deck promises.
-    $nlr22 = Organisation::factory()->clubPlan()->create([
+    // the NRL22 Match Director deck promises.
+    $nrl22 = Organisation::factory()->clubPlan()->create([
         'entry_platform_fee_cents' => 1000,
     ]);
     $matchDirector = Organisation::factory()->clubPlan()->create([
-        'parent_id' => $nlr22->id,
+        'parent_id' => $nrl22->id,
     ]);
     OrganisationPayoutAccount::factory()->active()->create([
         'organisation_id' => $matchDirector->id,
-        'paystack_subaccount_code' => 'ACCT_nlr22md',
+        'paystack_subaccount_code' => 'ACCT_nrl22md',
     ]);
 
     $event = Event::factory()->create([
@@ -282,13 +282,13 @@ it('charges the per-organisation platform fee as the Paystack transaction_charge
 
     Livewire::actingAs($shooter)->test(EnterEvent::class, ['event' => $event])
         ->call('enter')
-        ->assertRedirect('https://checkout.paystack.com/nlr22');
+        ->assertRedirect('https://checkout.paystack.com/nrl22');
 
     Http::assertSent(function ($request): bool {
         $body = $request->data();
 
         return $request->url() === 'https://api.paystack.co/transaction/initialize'
-            && ($body['subaccount'] ?? null) === 'ACCT_nlr22md'
+            && ($body['subaccount'] ?? null) === 'ACCT_nrl22md'
             && ($body['transaction_charge'] ?? null) === 1000
             && ($body['bearer'] ?? null) === 'subaccount'
             && ($body['metadata']['platform_fee_cents'] ?? null) === 1000;

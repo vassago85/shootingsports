@@ -66,18 +66,18 @@ it('writes an auditable payment row with a zero platform cut and the organiser b
 });
 
 it('records the ShootingSports transaction_charge from the verified metadata', function () {
-    // Mirrors the NLR22 Match Director arrangement: R10 to the
+    // Mirrors the NRL22 Match Director arrangement: R10 to the
     // platform comes off the gross before the subaccount is paid out,
     // and the auditable Payment row reflects that split.
-    $nlr22 = Organisation::factory()->clubPlan()->create([
+    $nrl22 = Organisation::factory()->clubPlan()->create([
         'entry_platform_fee_cents' => 1000,
     ]);
     $matchDirector = Organisation::factory()->clubPlan()->create([
-        'parent_id' => $nlr22->id,
+        'parent_id' => $nrl22->id,
     ]);
     OrganisationPayoutAccount::factory()->active()->create([
         'organisation_id' => $matchDirector->id,
-        'paystack_subaccount_code' => 'ACCT_nlr22audit',
+        'paystack_subaccount_code' => 'ACCT_nrl22audit',
     ]);
 
     $event = Event::factory()->create([
@@ -92,11 +92,11 @@ it('records the ShootingSports transaction_charge from the verified metadata', f
         'status' => EntryStatus::PendingPayment,
         'payment_status' => EntryPaymentStatus::Pending,
         'amount_cents' => 30000,
-        'payment_reference' => 'entry-nlr22-1',
+        'payment_reference' => 'entry-nrl22-1',
     ]);
 
     app(RecordEventEntryPayment::class)->markPaid([
-        'reference' => 'entry-nlr22-1',
+        'reference' => 'entry-nrl22-1',
         'status' => 'success',
         'amount' => 30000,
         'fees' => 1116,
@@ -105,7 +105,7 @@ it('records the ShootingSports transaction_charge from the verified metadata', f
         'metadata' => ['platform_fee_cents' => 1000],
     ]);
 
-    $payment = Payment::query()->where('reference', 'entry-nlr22-1')->first();
+    $payment = Payment::query()->where('reference', 'entry-nrl22-1')->first();
 
     expect($entry->fresh()->payment_status)->toBe(EntryPaymentStatus::Paid)
         ->and($payment->gross_amount_cents)->toBe(30000)

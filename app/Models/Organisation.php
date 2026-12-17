@@ -169,7 +169,7 @@ class Organisation extends Model
      * Platform fee per paid match entry at this organisation, in cents.
      *
      * Returns this organisation's own value, falling back to the parent
-     * organisation's value (one hop) so an umbrella body like NLR22 can
+     * organisation's value (one hop) so an umbrella body like NRL22 can
      * set the fee once and every child Match Director inherits it.
      * Null anywhere in the chain means the default — zero — which is
      * what the public clubs and organisers decks still promise.

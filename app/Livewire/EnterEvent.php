@@ -110,7 +110,7 @@ class EnterEvent extends Component
     {
         // Member rate applies when the shooter has an active ClubMember
         // on any club under the same federation as the host — the
-        // NLR22 setup where Match Directors share one parent. Falls
+        // NRL22 setup where Match Directors share one parent. Falls
         // back to entry_fee_cents for every public-deck match.
         $amount = $event->feeCentsForUser($user);
 
@@ -143,7 +143,7 @@ class EnterEvent extends Component
 
         // Per-organisation ShootingSports fee on each paid entry.
         // Zero for every public-deck club (the 0% commission promise);
-        // NLR22's umbrella sets R10 and every Match Director under it
+        // NRL22's umbrella sets R10 and every Match Director under it
         // inherits that through the parent link. Clamp below the gross
         // so Paystack never rejects a transaction_charge >= amount.
         $platformFeeCents = $organisation->effectiveEntryPlatformFeeCents();
@@ -168,7 +168,7 @@ class EnterEvent extends Component
 
         // Paystack splits at source: the subaccount bears its own
         // processing fee, and ShootingSports' per-entry fee (zero
-        // for a public-deck club, R10 for an NLR22 match) comes off
+        // for a public-deck club, R10 for an NRL22 match) comes off
         // the top as the transaction_charge before the Match Director
         // is paid out.
         $init = $paystack->initializeSplitTransaction(
