@@ -24,13 +24,14 @@
                 @focusin="open = true"
                 @focusout="if (! $event.currentTarget.contains($event.relatedTarget)) { open = false }"
                 @keydown.escape.window="open = false"
+                @click.outside="open = false"
             >
                 <button
                     type="button"
                     class="nav-hub-toggle {{ $active ? 'on' : '' }}"
                     :aria-expanded="open ? 'true' : 'false'"
                     aria-haspopup="true"
-                    @click="open = ! open"
+                    @click="open = true"
                     @if ($active) aria-current="section" @endif
                 >
                     {{ $item['label'] }}

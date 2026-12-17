@@ -17,7 +17,7 @@
                         type="search"
                         name="q"
                         value="{{ $query }}"
-                        placeholder="e.g. NG Gemeente Gongskiet"
+                        placeholder="Search clubs, ranges, events, sports..."
                         autofocus
                         maxlength="120"
                         aria-label="Search the site"

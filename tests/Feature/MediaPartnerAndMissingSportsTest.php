@@ -49,12 +49,12 @@ it('lists the 7 November Loch Lynne match and skips 22 August', function () {
 it('credits On Target Africa in the public footer and on the coming-soon page', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Official media partner')
+        ->assertSee('On Target Africa')
         ->assertSee('https://www.ontargetafrica.co.za/', false)
         ->assertSee('rel="noopener noreferrer"', false);
 
     $this->get(route('coming-soon'))
         ->assertOk()
-        ->assertSee('Official media partner')
+        ->assertSee('On Target Africa')
         ->assertSee('https://www.ontargetafrica.co.za/', false);
 });

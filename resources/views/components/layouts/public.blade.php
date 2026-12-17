@@ -50,23 +50,16 @@
                         <path d="M20 20l-3.5-3.5"/>
                     </svg>
                 </a>
-                @auth
-                    <a class="btn ghost on-dark" href="{{ route('me') }}">My home</a>
-                    @if (auth()->user()?->is_staff || auth()->user()?->hasDeskAccess())
-                        <a class="btn ghost on-dark" href="{{ url('/desk') }}">Desk</a>
-                    @endif
-                    @if (auth()->user()?->is_staff)
-                        <a class="btn ghost on-dark" href="{{ url('/admin') }}">Admin</a>
-                    @endif
-                @else
-                    <a class="btn ghost on-dark" href="{{ route('login') }}">Sign in</a>
-                @endauth
-                @if (auth()->user()?->isSupplier())
-                    <a class="btn ghost on-dark" href="{{ route('suppliers.onboard') }}">My business</a>
-                @elseif (auth()->check())
-                    <a class="btn ghost on-dark" href="{{ route('suppliers.start') }}">List your business</a>
+                @php $listBusinessUrl = \App\Support\ListBusinessDestination::url(auth()->user()); @endphp
+                @if ($listBusinessUrl)
+                    <a class="btn ghost on-dark" href="{{ $listBusinessUrl }}">List your business</a>
                 @endif
                 <a class="btn lime" href="{{ \App\Support\ListEventDestination::url(auth()->user()) }}">List an event</a>
+                @auth
+                    <x-account-menu />
+                @else
+                    <a class="nav-signin" href="{{ route('login') }}">Sign in</a>
+                @endauth
             </div>
             <button class="hamburger" id="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">Menu</button>
         </div>
@@ -108,39 +101,30 @@
                         <x-brand-logo />
                     </a>
                     <p>An independent, neutral register of South African shooting sport. Every club and federation listed on the same terms, free of charge.</p>
+                    <livewire:newsletter-signup />
+                    <p class="foot-contact"><a href="{{ route('contact') }}">Contact us</a></p>
                 </div>
                 <div>
                     <h4>Browse</h4>
                     <ul>
                         <li><a href="{{ route('calendar') }}">Events</a></li>
                         <li><a href="{{ route('disciplines.index') }}">Sports</a></li>
-                        <li><a href="{{ route('glossary') }}">Glossary</a></li>
                         <li><a href="{{ route('clubs.index') }}">Clubs</a></li>
                         <li><a href="{{ route('ranges.index') }}">Ranges</a></li>
-                        <li><a href="{{ route('map') }}">Events near me</a></li>
-                        <li><a href="{{ route('find') }}">Which sport fits me</a></li>
-                        <li><a href="{{ route('suppliers.index') }}">Industry</a></li>
-                        <li><a href="{{ route('feed') }}">Activity</a></li>
-                        {{-- Single discoverable entry point into the mobile-first web app.
-                             The /app/ bundle is the Expo web export served out of public/app.
-                             Keep this link in the footer so the main header stays calm. --}}
-                        <li><a href="{{ url('/app/') }}">Open the app</a></li>
+                        <li><a href="{{ route('suppliers.index') }}">Suppliers</a></li>
+                        <li><a href="{{ route('glossary') }}">Glossary</a></li>
                     </ul>
                 </div>
                 <div>
-                    <h4>Participate</h4>
+                    <h4>For organisers</h4>
                     <ul>
-                        <li><a href="{{ route('contact') }}">Contact</a></li>
-                        @auth
-                            <li><a href="{{ route('my-calendar') }}">My calendar</a></li>
-                            <li><a href="{{ route('my-library') }}">My library</a></li>
-                            <li><a href="{{ route('my-log') }}">My log</a></li>
-                            <li><a href="{{ route('settings.notifications') }}">Email preferences</a></li>
-                        @else
-                            <li><a href="{{ route('login') }}">Sign in</a></li>
-                            <li><a href="{{ route('register') }}">Create an account</a></li>
-                        @endauth
                         <li><a href="{{ route('claim') }}">For clubs</a></li>
+                        <li><a href="{{ \App\Support\ListEventDestination::url(auth()->user()) }}">List an event</a></li>
+                        @if ($listBusiness = \App\Support\ListBusinessDestination::url(auth()->user()))
+                            <li><a href="{{ $listBusiness }}">List your business</a></li>
+                        @else
+                            <li><a href="{{ route('suppliers.onboard') }}">My business</a></li>
+                        @endif
                         <li><a href="{{ route('embed.docs') }}">Embed the calendar</a></li>
                     </ul>
                 </div>
@@ -149,15 +133,19 @@
                     <ul>
                         <li><a href="{{ route('advertise') }}">Advertise</a></li>
                         <li><a href="{{ route('safe-citizen') }}">Safe Citizen</a></li>
+                        <li><a href="{{ route('contact') }}">Contact</a></li>
                         <li><a href="{{ route('terms') }}">Terms of Use</a></li>
                         <li><a href="{{ route('privacy') }}">Privacy &amp; POPIA</a></li>
                     </ul>
                 </div>
             </div>
             <div class="foot-bottom">
-                <span>shootingsports.co.za</span>
                 <x-media-partner />
-                <span>Not a firearms dealer · no sales or transfers facilitated</span>
+                @if (filled(config('seo.facebook_url')))
+                    <a href="{{ config('seo.facebook_url') }}" rel="noopener noreferrer" target="_blank">Facebook<span class="sr-only"> (opens in a new tab)</span></a>
+                @endif
+                <span>Not a firearms dealer · No sales or transfers facilitated</span>
+                <span>&copy; {{ date('Y') }} Shooting Sports. All rights reserved.</span>
             </div>
         </div>
     </footer>

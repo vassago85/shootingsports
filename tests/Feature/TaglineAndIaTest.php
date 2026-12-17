@@ -82,13 +82,13 @@ it('offers This weekend shortcuts on the homepage', function () {
         ->assertDontSee('New shooter friendly', false);
 });
 
-it('labels the suppliers footer link as Industry', function () {
+it('labels the suppliers footer link as Suppliers', function () {
     $response = $this->get(route('home'))->assertOk();
     $html = $response->getContent();
 
     expect($html)
         ->toContain('href="'.route('suppliers.index').'"')
-        ->toContain('>Industry<');
+        ->toContain('>Suppliers<');
 });
 
 it('keeps the industry directory off the home page', function () {

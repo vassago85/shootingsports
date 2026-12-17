@@ -173,14 +173,14 @@ it('Discover renders "No matches listed yet" copy on zero-upcoming tiles', funct
 });
 
 // #12 Industry always linked (SEO reconnect /suppliers into the graph)
-it('layout always shows the Industry footer and nav links', function () {
+it('layout always shows the Suppliers footer and nav links', function () {
     $html = $this->get(route('home'))->getContent();
 
-    // Nav bar + footer + mobile drawer each ship one Industry link
+    // Nav bar + footer + mobile drawer each ship one Suppliers link
     // to the same /suppliers URL. Substring count instead of markup
     // shape so the exact tag attributes don't matter.
     expect(substr_count($html, 'href="'.route('suppliers.index').'"'))->toBeGreaterThanOrEqual(2)
-        ->and(substr_count($html, '>Industry<'))->toBeGreaterThanOrEqual(2);
+        ->and(substr_count($html, '>Suppliers<'))->toBeGreaterThanOrEqual(2);
 });
 
 it('homepage hides the "Industry" hero stat when directory is not populated', function () {

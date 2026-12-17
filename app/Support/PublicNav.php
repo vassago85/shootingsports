@@ -27,24 +27,23 @@ final class PublicNav
     {
         $items = [
             [
-                'label' => 'Events',
-                'route' => 'calendar',
-                'active' => ['calendar', 'calendar.month', 'map', 'events.*'],
-            ],
-            [
-                'label' => 'Sports',
-                'route' => 'disciplines.index',
-                'active' => ['disciplines.*', 'divisions.*'],
-            ],
-            [
                 'label' => 'Find',
-                // Hub label: no direct link, only children. Clubs,
-                // ranges and the discipline wizard live under one
-                // parent so they stop competing with Events / Sports /
-                // Industry as peer nav items.
+                // One discovery menu. Events and Sports sit here with
+                // clubs, ranges and the discipline wizard so the bar
+                // is Find, Suppliers, Magazine.
                 'route' => null,
-                'active' => ['clubs.*', 'federations.*', 'ranges.*', 'find', 'glossary'],
+                'active' => ['calendar', 'calendar.month', 'map', 'events.*', 'disciplines.*', 'divisions.*', 'clubs.*', 'federations.*', 'ranges.*', 'find', 'glossary'],
                 'children' => [
+                    [
+                        'label' => 'Events',
+                        'route' => 'calendar',
+                        'active' => ['calendar', 'calendar.month', 'events.*'],
+                    ],
+                    [
+                        'label' => 'Sports',
+                        'route' => 'disciplines.index',
+                        'active' => ['disciplines.*', 'divisions.*'],
+                    ],
                     [
                         'label' => 'Clubs & associations',
                         'route' => 'clubs.index',
@@ -73,7 +72,7 @@ final class PublicNav
                 ],
             ],
             [
-                'label' => 'Industry',
+                'label' => 'Suppliers',
                 'route' => 'suppliers.index',
                 'active' => ['suppliers.*'],
             ],
