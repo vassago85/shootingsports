@@ -381,6 +381,43 @@ it('refuses a registration after the Match Director\'s entries deadline', functi
     Http::assertNothingSent();
 });
 
+it('shows the Match Director\'s scoring link and WhatsApp group only to a shooter who has entered', function () {
+    // Browsers see a bare public match page. Once a shooter is on
+    // the entries list (status Entered), the MD's two comms links
+    // appear — scoring-app squad sign-up, and the group chat.
+    $club = Organisation::factory()->clubPlan()->create();
+
+    $event = Event::factory()->create([
+        'host_organisation_id' => $club->id,
+        'status' => EventStatus::EntriesOpen,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::External,
+        'scoring_registration_url' => 'https://scoring.example.com/squad/abc',
+        'whatsapp_group_url' => 'https://chat.whatsapp.com/XYZ123',
+    ]);
+
+    // Guest on the match page: neither link is visible.
+    $this->get(route('events.show', $event))
+        ->assertOk()
+        ->assertDontSee('https://scoring.example.com/squad/abc', false)
+        ->assertDontSee('https://chat.whatsapp.com/XYZ123', false);
+
+    $shooter = User::factory()->create();
+
+    Livewire::actingAs($shooter)->test(EnterEvent::class, ['event' => $event])
+        ->call('enter')
+        ->assertHasNoErrors();
+
+    // Entered shooter on the match page: both links are visible.
+    $this->actingAs($shooter)
+        ->get(route('events.show', $event))
+        ->assertOk()
+        ->assertSee('Squad yourself in the scoring app', false)
+        ->assertSee('https://scoring.example.com/squad/abc', false)
+        ->assertSee('Join the WhatsApp group for this match', false)
+        ->assertSee('https://chat.whatsapp.com/XYZ123', false);
+});
+
 it('shows the entries deadline on the public match page before and after it has passed', function () {
     $club = Organisation::factory()->clubPlan()->create();
 

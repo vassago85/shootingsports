@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'slug', 'title', 'host_organisation_id', 'venue_id', 'starts_at', 'ends_at',
     'all_day', 'level', 'kind', 'status', 'publication', 'confirmed_at', 'original_starts_at',
-    'entries_close_at',
+    'entries_close_at', 'scoring_registration_url', 'whatsapp_group_url',
     'entry_fee_cents', 'member_fee_cents', 'entry_url', 'contact_email', 'private_contact', 'accepts_platform_entries', 'entry_collection', 'accepts_team_entries', 'team_size', 'entry_payment_instructions', 'capacity',
     'entries_taken', 'round_count', 'target_count', 'stage_count',
     'results_url', 'website_url', 'facebook_url', 'instagram_url', 'whatsapp_url',
@@ -124,6 +124,18 @@ class Event extends Model
     {
         return $this->entries_close_at !== null
             && $this->entries_close_at->isPast();
+    }
+
+    /**
+     * True when the Match Director has published at least one post-
+     * payment comms link (scoring-app registration or the WhatsApp
+     * group chat) for this match. Lets the entry confirmation hide
+     * the whole "What next?" block when the MD has not set either.
+     */
+    public function hasPostEntryLinks(): bool
+    {
+        return filled($this->scoring_registration_url)
+            || filled($this->whatsapp_group_url);
     }
 
     public function usesOnSiteEntries(): bool

@@ -220,6 +220,18 @@ class EventForm
                 ->native(false)
                 ->columnSpanFull()
                 ->helperText('The last moment a shooter can register or pay for this match. Leave blank to keep entries open until you close the match manually.'),
+            TextInput::make('scoring_registration_url')
+                ->label('Scoring-app registration link')
+                ->url()
+                ->maxLength(500)
+                ->columnSpanFull()
+                ->helperText('Optional. Shown to shooters once they have registered and paid. Use the Impact Scoring squad sign-up URL, or a similar link from your scoring app.'),
+            TextInput::make('whatsapp_group_url')
+                ->label('WhatsApp group for this match')
+                ->url()
+                ->maxLength(500)
+                ->columnSpanFull()
+                ->helperText('Optional. Shown to shooters once they have registered and paid. Keeps the chat for match comms separate from the public WhatsApp link in the Extras tab.'),
             TextInput::make('entry_url')
                 ->label('External entry URL')
                 ->url()
