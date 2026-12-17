@@ -202,6 +202,59 @@ it('charges the NRL22 member fee when the shooter belongs to a sibling club', fu
     Http::assertSent(fn ($request): bool => ($request->data()['amount'] ?? null) === 30000);
 });
 
+it('charges the NRL22 member fee when the shooter joined NRL22 itself, not a sibling club', function () {
+    // NRL22 runs its own membership desk on the platform, so a
+    // shooter joins NRL22 directly (ClubMember.organisation = NRL22).
+    // That has to give the member rate at every Match Director's
+    // match, same as joining a sibling club under NRL22 does.
+    config(['services.paystack.secret_key' => 'sk_test_dummy']);
+
+    Http::fake([
+        'https://api.paystack.co/transaction/initialize' => Http::response([
+            'status' => true,
+            'data' => [
+                'authorization_url' => 'https://checkout.paystack.com/federation-member',
+                'access_code' => 'federation-member',
+                'reference' => 'ignored',
+            ],
+        ]),
+    ]);
+
+    $nrl22 = Organisation::factory()->clubPlan()->create();
+    $matchDirector = Organisation::factory()->clubPlan()->create([
+        'parent_id' => $nrl22->id,
+    ]);
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $matchDirector->id,
+        'paystack_subaccount_code' => 'ACCT_federationmember',
+    ]);
+
+    $event = Event::factory()->create([
+        'host_organisation_id' => $matchDirector->id,
+        'status' => EventStatus::EntriesOpen,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'entry_fee_cents' => 35000,
+        'member_fee_cents' => 30000,
+    ]);
+
+    $member = User::factory()->create();
+    ClubMember::factory()->create([
+        'organisation_id' => $nrl22->id,
+        'user_id' => $member->id,
+        'status' => ClubMemberStatus::Active,
+        'expires_at' => now()->addYear()->toDateString(),
+    ]);
+
+    Livewire::actingAs($member)->test(EnterEvent::class, ['event' => $event])
+        ->call('enter')
+        ->assertRedirect('https://checkout.paystack.com/federation-member');
+
+    expect($event->entries()->first()->amount_cents)->toBe(30000);
+
+    Http::assertSent(fn ($request): bool => ($request->data()['amount'] ?? null) === 30000);
+});
+
 it('charges the NRL22 non-member fee when the shooter has no sibling membership', function () {
     config(['services.paystack.secret_key' => 'sk_test_dummy']);
 

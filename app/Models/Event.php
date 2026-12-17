@@ -172,10 +172,12 @@ class Event extends Model
     /**
      * Fee this user should be charged for the match, in cents.
      *
-     * The member rate applies when the shooter has an active
-     * {@see ClubMember} on an organisation under the same federation
-     * as the host — the NRL22 setup, where each club (including the
-     * Match Director's own organisation) sits as a child of NRL22.
+     * The member rate applies when the shooter holds an active
+     * {@see ClubMember} anywhere in the host's federation — on the
+     * federation parent itself (NRL22 runs its own membership desk,
+     * so a shooter joins NRL22 directly), or on any sibling child
+     * club under that parent (a traditional club that keeps its own
+     * register still counts).
      *
      * Without a member fee, without a signed-in user, or without a
      * federation parent on the host, the plain entry fee applies. That
@@ -198,9 +200,13 @@ class Event extends Model
             return $entry;
         }
 
+        $federationId = $host->parent_id;
+
         $hasActiveMembership = ClubMember::query()
             ->where('user_id', $user->id)
-            ->whereHas('organisation', fn (Builder $query) => $query->where('parent_id', $host->parent_id))
+            ->whereHas('organisation', fn (Builder $query) => $query
+                ->where('id', $federationId)
+                ->orWhere('parent_id', $federationId))
             ->active()
             ->exists();
 
