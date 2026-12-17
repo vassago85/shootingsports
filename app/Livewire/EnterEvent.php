@@ -108,7 +108,11 @@ class EnterEvent extends Component
 
     private function startPayment(PaystackClient $paystack, Event $event, User $user, ?EventEntry $existing): mixed
     {
-        $amount = (int) $event->entry_fee_cents;
+        // Member rate applies when the shooter has an active ClubMember
+        // on any club under the same federation as the host — the
+        // NLR22 setup where Match Directors share one parent. Falls
+        // back to entry_fee_cents for every public-deck match.
+        $amount = $event->feeCentsForUser($user);
 
         if ($amount < 100 || blank(config('services.paystack.secret_key'))) {
             $this->addError('division', 'Online payment is not available for this event yet. Pay the club directly.');

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ClubMemberStatus;
 use App\Enums\EntryCollection;
 use App\Enums\EntryPaymentStatus;
 use App\Enums\EntryStatus;
@@ -8,6 +9,7 @@ use App\Enums\EventStatus;
 use App\Livewire\EnterEvent;
 use App\Livewire\FindYourDiscipline;
 use App\Models\Article;
+use App\Models\ClubMember;
 use App\Models\Discipline;
 use App\Models\Event;
 use App\Models\EventResult;
@@ -146,6 +148,99 @@ it('starts a split paystack charge when the host has an approved subaccount', fu
             && ($body['transaction_charge'] ?? null) === 0
             && ($body['bearer'] ?? null) === 'subaccount';
     });
+});
+
+it('charges the NLR22 member fee when the shooter belongs to a sibling club', function () {
+    config(['services.paystack.secret_key' => 'sk_test_dummy']);
+
+    Http::fake([
+        'https://api.paystack.co/transaction/initialize' => Http::response([
+            'status' => true,
+            'data' => [
+                'authorization_url' => 'https://checkout.paystack.com/member',
+                'access_code' => 'member',
+                'reference' => 'ignored',
+            ],
+        ]),
+    ]);
+
+    $nlr22 = Organisation::factory()->clubPlan()->create();
+    $matchDirector = Organisation::factory()->clubPlan()->create([
+        'parent_id' => $nlr22->id,
+    ]);
+    $memberClub = Organisation::factory()->clubPlan()->create([
+        'parent_id' => $nlr22->id,
+    ]);
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $matchDirector->id,
+        'paystack_subaccount_code' => 'ACCT_memberrate',
+    ]);
+
+    $event = Event::factory()->create([
+        'host_organisation_id' => $matchDirector->id,
+        'status' => EventStatus::EntriesOpen,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'entry_fee_cents' => 35000,
+        'member_fee_cents' => 30000,
+    ]);
+
+    $member = User::factory()->create();
+    ClubMember::factory()->create([
+        'organisation_id' => $memberClub->id,
+        'user_id' => $member->id,
+        'status' => ClubMemberStatus::Active,
+        'expires_at' => now()->addYear()->toDateString(),
+    ]);
+
+    Livewire::actingAs($member)->test(EnterEvent::class, ['event' => $event])
+        ->call('enter')
+        ->assertRedirect('https://checkout.paystack.com/member');
+
+    expect($event->entries()->first()->amount_cents)->toBe(30000);
+
+    Http::assertSent(fn ($request): bool => ($request->data()['amount'] ?? null) === 30000);
+});
+
+it('charges the NLR22 non-member fee when the shooter has no sibling membership', function () {
+    config(['services.paystack.secret_key' => 'sk_test_dummy']);
+
+    Http::fake([
+        'https://api.paystack.co/transaction/initialize' => Http::response([
+            'status' => true,
+            'data' => [
+                'authorization_url' => 'https://checkout.paystack.com/guest',
+                'access_code' => 'guest',
+                'reference' => 'ignored',
+            ],
+        ]),
+    ]);
+
+    $nlr22 = Organisation::factory()->clubPlan()->create();
+    $matchDirector = Organisation::factory()->clubPlan()->create([
+        'parent_id' => $nlr22->id,
+    ]);
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $matchDirector->id,
+        'paystack_subaccount_code' => 'ACCT_guestrate',
+    ]);
+
+    $event = Event::factory()->create([
+        'host_organisation_id' => $matchDirector->id,
+        'status' => EventStatus::EntriesOpen,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'entry_fee_cents' => 35000,
+        'member_fee_cents' => 30000,
+    ]);
+
+    Livewire::actingAs(User::factory()->create())->test(EnterEvent::class, ['event' => $event])
+        ->call('enter')
+        ->assertRedirect('https://checkout.paystack.com/guest');
+
+    expect($event->entries()->first()->amount_cents)->toBe(35000);
+
+    Http::assertSent(fn ($request): bool => ($request->data()['amount'] ?? null) === 35000);
 });
 
 it('charges the per-organisation platform fee as the Paystack transaction_charge', function () {

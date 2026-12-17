@@ -169,6 +169,44 @@ class Event extends Model
         return $this->belongsTo(Organisation::class, 'host_organisation_id');
     }
 
+    /**
+     * Fee this user should be charged for the match, in cents.
+     *
+     * The member rate applies when the shooter has an active
+     * {@see ClubMember} on an organisation under the same federation
+     * as the host — the NLR22 setup, where each club (including the
+     * Match Director's own organisation) sits as a child of NLR22.
+     *
+     * Without a member fee, without a signed-in user, or without a
+     * federation parent on the host, the plain entry fee applies. That
+     * preserves the 0% commission clubs deck where matches have no
+     * parent organisation and the shooter pays the listed entry fee.
+     */
+    public function feeCentsForUser(?User $user): int
+    {
+        $entry = (int) ($this->entry_fee_cents ?? 0);
+        $member = $this->member_fee_cents !== null ? (int) $this->member_fee_cents : null;
+
+        if ($member === null || ! $user instanceof User) {
+            return $entry;
+        }
+
+        $this->loadMissing('hostOrganisation');
+        $host = $this->hostOrganisation;
+
+        if ($host === null || $host->parent_id === null) {
+            return $entry;
+        }
+
+        $hasActiveMembership = ClubMember::query()
+            ->where('user_id', $user->id)
+            ->whereHas('organisation', fn (Builder $query) => $query->where('parent_id', $host->parent_id))
+            ->active()
+            ->exists();
+
+        return $hasActiveMembership ? $member : $entry;
+    }
+
     public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class);
