@@ -224,7 +224,35 @@
                             $hasExternalEntry = filled($event->entry_url);
                             $hasPlatformEntry = $event->openForPlatformEntries();
                             $hasTeamEntry = $event->openForTeamEntries();
+                            $entriesClosedByDeadline = $event->entriesClosed();
+                            $hasEntriesDeadline = $event->entries_close_at !== null
+                                && ! $entriesClosedByDeadline
+                                && ! $isPast;
                         @endphp
+
+                        {{-- Deadline nudge. Shown only when the MD has set
+                             one and it is still ahead of us, so the
+                             shooter sees "last chance" rather than a
+                             bare "closed" surprise later. --}}
+                        @if ($hasEntriesDeadline)
+                            <p class="match-entry-note" style="margin-top:12px">
+                                Entries and payment close
+                                {{ $event->entries_close_at->timezone(config('app.timezone'))->format('j M Y, H:i') }}.
+                                No late entries.
+                            </p>
+                        @endif
+
+                        {{-- Already-closed banner. Shown on the match page
+                             regardless of whether the MD had an external
+                             URL or an on-site entry, so the shooter
+                             always learns why Enter is unavailable. --}}
+                        @if (! $isPast && $entriesClosedByDeadline)
+                            <p class="match-entry-note" style="margin-top:12px">
+                                Entries closed on
+                                {{ $event->entries_close_at->timezone(config('app.timezone'))->format('j M Y, H:i') }}.
+                                No late entries.
+                            </p>
+                        @endif
 
                         @if ($hasTeamEntry)
                             <div class="match-entry-cta">
@@ -244,7 +272,7 @@
                              Full status also suppresses the CTA so a
                              live entry form does not contradict the pill
                              at the top of the page. --}}
-                        @if (! $isPast && ! $isFull && $hasExternalEntry && ! $hasTeamEntry)
+                        @if (! $isPast && ! $isFull && ! $entriesClosedByDeadline && $hasExternalEntry && ! $hasTeamEntry)
                             <div class="match-entry-cta">
                                 <a
                                     class="btn"

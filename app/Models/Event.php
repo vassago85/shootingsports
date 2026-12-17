@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'slug', 'title', 'host_organisation_id', 'venue_id', 'starts_at', 'ends_at',
     'all_day', 'level', 'kind', 'status', 'publication', 'confirmed_at', 'original_starts_at',
+    'entries_close_at',
     'entry_fee_cents', 'member_fee_cents', 'entry_url', 'contact_email', 'private_contact', 'accepts_platform_entries', 'entry_collection', 'accepts_team_entries', 'team_size', 'entry_payment_instructions', 'capacity',
     'entries_taken', 'round_count', 'target_count', 'stage_count',
     'results_url', 'website_url', 'facebook_url', 'instagram_url', 'whatsapp_url',
@@ -64,6 +65,7 @@ class Event extends Model
             'team_size' => 'integer',
             'confirmed_at' => 'immutable_datetime',
             'original_starts_at' => 'immutable_datetime',
+            'entries_close_at' => 'immutable_datetime',
             'entry_fee_cents' => 'integer',
             'member_fee_cents' => 'integer',
             'capacity' => 'integer',
@@ -105,7 +107,23 @@ class Event extends Model
     {
         return $this->accepts_platform_entries
             && $this->status === EventStatus::EntriesOpen
-            && $this->onSiteEntriesUnlocked();
+            && $this->onSiteEntriesUnlocked()
+            && ! $this->entriesClosed();
+    }
+
+    /**
+     * True when the Match Director's nominated deadline has passed.
+     *
+     * The field is optional — events without a deadline never enter
+     * this branch, which preserves the public-deck matches that have
+     * always stayed open until the status flips to Closed. When set,
+     * the moment `now()` passes the deadline, new registrations, new
+     * online payments and new cash marks are all refused.
+     */
+    public function entriesClosed(): bool
+    {
+        return $this->entries_close_at !== null
+            && $this->entries_close_at->isPast();
     }
 
     public function usesOnSiteEntries(): bool

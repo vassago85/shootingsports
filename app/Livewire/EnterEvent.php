@@ -34,6 +34,12 @@ class EnterEvent extends Component
             return $this->redirect(route('login'), navigate: false);
         }
 
+        if ($event->entriesClosed()) {
+            $this->addError('division', 'Entries closed on '.$event->entries_close_at->timezone(config('app.timezone'))->format('j M Y, H:i').'. No late entries.');
+
+            return null;
+        }
+
         if (! $event->openForPlatformEntries()) {
             $this->addError('division', 'Entries are not open on this site for this event.');
 

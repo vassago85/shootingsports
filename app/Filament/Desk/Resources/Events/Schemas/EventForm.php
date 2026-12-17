@@ -214,6 +214,12 @@ class EventForm
                 ->dehydrateStateUsing(fn (mixed $state): ?int => $state !== null && $state !== ''
                     ? (int) round(((float) $state) * 100)
                     : null),
+            DateTimePicker::make('entries_close_at')
+                ->label('Entries close at')
+                ->seconds(false)
+                ->native(false)
+                ->columnSpanFull()
+                ->helperText('The last moment a shooter can register or pay for this match. Leave blank to keep entries open until you close the match manually.'),
             TextInput::make('entry_url')
                 ->label('External entry URL')
                 ->url()

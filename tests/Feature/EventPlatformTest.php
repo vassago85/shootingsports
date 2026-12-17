@@ -348,6 +348,66 @@ it('charges the per-organisation platform fee as the Paystack transaction_charge
     });
 });
 
+it('refuses a registration after the Match Director\'s entries deadline', function () {
+    // MD sets entries_close_at = yesterday. A shooter landing on the
+    // match page today must be blocked before any entry row is written
+    // and before any Paystack call is attempted. The error message
+    // names the deadline so the shooter sees why.
+    config(['services.paystack.secret_key' => 'sk_test_dummy']);
+
+    Http::fake();
+
+    $club = Organisation::factory()->clubPlan()->create();
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $club->id,
+        'paystack_subaccount_code' => 'ACCT_lateentry',
+    ]);
+
+    $event = Event::factory()->create([
+        'host_organisation_id' => $club->id,
+        'status' => EventStatus::EntriesOpen,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'entry_fee_cents' => 35000,
+        'entries_close_at' => now()->subHours(2),
+    ]);
+
+    Livewire::actingAs(User::factory()->create())->test(EnterEvent::class, ['event' => $event])
+        ->call('enter')
+        ->assertHasErrors('division');
+
+    expect($event->entries()->count())->toBe(0);
+    expect($event->openForPlatformEntries())->toBeFalse();
+    Http::assertNothingSent();
+});
+
+it('shows the entries deadline on the public match page before and after it has passed', function () {
+    $club = Organisation::factory()->clubPlan()->create();
+
+    $open = Event::factory()->confirmed()->create([
+        'host_organisation_id' => $club->id,
+        'status' => EventStatus::EntriesOpen,
+        'accepts_platform_entries' => false,
+        'entries_close_at' => now()->addDays(3),
+    ]);
+    $closed = Event::factory()->confirmed()->create([
+        'host_organisation_id' => $club->id,
+        'status' => EventStatus::EntriesOpen,
+        'accepts_platform_entries' => false,
+        'entries_close_at' => now()->subHours(4),
+    ]);
+
+    $this->get(route('events.show', $open))
+        ->assertOk()
+        ->assertSee('Entries and payment close', false)
+        ->assertSee('No late entries.', false);
+
+    $this->get(route('events.show', $closed))
+        ->assertOk()
+        ->assertSee('Entries closed on', false)
+        ->assertSee('No late entries.', false);
+});
+
 it('refuses to charge a shooter when the host has no approved subaccount', function () {
     config(['services.paystack.secret_key' => 'sk_test_dummy']);
 
