@@ -415,10 +415,9 @@ Route::get('/clubs/{organisation:slug}/subscribe', ClubPlanCheckout::class)
     ->middleware('auth')
     ->name('club-plan.show');
 
-// Once-off R1 000 event unlock. Lets an organiser whose club is not
-// on the recurring Club subscription switch on Paystack / on-site
-// entries plus DeadCenter offline scoring for a single match without
-// taking out the full plan. The Livewire component 404s when
+// Organiser event fee. An unpaid club pays the once-off unlock.
+// DeadCenter admin and support is a separate optional line when the
+// organiser opts in. The Livewire component 404s when
 // EVENT_PLATFORM_FEE_ENABLED is off and 403s non-organisers.
 Route::get('/events/{event:slug}/once-off-fee', EventPlatformFeeCheckout::class)
     ->middleware('auth')

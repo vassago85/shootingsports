@@ -83,6 +83,29 @@ it('allows a staff member to duplicate any event', function (): void {
         ->and($draft->status)->toBe(EventStatus::Draft);
 });
 
+it('copies the DeadCenter opt-in and leaves the paid fee behind', function (): void {
+    $host = Organisation::factory()->clubPlan()->create();
+    $organiser = User::factory()->create();
+    $organiser->organisations()->attach($host->id, ['role' => OrganisationUserRole::MatchDirector->value]);
+
+    $event = Event::factory()->confirmed()->create([
+        'host_organisation_id' => $host->id,
+        'deadcenter_support' => true,
+        'deadcenter_support_paid_at' => now(),
+        'deadcenter_support_reference' => 'evt-fee-paid',
+        'deadcenter_support_amount_cents' => 50000,
+        'platform_fee_paid_at' => now(),
+    ]);
+
+    $draft = app(DuplicateEvent::class)($event, $organiser);
+
+    expect($draft->deadcenter_support)->toBeTrue()
+        ->and($draft->deadcenter_support_paid_at)->toBeNull()
+        ->and($draft->deadcenter_support_reference)->toBeNull()
+        ->and($draft->deadcenter_support_amount_cents)->toBeNull()
+        ->and($draft->platform_fee_paid_at)->toBeNull();
+});
+
 it('keeps the duplicate off the public upcoming scope until approval', function (): void {
     $host = Organisation::factory()->clubPlan()->create();
     $organiser = User::factory()->create();

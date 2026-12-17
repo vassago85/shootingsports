@@ -61,6 +61,12 @@ class EventObserver
 
     public function saving(Event $event): void
     {
+        // Payment is the record that support was bought. Turning the
+        // opt-in off after that would hide a paid line.
+        if ($event->hasDeadcenterSupportPaid() && ! $event->deadcenter_support) {
+            $event->deadcenter_support = true;
+        }
+
         if (! $event->isDirty(['entry_collection', 'accepts_platform_entries', 'accepts_team_entries'])) {
             return;
         }

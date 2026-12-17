@@ -58,10 +58,10 @@
       <td class="yes">Yes</td>
     </tr>
     <tr>
-      <th scope="row">DeadCenter offline scoring</th>
+      <th scope="row">DeadCenter admin &amp; support</th>
       <td class="no">No</td>
-      <td class="partial">Supported formats</td>
-      <td class="partial">Supported formats</td>
+      <td class="partial">Optional {{ \App\Support\PresentationPricing::formatRandWhole(\App\Support\PresentationPricing::deadcenterSupportRand()) }} / event</td>
+      <td class="partial">Optional {{ \App\Support\PresentationPricing::formatRandWhole(\App\Support\PresentationPricing::deadcenterSupportRand()) }} / event</td>
     </tr>
     <tr>
       <th scope="row">Results CSV upload and director-confirmed log</th>

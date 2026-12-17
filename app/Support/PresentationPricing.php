@@ -48,6 +48,18 @@ class PresentationPricing
         return (int) round(self::eventUnlockCents() / 100);
     }
 
+    /** Optional DeadCenter admin and support line, in cents. */
+    public static function deadcenterSupportCents(): int
+    {
+        return (int) config('platform-fees.pricing.deadcenter_support.amount_cents', 50000);
+    }
+
+    /** Optional DeadCenter admin and support line, in whole rand (R500). */
+    public static function deadcenterSupportRand(): int
+    {
+        return (int) round(self::deadcenterSupportCents() / 100);
+    }
+
     /** Paystack local-card percentage portion, excluding VAT. */
     public static function paystackFeePercent(): float
     {

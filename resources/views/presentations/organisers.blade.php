@@ -55,7 +55,7 @@
   @include('presentations.partials.looks')
 
   {{-- 4. Event unlock pitch. --------------------------------- --}}
-  <section class="slide" data-notes="This is the pitch for the once-off. Name what R1 000 actually opens, no more. Paystack entries, on-site registration, DeadCenter for supported disciplines, direct settlements. Shooter entry fees are separate.">
+  <section class="slide" data-notes="This is the pitch for the once-off. Name what R1 000 actually opens, no more. Paystack entries, on-site registration, team entries, direct settlements. DeadCenter admin and support is a separate optional line, not part of this unlock. Shooter entry fees are separate.">
     <p class="eyebrow">The once-off event unlock</p>
     <h2>Unlock more when you need it.</h2>
     <p class="lede">Switch on integrated event management for a single event — without taking a club subscription.</p>
@@ -63,7 +63,7 @@
       <article class="card"><x-ss-icon name="credit-card" /><h3>Paystack entries</h3><p>Shooters register and pay through the match page. Entry fees settle directly to you.</p></article>
       <article class="card"><x-ss-icon name="clipboard-check" /><h3>On the day</h3><p>On-site registration for walk-ups, without a monthly plan.</p></article>
       <article class="card"><x-ss-icon name="users" /><h3>Team entries</h3><p>Open team entries for this match when you want them.</p></article>
-      <article class="card"><x-ss-icon name="trophy" /><h3>Offline scoring</h3><p>DeadCenter offline scoring for supported event formats, syncing when you reconnect.</p></article>
+      <article class="card"><x-ss-icon name="trophy" /><h3>Scoring</h3><p>Score on paper at no extra charge, or add DeadCenter admin and support as its own line. That line is not part of this unlock.</p></article>
     </div>
     <div class="price">
       <b>R{{ \App\Support\PresentationPricing::eventUnlockRand() }}</b>
@@ -101,7 +101,7 @@
   </section>
 
   {{-- 7. Finish the event properly. -------------------------- --}}
-  <section class="slide" data-notes="Match day runs on the entries desk you have already seen. The thing that carries after the last shot is the record. Upload results, confirm attendance, every matched shooter lands on their /me/log. DeadCenter is the offline scoring option for supported formats.">
+  <section class="slide" data-notes="Match day runs on the entries desk you have already seen. The thing that carries after the last shot is the record. Upload results, confirm attendance, every matched shooter lands on their /me/log. DeadCenter admin and support is an optional line, not part of the once-off unlock.">
     <p class="eyebrow">Finish the event properly</p>
     <h2>The event doesn't end with the last shot.</h2>
     <p class="lede">Upload your results and confirm attendance so participants retain an accurate record of their involvement.</p>
@@ -110,10 +110,10 @@
       <article class="card"><x-ss-icon name="check-circle" /><h3>Director-confirmed</h3><p>Every matched shooter lands on their /me/log with your confirmation stamped on it.</p></article>
       <article class="card"><x-ss-icon name="clipboard-check" /><h3>Attendance without a score</h3><p>Shooters who did not finish on the sheet can still be ticked attended.</p></article>
       <article class="card"><x-ss-icon name="trophy" /><h3>Idempotent</h3><p>Re-upload the sheet to correct a row; no duplicates, no orphaned logs.</p></article>
-      <article class="card"><x-ss-icon name="chart-bar" /><h3>Offline scoring</h3><p>DeadCenter runs without a signal, syncing when you reconnect — for supported formats.</p></article>
+      <article class="card"><x-ss-icon name="chart-bar" /><h3>Offline scoring</h3><p>DeadCenter admin and support is an optional line. It runs without a signal and syncs when you reconnect, for supported formats.</p></article>
       <article class="card"><x-ss-icon name="arrow-right" /><h3>Carries forward</h3><p>Confirmed participation stays on the shooter's log and feeds dedicated-status exports where supported.</p></article>
     </div>
-    <p class="fine">DeadCenter integration covers the disciplines it formally supports. Verify the supported scoring formats before publicising it on a specific event.</p>
+    <p class="fine">DeadCenter admin and support is an optional line on the event. It is not included in the once-off unlock. It covers the disciplines DeadCenter formally supports.</p>
   </section>
 
   {{-- 8. Payments + settlement. ------------------------------ --}}

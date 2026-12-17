@@ -14,7 +14,9 @@ use App\Filament\Support\EventDisciplineSelect;
 use App\Filament\Support\EventFlagSelect;
 use App\Filament\Support\EventPartnerSelect;
 use App\Filament\Support\EventVenueRepeater;
+use App\Models\Event;
 use App\Models\Venue;
+use App\Support\PresentationPricing;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -232,6 +234,24 @@ class EventForm
                 ->maxLength(500)
                 ->columnSpanFull()
                 ->helperText('Optional. Shown to shooters once they have registered and paid. Keeps the chat for match comms separate from the public WhatsApp link in the Extras tab.'),
+            Toggle::make('deadcenter_support')
+                ->label('DeadCenter admin & support')
+                ->inline(false)
+                ->default(false)
+                ->columnSpanFull()
+                ->disabled(fn (?Event $record): bool => $record?->hasDeadcenterSupportPaid() ?? false)
+                ->helperText(function (?Event $record): string {
+                    $line = (string) config('platform-fees.pricing.deadcenter_support.line');
+                    $amount = PresentationPricing::formatRandWhole(
+                        ((int) config('platform-fees.pricing.deadcenter_support.amount_cents')) / 100,
+                    );
+
+                    if ($record?->hasDeadcenterSupportPaid()) {
+                        return 'Paid for this event. '.$line.' — '.$amount.'.';
+                    }
+
+                    return 'Optional. Leave this off to score on paper. When it is on, the organiser checkout adds a separate line: '.$line.' — '.$amount.'.';
+                }),
             TextInput::make('entry_url')
                 ->label('External entry URL')
                 ->url()

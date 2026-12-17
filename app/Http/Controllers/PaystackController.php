@@ -116,11 +116,12 @@ class PaystackController extends Controller
 
         if ($this->isEventPlatformFeePayment($verified)) {
             $event = app(EventPlatformFeeApplier::class)->applyFromCharge($verified);
-            $target = $event instanceof Event
-                ? $event->publicUrl()
-                : '/';
 
-            return redirect($target)->with('status', 'Once-off event fee received. On-site registration is open for this match, and DeadCenter offline scoring is included for match day.');
+            if (! $event instanceof Event) {
+                return redirect('/')->with('status', 'We could not match that payment to an event. If your card was charged, contact us with the reference.');
+            }
+
+            return redirect($event->publicUrl())->with('status', $this->eventFeeReceivedMessage($verified));
         }
 
         $user = $this->resolveUserFromVerified($verified);
@@ -296,6 +297,36 @@ class PaystackController extends Controller
     private function isEventPlatformFeePayment(array $data): bool
     {
         return $this->metadataPurposeIs($data, 'event_platform_fee');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function eventFeeReceivedMessage(array $data): string
+    {
+        $codes = [];
+        $lines = data_get($data, 'metadata.lines');
+
+        if (is_array($lines)) {
+            foreach ($lines as $line) {
+                if (is_array($line) && is_string($line['code'] ?? null)) {
+                    $codes[] = $line['code'];
+                }
+            }
+        }
+
+        $unlock = in_array('once_off_event', $codes, true);
+        $deadcenter = in_array('deadcenter_support', $codes, true);
+
+        if ($unlock && $deadcenter) {
+            return 'Once-off event fee and DeadCenter admin & support received. On-site registration is open for this match.';
+        }
+
+        if ($deadcenter) {
+            return 'DeadCenter admin & support received for this match.';
+        }
+
+        return 'Once-off event fee received. On-site registration is open for this match.';
     }
 
     /**

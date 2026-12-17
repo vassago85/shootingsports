@@ -9,6 +9,7 @@ use App\Filament\Concerns\SyncsEventVenues;
 use App\Filament\Desk\Resources\Events\EventResource;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\Paystack\EventOrganiserFeeQuote;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
@@ -123,7 +124,26 @@ class EditEvent extends EditRecord
     private function payPlatformFeeAction(): Action
     {
         return Action::make('payPlatformFee')
-            ->label('Pay once-off event fee')
+            ->label(function (): string {
+                $event = $this->getRecord();
+
+                if (! $event instanceof Event) {
+                    return 'Pay event fee';
+                }
+
+                $quote = EventOrganiserFeeQuote::for($event);
+                $codes = array_map(fn ($line): string => $line->code, $quote->lines);
+
+                if ($codes === ['deadcenter_support']) {
+                    return 'Pay DeadCenter support';
+                }
+
+                if ($codes === ['once_off_event']) {
+                    return 'Pay once-off event fee';
+                }
+
+                return 'Pay event fees';
+            })
             ->icon('heroicon-o-currency-dollar')
             ->color('primary')
             ->visible(function (): bool {
@@ -137,17 +157,7 @@ class EditEvent extends EditRecord
                     return false;
                 }
 
-                if ($event->hasPlatformFeePaid()) {
-                    return false;
-                }
-
-                // Clubs on the recurring subscription do not need the
-                // once-off; hide the button so the desk stays quiet.
-                if ((bool) $event->hostOrganisation?->allowsClubFeature('on_site_entries')) {
-                    return false;
-                }
-
-                return true;
+                return EventOrganiserFeeQuote::for($event)->lines !== [];
             })
             ->url(function (): string {
                 return route('event-platform-fee.show', $this->getRecord());

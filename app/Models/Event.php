@@ -43,6 +43,7 @@ use Illuminate\Support\Facades\Storage;
     'source', 'last_verified_at', 'import_notes', 'needs_review',
     'last_material_change_at',
     'platform_fee_paid_at', 'platform_fee_reference', 'platform_fee_amount_cents',
+    'deadcenter_support', 'deadcenter_support_paid_at', 'deadcenter_support_reference', 'deadcenter_support_amount_cents',
 ])]
 class Event extends Model
 {
@@ -80,6 +81,9 @@ class Event extends Model
             'match_alerts_sent_at' => 'immutable_datetime',
             'platform_fee_paid_at' => 'immutable_datetime',
             'platform_fee_amount_cents' => 'integer',
+            'deadcenter_support' => 'boolean',
+            'deadcenter_support_paid_at' => 'immutable_datetime',
+            'deadcenter_support_amount_cents' => 'integer',
         ];
     }
 
@@ -172,6 +176,11 @@ class Event extends Model
     public function hasPlatformFeePaid(): bool
     {
         return $this->platform_fee_paid_at !== null;
+    }
+
+    public function hasDeadcenterSupportPaid(): bool
+    {
+        return $this->deadcenter_support_paid_at !== null;
     }
 
     /**

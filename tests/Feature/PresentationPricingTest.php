@@ -16,6 +16,13 @@ it('reads the event unlock price from config', function () {
         ->and(PresentationPricing::eventUnlockRand())->toBe(1000);
 });
 
+it('reads the DeadCenter support price from config', function () {
+    config()->set('platform-fees.pricing.deadcenter_support.amount_cents', 50000);
+
+    expect(PresentationPricing::deadcenterSupportCents())->toBe(50000)
+        ->and(PresentationPricing::deadcenterSupportRand())->toBe(500);
+});
+
 it('computes the Paystack local-card fee with the published formula', function () {
     // Float math is not strictly exact for rand-cents at the edges;
     // the integer-cents implementation keeps us inside a one-cent

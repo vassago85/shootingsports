@@ -135,16 +135,16 @@
   </section>
 
   {{-- 8. Match day. ------------------------------------------ --}}
-  <section class="slide" data-notes="Match day is the moment the admin needs to disappear. On-site registration, attendance confirmation in one click, and DeadCenter for supported disciplines. Do not imply DeadCenter supports every sport — qualify.">
+  <section class="slide" data-notes="Match day is the moment the admin needs to disappear. On-site registration, attendance confirmation in one click. DeadCenter admin and support is optional per event, not part of the subscription. Do not imply DeadCenter supports every sport — qualify.">
     <p class="eyebrow">Match day</p>
     <h2>Focus on running the event.</h2>
     <p class="lede">Give your match directors access to the information they need before, during and after a match.</p>
     <div class="grid cards-6">
       <article class="card"><x-ss-icon name="cursor-arrow-ripple" /><h3>On-site entries</h3><p>Take registrations on the day without leaving the Desk.</p></article>
       <article class="card"><x-ss-icon name="check-circle" /><h3>Attendance</h3><p>Confirm a shooter attended with one click; bulk-confirm a whole squad.</p></article>
-      <article class="card"><x-ss-icon name="chart-bar" /><h3>Offline scoring</h3><p>DeadCenter offline scoring for supported event formats, with sync back when you reconnect.</p></article>
+      <article class="card"><x-ss-icon name="chart-bar" /><h3>Offline scoring</h3><p>DeadCenter admin and support is optional on each event, for the formats it covers, with sync back when you reconnect.</p></article>
     </div>
-    <p class="fine">DeadCenter integration covers the disciplines it formally supports. Scoring for other formats remains your club's existing process.</p>
+    <p class="fine">DeadCenter admin and support is optional on each event and is charged separately. Paper scoring does not use it. It covers the disciplines DeadCenter formally supports.</p>
   </section>
 
   {{-- 9. Results + log sync. --------------------------------- --}}
