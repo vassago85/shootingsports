@@ -221,18 +221,18 @@
       </article>
       <article class="card">
         <h3>What we need</h3>
-        <p>NRL22's bank details, plus the SA ID or CIPC number of the organisation on the account.</p>
+        <p>A bank confirmation letter for NRL22's account, the organisation's CIPC number (or the signatory's SA ID), and the bank details.</p>
       </article>
       <article class="card">
-        <h3>Name must match</h3>
-        <p>Paystack confirms the account name matches at the bank before anything is paid out.</p>
+        <h3>Held, then deleted</h3>
+        <p>The documents sit on file only until the payout account is confirmed with Paystack. Once confirmed, they are deleted — the account number and ID stay encrypted; the letter and the ID copy do not.</p>
       </article>
       <article class="card">
         <h3>Then it is live</h3>
-        <p>Staff mark the account Active. From then on, members can join and renew online.</p>
+        <p>Paystack confirms the account name at the bank, staff mark it Active, and members can join and renew online.</p>
       </article>
     </div>
-    <p class="fine">Payouts are processed by Paystack on their standard South Africa cycle. Each Match Director's subaccount is a separate, parallel setup — one activation per payout bank account.</p>
+    <p class="fine">Payouts are processed by Paystack on their standard South Africa cycle. Each Match Director's subaccount is a separate, parallel setup — one activation per payout bank account, same document-and-delete policy.</p>
   </section>
 
   {{-- 10. Who does what. ------------------------------------- --}}

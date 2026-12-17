@@ -245,15 +245,15 @@
       </article>
       <article class="card">
         <h3>What we need</h3>
-        <p>The Match Director's bank details, plus an SA ID or CIPC number for the organisation on the account.</p>
+        <p>Your bank confirmation letter, your SA ID (or the organisation's CIPC number), and your bank details.</p>
       </article>
       <article class="card">
-        <h3>Name must match</h3>
-        <p>Paystack confirms the account name matches at the bank before anything is paid out.</p>
+        <h3>Held, then deleted</h3>
+        <p>The documents sit on file only until the payout account is confirmed with Paystack. Once confirmed, they are deleted — the account number and ID stay encrypted; the letter and the ID copy do not.</p>
       </article>
       <article class="card">
         <h3>Then it is live</h3>
-        <p>Staff mark the account Active. From then on, shooters can pay for your matches online.</p>
+        <p>Paystack confirms the account name at the bank, staff mark it Active, and from that point shooters can pay for your matches online.</p>
       </article>
     </div>
     <p class="fine">Payouts are processed by Paystack on their standard South Africa cycle. Settlement timing is subject to Paystack's current terms and your bank's processing.</p>
