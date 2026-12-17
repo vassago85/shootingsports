@@ -16,6 +16,9 @@ beforeEach(function (): void {
     RateLimiter::clear('coming-soon-interest:127.0.0.1');
     config()->set('services.turnstile.site_key', null);
     config()->set('services.turnstile.secret_key', null);
+    // Pin off so a local COMING_SOON_EXPOSE_PUBLIC=true cannot leak into
+    // gate-ON cases that assert public routes redirect to /coming-soon.
+    config()->set('coming-soon.expose_public', false);
 });
 
 function interestPayload(array $overrides = []): array

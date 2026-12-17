@@ -17,6 +17,9 @@ use Livewire\Livewire;
 
 beforeEach(function (): void {
     $this->withoutVite();
+    // Pin off so a local COMING_SOON_EXPOSE_PUBLIC=true cannot leak into
+    // gate-ON cases that assert public routes redirect to /coming-soon.
+    config()->set('coming-soon.expose_public', false);
 });
 
 // ---- Gate OFF: baseline is untouched --------------------------------
