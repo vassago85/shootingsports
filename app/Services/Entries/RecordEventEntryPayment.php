@@ -64,7 +64,7 @@ final class RecordEventEntryPayment
             return;
         }
 
-        $event->loadMissing('hostOrganisation.payoutAccount');
+        $event->loadMissing(['hostOrganisation.payoutAccount', 'hostOrganisation.parent']);
         $organisation = $event->hostOrganisation;
 
         if ($organisation === null) {
@@ -86,9 +86,20 @@ final class RecordEventEntryPayment
         // Paystack reports its own processing fee on the verified
         // payload. In a split-at-source charge the subaccount bears
         // the fee, so the club share is gross minus fee minus the
-        // platform's `transaction_charge` (which we hard-code to 0).
+        // ShootingSports transaction_charge. The metadata carries
+        // the fee we sent at initialise time; if it is missing (older
+        // transactions, webhook replays) we fall back to the host
+        // organisation's current setting.
         $paystackFeeCents = (int) ($verified['fees'] ?? 0);
-        $transactionChargeCents = 0;
+        $transactionChargeCents = (int) (
+            data_get($verified, 'metadata.platform_fee_cents')
+            ?? $organisation->effectiveEntryPlatformFeeCents()
+        );
+
+        if ($transactionChargeCents < 0 || $transactionChargeCents >= $grossCents) {
+            $transactionChargeCents = 0;
+        }
+
         $clubShareCents = max(0, $grossCents - $transactionChargeCents - $paystackFeeCents);
 
         Payment::query()->updateOrCreate(

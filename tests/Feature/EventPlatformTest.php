@@ -148,6 +148,58 @@ it('starts a split paystack charge when the host has an approved subaccount', fu
     });
 });
 
+it('charges the per-organisation platform fee as the Paystack transaction_charge', function () {
+    config(['services.paystack.secret_key' => 'sk_test_dummy']);
+
+    Http::fake([
+        'https://api.paystack.co/transaction/initialize' => Http::response([
+            'status' => true,
+            'data' => [
+                'authorization_url' => 'https://checkout.paystack.com/nlr22',
+                'access_code' => 'nlr22',
+                'reference' => 'ignored',
+            ],
+        ]),
+    ]);
+
+    // NLR22 as the parent sets the R10 fee; the Match Director's
+    // organisation inherits it through parent_id, which is the setup
+    // the NLR22 Match Director deck promises.
+    $nlr22 = Organisation::factory()->clubPlan()->create([
+        'entry_platform_fee_cents' => 1000,
+    ]);
+    $matchDirector = Organisation::factory()->clubPlan()->create([
+        'parent_id' => $nlr22->id,
+    ]);
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $matchDirector->id,
+        'paystack_subaccount_code' => 'ACCT_nlr22md',
+    ]);
+
+    $event = Event::factory()->create([
+        'host_organisation_id' => $matchDirector->id,
+        'status' => EventStatus::EntriesOpen,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'entry_fee_cents' => 35000,
+    ]);
+    $shooter = User::factory()->create();
+
+    Livewire::actingAs($shooter)->test(EnterEvent::class, ['event' => $event])
+        ->call('enter')
+        ->assertRedirect('https://checkout.paystack.com/nlr22');
+
+    Http::assertSent(function ($request): bool {
+        $body = $request->data();
+
+        return $request->url() === 'https://api.paystack.co/transaction/initialize'
+            && ($body['subaccount'] ?? null) === 'ACCT_nlr22md'
+            && ($body['transaction_charge'] ?? null) === 1000
+            && ($body['bearer'] ?? null) === 'subaccount'
+            && ($body['metadata']['platform_fee_cents'] ?? null) === 1000;
+    });
+});
+
 it('refuses to charge a shooter when the host has no approved subaccount', function () {
     config(['services.paystack.secret_key' => 'sk_test_dummy']);
 

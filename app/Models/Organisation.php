@@ -40,6 +40,7 @@ use Illuminate\Support\Facades\Storage;
     'membership_year_end_month', 'membership_year_end_day',
     'renewal_reminder_days', 'membership_online_payments', 'membership_eft_instructions',
     'membership_custom_fields',
+    'entry_platform_fee_cents',
     'status',
     'verification_state', 'last_verified_at', 'verification_token',
     'claimed_by', 'source', 'trusted',
@@ -67,6 +68,7 @@ class Organisation extends Model
             'renewal_reminder_days' => 'array',
             'membership_online_payments' => 'boolean',
             'membership_custom_fields' => 'array',
+            'entry_platform_fee_cents' => 'integer',
             'status' => ListingStatus::class,
             'plan' => ClubPlan::class,
             'plan_expires_at' => 'datetime',
@@ -161,6 +163,30 @@ class Organisation extends Model
     public function acceptsOnlineMatchPayments(): bool
     {
         return (bool) $this->payoutAccount?->acceptsOnlinePayments();
+    }
+
+    /**
+     * Platform fee per paid match entry at this organisation, in cents.
+     *
+     * Returns this organisation's own value, falling back to the parent
+     * organisation's value (one hop) so an umbrella body like NLR22 can
+     * set the fee once and every child Match Director inherits it.
+     * Null anywhere in the chain means the default — zero — which is
+     * what the public clubs and organisers decks still promise.
+     */
+    public function effectiveEntryPlatformFeeCents(): int
+    {
+        if ($this->entry_platform_fee_cents !== null) {
+            return (int) $this->entry_platform_fee_cents;
+        }
+
+        if ($this->parent_id === null) {
+            return 0;
+        }
+
+        $this->loadMissing('parent');
+
+        return (int) ($this->parent?->entry_platform_fee_cents ?? 0);
     }
 
     public function amountOwedToPlatformCents(): int

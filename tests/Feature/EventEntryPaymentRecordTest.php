@@ -65,6 +65,55 @@ it('writes an auditable payment row with a zero platform cut and the organiser b
         ->and($payment->status)->toBe(PaymentStatus::Paid);
 });
 
+it('records the ShootingSports transaction_charge from the verified metadata', function () {
+    // Mirrors the NLR22 Match Director arrangement: R10 to the
+    // platform comes off the gross before the subaccount is paid out,
+    // and the auditable Payment row reflects that split.
+    $nlr22 = Organisation::factory()->clubPlan()->create([
+        'entry_platform_fee_cents' => 1000,
+    ]);
+    $matchDirector = Organisation::factory()->clubPlan()->create([
+        'parent_id' => $nlr22->id,
+    ]);
+    OrganisationPayoutAccount::factory()->active()->create([
+        'organisation_id' => $matchDirector->id,
+        'paystack_subaccount_code' => 'ACCT_nlr22audit',
+    ]);
+
+    $event = Event::factory()->create([
+        'host_organisation_id' => $matchDirector->id,
+        'entry_fee_cents' => 30000,
+    ]);
+    $shooter = User::factory()->create();
+
+    $entry = EventEntry::query()->create([
+        'event_id' => $event->id,
+        'user_id' => $shooter->id,
+        'status' => EntryStatus::PendingPayment,
+        'payment_status' => EntryPaymentStatus::Pending,
+        'amount_cents' => 30000,
+        'payment_reference' => 'entry-nlr22-1',
+    ]);
+
+    app(RecordEventEntryPayment::class)->markPaid([
+        'reference' => 'entry-nlr22-1',
+        'status' => 'success',
+        'amount' => 30000,
+        'fees' => 1116,
+        'currency' => 'ZAR',
+        'id' => 999010,
+        'metadata' => ['platform_fee_cents' => 1000],
+    ]);
+
+    $payment = Payment::query()->where('reference', 'entry-nlr22-1')->first();
+
+    expect($entry->fresh()->payment_status)->toBe(EntryPaymentStatus::Paid)
+        ->and($payment->gross_amount_cents)->toBe(30000)
+        ->and($payment->transaction_charge_cents)->toBe(1000)
+        ->and($payment->paystack_fee_cents)->toBe(1116)
+        ->and($payment->club_share_cents)->toBe(27884);
+});
+
 it('is idempotent across a webhook replay for the same reference', function () {
     $club = Organisation::factory()->clubPlan()->create();
     OrganisationPayoutAccount::factory()->active()->create([

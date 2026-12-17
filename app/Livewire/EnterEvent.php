@@ -126,7 +126,7 @@ class EnterEvent extends Component
         // Fail closed if the host club has no approved Paystack
         // subaccount so no money lands in the platform account by
         // accident.
-        $event->loadMissing('hostOrganisation.payoutAccount');
+        $event->loadMissing(['hostOrganisation.payoutAccount', 'hostOrganisation.parent']);
         $organisation = $event->hostOrganisation;
         $payoutAccount = $organisation?->payoutAccount;
         $subaccountCode = $payoutAccount?->paystack_subaccount_code;
@@ -135,6 +135,17 @@ class EnterEvent extends Component
             $this->addError('division', 'The organiser has not finished setting up online payments. Pay the club directly or come back later.');
 
             return null;
+        }
+
+        // Per-organisation ShootingSports fee on each paid entry.
+        // Zero for every public-deck club (the 0% commission promise);
+        // NLR22's umbrella sets R10 and every Match Director under it
+        // inherits that through the parent link. Clamp below the gross
+        // so Paystack never rejects a transaction_charge >= amount.
+        $platformFeeCents = $organisation->effectiveEntryPlatformFeeCents();
+
+        if ($platformFeeCents >= $amount) {
+            $platformFeeCents = 0;
         }
 
         $reference = 'entry-'.$event->id.'-'.$user->id.'-'.Str::lower(Str::random(8));
@@ -151,14 +162,16 @@ class EnterEvent extends Component
             ],
         );
 
-        // Split the full amount to the organiser. The platform cut is
-        // zero — Paystack still takes its own processing fee off the
-        // top, borne by the subaccount (the organiser).
+        // Paystack splits at source: the subaccount bears its own
+        // processing fee, and ShootingSports' per-entry fee (zero
+        // for a public-deck club, R10 for an NLR22 match) comes off
+        // the top as the transaction_charge before the Match Director
+        // is paid out.
         $init = $paystack->initializeSplitTransaction(
             email: $user->email,
             amountCents: $amount,
             subaccountCode: (string) $subaccountCode,
-            transactionChargeCents: 0,
+            transactionChargeCents: $platformFeeCents,
             bearer: PaystackFeeBearer::Subaccount->value,
             callbackUrl: route('paystack.callback'),
             reference: $reference,
@@ -167,6 +180,7 @@ class EnterEvent extends Component
                 'event_id' => $event->id,
                 'user_id' => $user->id,
                 'organisation_id' => $organisation->id,
+                'platform_fee_cents' => $platformFeeCents,
             ],
         );
 
