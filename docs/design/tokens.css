@@ -1,0 +1,30 @@
+/* ShootingSports design tokens. One source for colours, type and shape. */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --ss-brand: #0e3328;        /* header, hero, dark bands */
+  --ss-brand-deep: #0b2920;   /* footer */
+  --ss-bg: #f3f4f1;           /* page background */
+  --ss-surface: #ffffff;      /* cards */
+  --ss-ink: #17211d;          /* body text */
+  --ss-muted: #4d5c55;        /* secondary text */
+  --ss-border: #dde1db;
+  --ss-divider: #eceee9;
+  --ss-tint: #e7efe9;         /* tags, soft callouts, photo slots use #dfe7e2 */
+  --ss-accent: #e8b04a;       /* primary buttons only */
+  --ss-on-accent: #14201b;
+  --ss-on-brand: #ffffff;
+  --ss-on-brand-2: #d6e6df;
+  --ss-on-brand-3: #9fbfb2;
+
+  --ss-font-head: 'Barlow Condensed', system-ui, sans-serif;
+  --ss-font-body: Inter, system-ui, sans-serif;
+
+  --ss-radius-card: 8px;
+  --ss-radius-control: 6px;
+  --ss-radius-tag: 4px;
+  --ss-radius-pill: 999px;
+  --ss-touch: 44px;
+  --ss-max: 1200px;
+  --ss-gutter: 24px;
+}

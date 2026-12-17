@@ -23,8 +23,7 @@ it('asks which division on the home page and links the month calendar', function
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     expect($html)
-        ->toContain('What are you interested in?')
-        ->toContain('Find your')
+        ->toContain('Pick a discipline')
         ->toContain('href="'.route('divisions.show', 'handgun').'"')
         ->toContain('images/divisions/handgun.jpg')
         ->toContain('images/divisions/bolt-action-rifle.jpg')
@@ -34,7 +33,7 @@ it('asks which division on the home page and links the month calendar', function
         ->toContain('href="'.route('divisions.show', 'bolt-action-rifle').'"')
         ->toContain('href="'.route('divisions.show', 'self-loading-rifle').'"')
         ->toContain('href="'.route('divisions.show', 'shotgun').'"')
-        ->toContain('href="'.route('calendar.month').'"')
+        ->toContain('href="'.route('calendar').'"')
         ->not->toContain('page="home"')
         ->not->toContain('href="'.route('divisions.show', 'air-rifle').'"');
 });

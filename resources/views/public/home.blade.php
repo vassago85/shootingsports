@@ -1,189 +1,162 @@
 <x-layouts.public
-    title="Shooting Sports in South Africa"
-    description="Shooting sports in South Africa. Find your sport, your club and your event. Clubs, ranges and every match on one calendar."
+    title="South Africa's shooting calendar"
+    description="Matches, clubs and ranges from trap to PRS, in one place. Free to list, free to use."
     :branded="false"
 >
-    <main id="main">
-        <x-page-photo page="home" class="hero home-hero" style="padding:0">
-            <div class="hero-in">
+    <main id="main" class="ss-home">
+        <section class="ss-hero">
+            <div class="wrap ss-hero-grid">
                 <div>
-                    <p class="label">Shooting Sports</p>
-                    <h1>Find your <em>sport</em>.<br>Find your <em>club</em>.<br>Find your <em>event</em>.</h1>
-                    <p class="lede">Shooting events in South Africa. Every discipline, every province, one calendar.</p>
-                    <p class="hero-weekend">
-                        <a class="btn lime" href="{{ route('calendar', ['weekend' => 1]) }}">What's shooting this weekend?</a>
-                    </p>
-                    @if ($weekendDisciplines->isNotEmpty())
-                        <p class="hero-hubs">
-                            @foreach ($weekendDisciplines as $hub)
-                                <a href="{{ route('disciplines.show', $hub->slug) }}">{{ $hub->name }} matches</a>
+                    <h1>South Africa's shooting calendar</h1>
+                    <p class="ss-hero-lede">Matches, clubs and ranges from trap to PRS, in one place. Free to list, free to use.</p>
+                    <p class="ss-hero-jump"><a href="{{ route('calendar', ['weekend' => 1]) }}">This weekend</a></p>
+                    <form class="ss-search" method="get" action="{{ route('search') }}" role="search">
+                        <label class="ss-sr" for="home-q">Search</label>
+                        <input id="home-q" type="search" name="q" placeholder="Club, range, match or discipline" maxlength="120">
+                        <label class="ss-sr" for="home-prov">Province</label>
+                        <select id="home-prov" name="province">
+                            <option value="">All provinces</option>
+                            @foreach (\App\Enums\Province::cases() as $province)
+                                <option value="{{ $province->value }}">{{ $province->getLabel() }}</option>
                             @endforeach
-                        </p>
-                    @endif
+                        </select>
+                        <button class="btn lime" type="submit">Search</button>
+                    </form>
                 </div>
-                <div class="hero-rail">
-                    <div class="rail-head">
-                        <h2>{{ $railLabel }}</h2>
-                        <a class="label" href="{{ route('calendar') }}">Full calendar</a>
-                    </div>
-                    @forelse ($rail as $event)
-                        <a class="rail-item" href="{{ route('events.show', $event->slug) }}">
-                            <div class="rail-date">
-                                <span class="mo">{{ \App\Support\EventDate::monthWithYear($event->starts_at, $event->ends_at) }}</span>
-                                <b>{{ \App\Support\EventDate::dayOfMonth($event->starts_at, $event->ends_at) }}</b>
-                            </div>
-                            <div class="rail-body">
-                                <div class="t">{{ $event->title }}</div>
-                                @php
-                                    $railMeta = collect([
-                                        $event->listedLocation(),
-                                        $event->primaryDiscipline()?->name ?? $event->disciplines->first()?->name,
-                                    ])->filter();
-                                @endphp
-                                @if ($railMeta->isNotEmpty())
-                                    <div class="m">{{ $railMeta->implode(' · ') }}</div>
-                                @endif
-                            </div>
-                        </a>
-                    @empty
-                        <p class="empty">No upcoming matches listed yet.</p>
-                    @endforelse
-                </div>
-            </div>
-        </x-page-photo>
-
-        <div class="strip home-stats">
-            <div class="strip-in">
-                {{-- Same published club, association and series scope as /clubs. --}}
-                <div><span>Matches</span><b>{{ $stats['matches'] }}</b></div>
-                <div><span>Ranges</span><b>{{ $stats['ranges'] }}</b></div>
-                <div><span>Disciplines</span><b>{{ $stats['disciplines'] }}</b></div>
-                <div><span>Clubs</span><b>{{ $stats['directory'] }}</b></div>
-            </div>
-        </div>
-
-        <section class="block home-follow">
-            <div class="wrap">
-                <div class="sec-head">
-                    <h2>Find a club or range</h2>
-                </div>
-                @php
-                    $clubsPhoto = \App\Support\PageHeroes::url('clubs');
-                    $rangesPhoto = \App\Support\PageHeroes::url('ranges');
-                @endphp
-                <div class="home-choices">
-                    <a @class(['has-photo' => filled($clubsPhoto)]) href="{{ route('clubs.index') }}" @if (filled($clubsPhoto)) style="--hero-image: url('{{ $clubsPhoto }}')" @endif>
-                        <span class="label">Clubs and series</span>
-                        <strong>Find people shooting the same sports.</strong>
-                    </a>
-                    <a @class(['has-photo' => filled($rangesPhoto)]) href="{{ route('ranges.index') }}" @if (filled($rangesPhoto)) style="--hero-image: url('{{ $rangesPhoto }}')" @endif>
-                        <span class="label">Ranges</span>
-                        <strong>Find a range near you.</strong>
-                    </a>
-                </div>
+                <p class="ss-stats">
+                    {{ $stats['matches'] }} matches, {{ $stats['ranges'] }} ranges and {{ $stats['directory'] }} clubs listed across {{ $stats['disciplines'] }} disciplines.
+                    <span>Counts as of {{ now()->timezone('Africa/Johannesburg')->format('j F Y') }}</span>
+                </p>
             </div>
         </section>
 
-        <section class="block home-divisions" id="divisions" style="padding-top:36px">
-            <div class="wrap">
-                <div class="home-headrow">
-                    <div class="sec-head">
-                        <p class="label">Start here</p>
-                        <h2>What are you interested in?</h2>
-                        <p><a href="{{ route('find') }}">Not sure? Find your discipline</a></p>
-                    </div>
-                    <a href="{{ route('disciplines.index') }}">Explore all sports</a>
-                </div>
-                <div class="division-choices">
-                    @foreach (\App\Enums\Division::publicCases() as $division)
-                        <a @class(['division-choice', 'has-photo' => filled($division->cardPhoto())]) href="{{ route('divisions.show', $division->value) }}" @if (filled($division->cardPhoto())) style="--hero-image: url('{{ \App\Support\VersionedAsset::url($division->cardPhoto()) }}')" @endif>
-                            @if (\App\Support\IllustrativePhotos::isPublicFile($division->cardPhoto()))
-                                <x-photo-note class="is-top" />
+        <div class="wrap ss-home-body">
+            @php
+                $weekendNote = null;
+                if ($rail->isNotEmpty()) {
+                    $from = $rail->min('starts_at')?->timezone('Africa/Johannesburg');
+                    $to = $rail->max('starts_at')?->timezone('Africa/Johannesburg');
+                    if ($from && $to) {
+                        $weekendNote = $from->isSameDay($to)
+                            ? $from->format('j F')
+                            : ($from->format('F') === $to->format('F')
+                                ? $from->format('j').' to '.$to->format('j F')
+                                : $from->format('j F').' to '.$to->format('j F'));
+                    }
+                }
+            @endphp
+            <div class="ss-home-split">
+                <section>
+                    <x-section-heading>
+                        {{ $railLabel }}
+                        <x-slot:aside>
+                            @if ($weekendNote)
+                                <a href="{{ route('calendar', ['weekend' => 1]) }}">{{ $weekendNote }}</a>
                             @endif
-                            <span class="kicker">Division</span>
-                            <span class="nm">{{ $division->getLabel() }}</span>
-                            <span class="go">Open {{ strtolower($division->getLabel()) }}</span>
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-        </section>
+                        </x-slot:aside>
+                    </x-section-heading>
+                    <div class="ss-card ss-event-list">
+                        @forelse ($rail as $event)
+                            <x-event-row :event="$event" />
+                        @empty
+                            <p class="ss-empty">No upcoming matches listed yet.</p>
+                        @endforelse
+                    </div>
+                </section>
 
-        @if ($articles->isNotEmpty())
-            <section class="block" id="activity">
-                <div class="wrap">
-                    <div class="home-headrow">
-                        <div class="sec-head">
-                            <p class="label">Activity</p>
-                            <h2>From the range</h2>
+                <section>
+                    <x-section-heading>
+                        Next 30 days
+                        <x-slot:aside>
+                            <a href="{{ route('calendar') }}">Full calendar</a>
+                        </x-slot:aside>
+                    </x-section-heading>
+                    @if ($weekendDisciplines->isNotEmpty())
+                        <div class="ss-chips">
+                            <a class="is-on" href="{{ route('calendar') }}">All</a>
+                            @foreach ($weekendDisciplines as $hub)
+                                <a href="{{ route('disciplines.show', $hub->slug) }}">{{ $hub->name }}</a>
+                            @endforeach
                         </div>
-                        <a href="{{ route('feed') }}">All articles</a>
+                    @endif
+                    <div class="ss-card">
+                        <div class="ss-table-head"><span>Date</span><span>Match</span><span>Discipline</span><span>Where</span></div>
+                        @forelse ($upcoming as $event)
+                            <x-event-row :event="$event" layout="table" />
+                        @empty
+                            <p class="ss-empty">No upcoming matches are listed yet.</p>
+                        @endforelse
                     </div>
-                    @foreach ($articles as $article)
-                        <article>
-                            <h3>{{ $article->title }}</h3>
-                            @if ($article->excerpt)
-                                <p>{{ $article->excerpt }}</p>
+                </section>
+            </div>
+
+            <section>
+                <x-section-heading>
+                    Pick a discipline
+                    <x-slot:aside>
+                        <a href="{{ route('disciplines.index') }}">All {{ $stats['disciplines'] }} disciplines</a>
+                    </x-slot:aside>
+                </x-section-heading>
+                <div class="ss-discipline-grid">
+                    @foreach (\App\Enums\Division::publicCases() as $division)
+                        @php $photo = $division->cardPhoto(); @endphp
+                        <a @class(['ss-card', 'ss-discipline', 'has-photo' => filled($photo)]) href="{{ route('divisions.show', $division->value) }}" @if (filled($photo)) style="--hero-image: url('{{ \App\Support\VersionedAsset::url($photo) }}')" @endif>
+                            @if (filled($photo))
+                                <span class="ss-discipline-photo" role="img" aria-label="{{ $division->getLabel() }}"></span>
+                            @else
+                                <x-photo-slot :label="'Real match photo: '.strtolower($division->getLabel())" />
                             @endif
-                        </article>
+                            <span class="ss-discipline-copy">
+                                <strong>{{ $division->getLabel() }}</strong>
+                            </span>
+                        </a>
                     @endforeach
                 </div>
             </section>
-        @endif
 
-        @if ($upcoming->isNotEmpty())
-        <section class="block home-follow">
-            <div class="wrap">
-                <div class="home-headrow">
-                    <div class="sec-head">
-                        <p class="label">Next 30 days</p>
-                        <h2>Coming up</h2>
-                    </div>
-                    <a href="{{ route('calendar') }}">All shooting events</a>
+            <div class="ss-home-cards">
+                <a class="ss-card ss-link-card" href="{{ route('clubs.index') }}">
+                    <strong>Clubs and associations</strong>
+                    <p>{{ $stats['directory'] }} listed. Find people who shoot what you shoot.</p>
+                </a>
+                <a class="ss-card ss-link-card" href="{{ route('ranges.index') }}">
+                    <strong>Ranges</strong>
+                    <p>{{ $stats['ranges'] }} listed, with what each one caters for.</p>
+                </a>
+                <div class="ss-start">
+                    <strong>Starting out</strong>
+                    <p>Read how each sport works, find a club near you, then go and watch a match.</p>
+                    <a href="{{ route('find') }}">Which sport fits me</a>
                 </div>
-                <div class="dir-list">
-                    @forelse ($upcoming as $event)
-                        <a class="dir-match" href="{{ route('events.show', $event->slug) }}">
-                            <span class="dir-date">
-                                <b>{{ \App\Support\EventDate::dayOfMonth($event->starts_at, $event->ends_at) }}</b>
-                                <span>{{ \App\Support\EventDate::monthWithYear($event->starts_at, $event->ends_at) }}</span>
-                            </span>
-                            <span class="dir-main">
-                                <strong>{{ $event->title }}</strong>
-                                @php
-                                    $upcomingMeta = collect([
-                                        $event->listedLocation(),
-                                        ($event->primaryDiscipline() ?? $event->disciplines->first())?->name,
-                                    ])->filter();
-                                @endphp
-                                @if ($upcomingMeta->isNotEmpty())
-                                    <span>{{ $upcomingMeta->implode(' · ') }}</span>
+            </div>
+
+            @if ($articles->isNotEmpty())
+                <section>
+                    <x-section-heading>
+                        From the range
+                        <x-slot:aside>
+                            <a href="{{ route('feed') }}">All articles</a>
+                        </x-slot:aside>
+                    </x-section-heading>
+                    <div class="ss-card ss-articles">
+                        @foreach ($articles as $article)
+                            <article>
+                                <h3>{{ $article->title }}</h3>
+                                @if ($article->excerpt)
+                                    <p>{{ $article->excerpt }}</p>
                                 @endif
-                            </span>
-                            <span class="dir-chev" aria-hidden="true">›</span>
-                        </a>
-                    @empty
-                        <p class="empty">No upcoming matches are listed yet.</p>
-                    @endforelse
-                </div>
-            </div>
-        </section>
-        @endif
-
-        <section class="block home-follow">
-            <div class="wrap">
-                @php $sportsPhoto = \App\Support\PageHeroes::url('sports'); @endphp
-                <div @class(['dir-note', 'starter-note', 'has-photo' => filled($sportsPhoto)])>
-                    <div>
-                        <h2>New to shooting?</h2>
-                        <p>Not sure where to start? Learn about the different shooting disciplines and how to get involved.</p>
-                        <a class="btn dir-line" href="{{ route('disciplines.index') }}">Explore shooting sports</a>
+                            </article>
+                        @endforeach
                     </div>
-                    @if (filled($sportsPhoto))
-                        <div class="starter-photo" style="--hero-image: url('{{ $sportsPhoto }}')" role="img" aria-label=""></div>
-                    @endif
-                </div>
-            </div>
-        </section>
+                </section>
+            @endif
+
+            <x-cta-band
+                heading="Run a club or a match?"
+                line="List it here at no cost. Shooters can add it to their calendar and enter online."
+                :href="\App\Support\ListEventDestination::url(auth()->user())"
+                label="List an event"
+            />
+        </div>
     </main>
 </x-layouts.public>

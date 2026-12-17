@@ -62,10 +62,10 @@ it('homepage stat bar shows Matches Ranges Disciplines Clubs', function () {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     expect($html)
-        ->toContain('<span>Matches</span>')
-        ->toContain('<span>Ranges</span>')
-        ->toContain('<span>Disciplines</span>')
-        ->toContain('<span>Clubs</span>')
+        ->toContain('matches,')
+        ->toContain('ranges and')
+        ->toContain('disciplines.')
+        ->toContain('clubs listed')
         ->not->toContain('<span>Provinces</span>')
         ->not->toContain('<span>Upcoming matches</span>');
 });
@@ -82,7 +82,7 @@ it('home asks for a division instead of listing every sport', function () {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     expect($html)
-        ->toContain('What are you interested in?')
+        ->toContain('Pick a discipline')
         ->not->toContain('Show all')
         ->not->toContain('No matches listed yet');
 });

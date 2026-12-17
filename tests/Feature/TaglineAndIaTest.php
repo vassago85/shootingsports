@@ -31,18 +31,17 @@ function seedPopulatedIndustry(int $count = 5): void
 it('renders the new tagline on the home hero', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Find your', false)
-        ->assertSee('<em>sport</em>', false)
-        ->assertSee('<em>club</em>', false)
-        ->assertSee('<em>event</em>', false)
+        ->assertSee("South Africa's shooting calendar", false)
+        ->assertSee('Free to list, free to use.', false)
+        ->assertDontSee('Find your <em>sport</em>', false)
         ->assertDontSee('The national register of South African shooting sport. Clubs, ranges, suppliers');
 });
 
 it('emits the tagline as the default meta description', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('<title>Shooting Sports in South Africa</title>', false)
-        ->assertSee('name="description" content="Shooting sports in South Africa. Find your sport, your club and your event.', false);
+        ->assertSee('South Africa&#039;s shooting calendar', false)
+        ->assertSee('name="description" content="Matches, clubs and ranges from trap to PRS, in one place. Free to list, free to use."', false);
 });
 
 it('labels the disciplines nav link as Sports', function () {
@@ -77,7 +76,8 @@ it('labels the calendar nav link as Events and keeps Map off the primary nav', f
 it('offers This weekend shortcuts on the homepage', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('What\'s shooting this weekend?', false)
+        ->assertSee('This weekend', false)
+        ->assertDontSee('What\'s shooting this weekend?', false)
         ->assertSee(route('calendar', ['weekend' => 1]), false)
         ->assertDontSee('New shooter friendly', false);
 });
@@ -98,7 +98,8 @@ it('keeps the industry directory off the home page', function () {
         ->assertOk()
         ->assertDontSee('<h3>Industry</h3>', false)
         ->assertDontSee('See the industry →', false)
-        ->assertSee('What are you interested in?', false);
+        ->assertSee('Pick a discipline', false)
+        ->assertDontSee('What are you interested in?', false);
 });
 
 it('keeps Industry out of the home stats bar even when the directory is populated', function () {
@@ -110,7 +111,7 @@ it('keeps Industry out of the home stats bar even when the directory is populate
         ->assertOk()
         ->assertDontSee('<span>Industry</span>', false)
         ->assertDontSee('<span>Suppliers</span>', false)
-        ->assertSee('<span>Clubs</span>', false);
+        ->assertSee('clubs listed', false);
 });
 
 it('rebrands the /suppliers page as Industry', function () {

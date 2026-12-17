@@ -26,9 +26,9 @@ use Illuminate\Support\Facades\Route;
 it('renders the home page instead of the Laravel welcome screen', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('<title>Shooting Sports in South Africa</title>', false)
-        ->assertSee('Shooting events in South Africa')
-        ->assertSee('Find your')
+        ->assertSee('South Africa&#039;s shooting calendar', false)
+        ->assertSee('Matches, clubs and ranges from trap to PRS, in one place.')
+        ->assertSee('South Africa\'s shooting calendar')
         ->assertDontSee('Match finder')
         ->assertDontSee('Let’s get started');
 });
@@ -46,7 +46,7 @@ it('keeps the home rail to this weekend when that window still has matches', fun
     ]);
 
     $rail = str($this->get(route('home'))->assertOk()->getContent())
-        ->between('class="hero-rail"', 'class="strip home-stats"')
+        ->between('class="ss-home-split"', 'Next 30 days')
         ->toString();
 
     expect($rail)->toContain('This weekend')
@@ -69,7 +69,7 @@ it('shows next weekend on the home rail when this weekend is already over', func
     ]);
 
     $rail = str($this->get(route('home'))->assertOk()->getContent())
-        ->between('class="hero-rail"', 'class="strip home-stats"')
+        ->between('class="ss-home-split"', 'Next 30 days')
         ->toString();
 
     expect($rail)->toContain('Next weekend')

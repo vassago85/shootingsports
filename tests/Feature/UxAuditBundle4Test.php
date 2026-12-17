@@ -25,7 +25,7 @@ it('homepage hero is the photo landing without the reticle', function () {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     expect($html)->not->toContain('class="hero-reticle-wrap"')
-        ->and($html)->toContain('Find your');
+        ->and($html)->toContain("South Africa's shooting calendar");
 });
 
 it('the reticle animation is disabled for prefers-reduced-motion visitors', function () {

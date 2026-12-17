@@ -1,0 +1,581 @@
+﻿resources/views/auth\verify-email.blade.php:26:                <form method="POST" action="{{ route('verification.send') }}">
+resources/views/auth\verify-email.blade.php:31:                <form method="POST" action="{{ route('logout') }}" style="margin-top:14px">
+resources/views/errors\404.blade.php:25:                <form action="{{ route('calendar') }}" method="get" class="error-search" role="search">
+resources/views/errors\404.blade.php:43:                        <a href="{{ route('calendar') }}">
+resources/views/errors\404.blade.php:50:                        <a href="{{ route('disciplines.index') }}">
+resources/views/errors\404.blade.php:57:                        <a href="{{ route('clubs.index') }}">
+resources/views/errors\404.blade.php:64:                        <a href="{{ route('ranges.index') }}">
+resources/views/errors\404.blade.php:71:                        <a href="{{ route('claim') }}">
+resources/views/errors\404.blade.php:78:                        <a href="{{ route('contact') }}">
+resources/views/errors\500.blade.php:23:                    <a class="btn" href="{{ route('calendar') }}">Back to the calendar</a>
+resources/views/errors\500.blade.php:24:                    <a class="btn ghost" href="{{ route('home') }}" style="margin-left:8px">Home</a>
+resources/views/livewire\apply-for-membership.blade.php:5:        <p><a class="btn" href="{{ route('login') }}?redirect={{ urlencode(url()->current()) }}">Sign in to apply for membership</a></p>
+resources/views/livewire\calendar-filter.blade.php:32:                    <a href="{{ $this->listUrl() }}" aria-pressed="true">List</a>
+resources/views/livewire\calendar-filter.blade.php:33:                    <a href="{{ $this->monthUrl() }}" aria-pressed="false">Month</a>
+resources/views/livewire\calendar-filter.blade.php:34:                    <a href="{{ $this->mapUrl() }}" aria-pressed="false">Map</a>
+resources/views/livewire\calendar-filter.blade.php:308:        <a class="mb-more-link" href="{{ route('calendar') }}">All matches →</a>
+resources/views/livewire\calendar-month.blade.php:20:                <a href="{{ $this->listUrl() }}" aria-pressed="false">List</a>
+resources/views/livewire\calendar-month.blade.php:21:                <a href="{{ $this->monthUrl() }}" aria-pressed="true">Month</a>
+resources/views/livewire\calendar-month.blade.php:22:                <a href="{{ $this->mapUrl() }}" aria-pressed="false">Map</a>
+resources/views/livewire\calendar-month.blade.php:232:                        <a class="month-cal-agenda" href="{{ route('calendar', array_filter(['from' => $day['key'], 'to' => $day['key'], 'province' => $province, 'discipline' => $discipline, 'weekend' => $weekend ? '1' : null])) }}">{{ $dayCount }} {{ $dayCount === 1 ? 'event' : 'events' }}</a>
+resources/views/livewire\calendar-month.blade.php:237:                                <a href="{{ route('events.show', $event->slug) }}" title="{{ $event->title }}">
+resources/views/livewire\calendar-month.blade.php:247:                                <a href="{{ route('calendar', ['from' => $day['key'], 'to' => $day['key']]) }}">+{{ $more }} more</a>
+resources/views/components\auth-gate.blade.php:48:    $loginUrl = route('login').'?redirect='.urlencode($redirect);
+resources/views/components\auth-gate.blade.php:49:    $registerUrl = route('register').'?redirect='.urlencode($redirect);
+resources/views/components\auth-gate.blade.php:71:            <a class="btn" href="{{ $registerUrl }}">Create free account</a>
+resources/views/components\auth-gate.blade.php:72:            <a class="btn ghost" href="{{ $loginUrl }}">Sign in</a>
+resources/views/components\ad-slot.blade.php:32:                        ? route('placements.click', $placement)
+resources/views/components\ad-slot.blade.php:40:                            <a href="{{ $href }}" rel="sponsored noopener noreferrer" class="ss-partner-media">
+resources/views/components\ad-slot.blade.php:41:                                <img src="{{ $img }}" alt="{{ $alt }}">
+resources/views/components\ad-slot.blade.php:44:                            <div class="ss-partner-media"><img src="{{ $img }}" alt="{{ $alt }}"></div>
+resources/views/components\ad-slot.blade.php:51:                                        <a href="{{ $href }}" rel="sponsored noopener noreferrer">{{ $placement->headline }}</a>
+resources/views/components\ad-slot.blade.php:58:                                    <a href="{{ $href ?? route('suppliers.show', $placement->provider->slug) }}">{{ $placement->provider->name }}</a>
+resources/views/components\ad-slot.blade.php:72:        <a class="ss-partner-open" href="{{ route('advertise') }}">
+resources/views/public\advertise.blade.php:26:                        <a href="{{ route('claim') }}">claim a free listing</a> now to get in early.
+resources/views/public\advertise.blade.php:40:                                <a class="btn ghost" href="#enquire?product={{ $product['key'] }}" onclick="document.getElementById('advertise-product').value='{{ $product['key'] }}'; document.getElementById('advertise-product').dispatchEvent(new Event('change'));">Enquire</a>
+resources/views/public\advertise.blade.php:75:                <form method="post" action="{{ route('enquiries.store') }}" class="enquiry-form" novalidate>
+resources/views/public\advertise.blade.php:132:                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+resources/views/components\brand-logo.blade.php:2:    src="{{ asset('images/brand/logo-lockup.svg') }}"
+resources/views/public\calendar.blade.php:16:                        <a href="{{ route('disciplines.show', $hub->slug) }}">{{ $hub->name }} matches</a>@if (! $loop->last) · @endif
+resources/views/components\account-menu.blade.php:36:        <a role="menuitem" href="{{ route('me') }}">My home</a>
+resources/views/components\account-menu.blade.php:37:        <a role="menuitem" href="{{ route('my-calendar') }}">My calendar</a>
+resources/views/components\account-menu.blade.php:38:        <a role="menuitem" href="{{ route('my-library') }}">My library</a>
+resources/views/components\account-menu.blade.php:39:        <a role="menuitem" href="{{ route('my-log') }}">My log</a>
+resources/views/components\account-menu.blade.php:40:        <a role="menuitem" href="{{ route('settings.notifications') }}">Email preferences</a>
+resources/views/components\account-menu.blade.php:42:            <a role="menuitem" href="{{ route('suppliers.onboard') }}">My business</a>
+resources/views/components\account-menu.blade.php:45:            <a role="menuitem" href="{{ url('/desk') }}">Desk</a>
+resources/views/components\account-menu.blade.php:48:            <a role="menuitem" href="{{ url('/admin') }}">Admin</a>
+resources/views/components\account-menu.blade.php:50:        <form method="post" action="{{ route('logout') }}">
+resources/views/livewire\enter-event.blade.php:19:                                    <a href="{{ $event->scoring_registration_url }}" rel="noopener noreferrer" target="_blank">Squad yourself in the scoring app</a>
+resources/views/livewire\enter-event.blade.php:24:                                    <a href="{{ $event->whatsapp_group_url }}" rel="noopener noreferrer" target="_blank">Join the WhatsApp group for this match</a>
+resources/views/livewire\enter-event.blade.php:61:            <a class="btn" href="{{ route('login') }}">Sign in to enter</a>
+resources/views/components\cta-band.blade.php:7:    <a class="btn lime" href="{{ $href }}">{{ $label }}</a>
+resources/views/components\calendar-subscribe.blade.php:21:        <a class="btn" href="{{ $google }}" rel="noopener noreferrer">Add to Google Calendar</a>
+resources/views/components\calendar-subscribe.blade.php:22:        <a class="btn ghost" href="{{ $webcal }}">Add to Apple Calendar</a>
+resources/views/components\dedicated-progress.blade.php:45:            <a class="btn" href="{{ route('my-log.dedicated.print') }}">Print activity record</a>
+resources/views/components\dedicated-progress.blade.php:46:            <a class="btn ghost" href="{{ route('my-log.export.dedicated') }}">Export CSV</a>
+resources/views/components\dedicated-progress.blade.php:47:            <a class="btn ghost" href="{{ route('settings.dedicated-status') }}">Edit</a>
+resources/views/components\dedicated-progress.blade.php:60:        <a class="btn" href="{{ route('settings.dedicated-status') }}">Set up</a>
+resources/views/livewire\event-platform-fee-checkout.blade.php:36:                        <p style="margin-top:14px"><a class="btn" href="{{ $event->publicUrl() }}">Back to the match</a></p>
+resources/views/public\coming-soon.blade.php:32:            <a class="cs-brand" href="{{ route('coming-soon') }}">
+resources/views/public\coming-soon.blade.php:38:                    <form method="POST" action="{{ route('logout') }}">
+resources/views/public\coming-soon.blade.php:43:                    <a class="cs-btn" href="{{ route('login') }}">Sign in</a>
+resources/views/public\coming-soon.blade.php:99:                        action="{{ route('coming-soon.interest') }}"
+resources/views/public\coming-soon.blade.php:144:                            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+resources/views/public\coming-soon.blade.php:161:                    Building the site? <a href="{{ route('login') }}">Sign in</a>
+resources/views/public\coming-soon.blade.php:170:            <a href="{{ route('privacy') }}">Privacy &amp; POPIA</a>
+resources/views/public\coming-soon.blade.php:172:                <a href="{{ config('seo.facebook_url') }}" rel="noopener noreferrer" target="_blank">Facebook<span class="sr-only"> (opens in a new tab)</span></a>
+resources/views/public\coming-soon-confirm.blade.php:9:            <a class="cs-brand" href="{{ route('coming-soon') }}">
+resources/views/public\coming-soon-confirm.blade.php:22:                <a href="{{ route('coming-soon') }}">Back to coming soon</a>
+resources/views/livewire\find-your-discipline.blade.php:32:                                        <img src="{{ \App\Support\VersionedAsset::url($photos[$value]) }}" alt="" loading="lazy">
+resources/views/livewire\find-your-discipline.blade.php:37:                                        <span class="quiz-option-mark" aria-hidden="true"><img src="{{ asset('images/brand/mark.png') }}" alt=""></span>
+resources/views/livewire\find-your-discipline.blade.php:52:                                <img src="{{ \App\Support\VersionedAsset::url($tile) }}" alt="" loading="lazy">
+resources/views/livewire\find-your-discipline.blade.php:55:                                <h3><a href="{{ route('disciplines.show', $sport->slug) }}">{{ $sport->name }}</a></h3>
+resources/views/livewire\find-your-discipline.blade.php:82:                                <li><a href="{{ route('clubs.show', $club) }}">{{ $club->name }}</a></li>
+resources/views/livewire\find-your-discipline.blade.php:91:                                <li><a href="{{ route('events.show', $event->slug) }}">{{ $event->title }}</a></li>
+resources/views/livewire\auth\forgot-password.blade.php:33:                    <a href="{{ route('login') }}" style="text-decoration:underline">Back to sign in</a>
+resources/views/livewire\auth\login.blade.php:32:                        <a href="{{ route('password.request') }}">Forgot password?</a>
+resources/views/livewire\auth\login.blade.php:47:                        <a href="{{ route('register') }}" style="text-decoration:underline">Create an account</a>. One login for shooters, match directors, clubs and suppliers.
+resources/views/public\clubs\index.blade.php:8:            <form class="dir-filters" method="get" action="{{ route('clubs.index') }}">
+resources/views/public\clubs\index.blade.php:64:                        <a class="dir-row" href="{{ route('clubs.show', $club->slug) }}">
+resources/views/public\clubs\index.blade.php:66:                                <img class="dir-logo" src="{{ $club->logoUrl() }}" alt="">
+resources/views/public\clubs\index.blade.php:84:                                <a class="btn ghost" href="{{ route('clubs.index') }}">Clear filters</a>
+resources/views/public\clubs\index.blade.php:85:                                <a class="btn ghost" href="{{ route('disciplines.index') }}">Explore shooting sports</a>
+resources/views/public\clubs\index.blade.php:94:                        <a class="btn dir-line" href="{{ route('claim') }}">List your club</a>
+resources/views/public\clubs\index.blade.php:99:                        <a href="{{ route('disciplines.index') }}">Explore shooting sports</a>
+resources/views/livewire\auth\register.blade.php:94:                        <a href="{{ route('terms') }}" style="text-decoration:underline">Terms of Use</a>
+resources/views/livewire\auth\register.blade.php:96:                        <a href="{{ route('privacy') }}" style="text-decoration:underline">Privacy &amp; POPIA</a> notice.
+resources/views/livewire\auth\register.blade.php:102:                            <a href="{{ route('upgrade') }}" style="text-decoration:underline">Upgrade</a>.
+resources/views/livewire\auth\register.blade.php:113:                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+resources/views/livewire\auth\register.blade.php:130:                    <a href="{{ route('login') }}" style="text-decoration:underline">Sign in</a>.
+resources/views/public\answers\show.blade.php:24:                                <a href="{{ $event['url'] }}">{{ $event['title'] }}</a>
+resources/views/public\answers\show.blade.php:40:                                <a href="{{ $event['url'] }}">{{ $event['title'] }}</a>
+resources/views/public\clubs\results.blade.php:12:                        <img class="hero-logo" src="{{ $organisation->logoUrl() }}" alt="{{ $organisation->name }} logo" width="96" height="96">
+resources/views/public\clubs\results.blade.php:20:                    <a class="label" href="{{ route('clubs.show', $organisation->slug) }}" style="text-decoration:none;border-bottom:1px solid var(--brass)">← Back to club page</a>
+resources/views/public\clubs\results.blade.php:38:                                    <a href="{{ route('events.results', $event->slug) }}">{{ $event->title }}</a>
+resources/views/public\clubs\show.blade.php:18:                        <img class="hero-logo" src="{{ $organisation->logoUrl() }}" alt="{{ $organisation->name }} logo" width="96" height="96">
+resources/views/public\clubs\show.blade.php:37:                    <img class="page-hero-poster" src="{{ $headerImage }}" alt="{{ $organisation->name }}">
+resources/views/public\clubs\show.blade.php:54:                    <p><a class="label" href="{{ $organisation->website_url }}" rel="noopener noreferrer" style="border-bottom:1px solid var(--brass);text-decoration:none">{{ parse_url($organisation->website_url, PHP_URL_HOST) }} →</a></p>
+resources/views/public\clubs\show.blade.php:58:                    <a class="btn" href="{{ route('enquiries.listing', ['type' => 'organisation', 'id' => $organisation->id]) }}">Enquire via platform</a>
+resources/views/public\clubs\show.blade.php:77:                                    <a class="tag" href="{{ route('disciplines.province', [$discipline->slug, $organisation->province->urlSlug()]) }}" aria-label="{{ $discipline->name }} in {{ $organisation->province->getLabel() }}">{{ $discipline->name }}</a>
+resources/views/public\clubs\show.blade.php:79:                                    <a class="tag" href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a>
+resources/views/public\clubs\show.blade.php:99:                    <a class="label" href="{{ route('ical.organisation', $organisation->slug) }}" style="text-decoration:none;border-bottom:1px solid var(--brass)">Subscribe via iCal →</a>
+resources/views/public\clubs\show.blade.php:104:                    'moreUrl' => route('clubs.results', $organisation->slug),
+resources/views/public\clubs\show.blade.php:115:                                <a href="{{ route('ranges.show', $range->slug) }}">{{ $range->name }}</a>
+resources/views/public\clubs\show.blade.php:132:                            <a class="btn ghost" href="{{ $manageUrl }}">Manage this club</a>
+resources/views/public\clubs\show.blade.php:144:                            <a class="btn ghost" href="{{ route('listings.claim', ['type' => 'club', 'slug' => $organisation->slug]) }}">This is my club</a>
+resources/views/livewire\magazine-hotspot-editor.blade.php:56:            <iframe title="Magazine page {{ $page }}" src="{{ $pdfUrl }}#page={{ $page }}"></iframe>
+resources/views/livewire\magazine-library.blade.php:16:                        <p class="library-actions"><a class="btn" href="{{ route('magazines.index') }}">Browse magazines</a></p>
+resources/views/livewire\magazine-library.blade.php:23:                                    <a href="{{ route('magazines.show', $issue->slug) }}" aria-hidden="true" tabindex="-1">
+resources/views/livewire\magazine-library.blade.php:24:                                        <img src="{{ $issue->coverUrl() }}" alt="">
+resources/views/livewire\magazine-library.blade.php:31:                                    <h2><a href="{{ route('magazines.show', $issue->slug) }}">{{ $issue->title }}</a></h2>
+resources/views/livewire\magazine-library.blade.php:36:                                        <a class="btn" href="{{ route('magazines.show', $issue->slug) }}">Read this issue</a>
+resources/views/components\event-card.blade.php:10:    $matchUrl = route('events.show', $event->slug);
+resources/views/components\event-card.blade.php:44:            <img class="dope-banner-bg" src="{{ $coverUrl }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+resources/views/components\event-card.blade.php:45:            <img class="dope-banner-fg" src="{{ $coverUrl }}" alt="" loading="lazy" decoding="async">
+resources/views/components\event-card.blade.php:47:            <img src="{{ $coverUrl }}" alt="{{ $event->hostOrganisation?->name.' logo' }}" loading="lazy" decoding="async">
+resources/views/components\event-card.blade.php:56:                <a href="{{ $matchUrl }}" class="dope-title-link">{{ $event->title }}</a>
+resources/views/components\event-card.blade.php:105:        <a href="{{ $matchUrl }}" class="dope-primary">View match →</a>
+resources/views/components\event-card.blade.php:119:                <a class="btn ghost" href="{{ route('ical.event', $event) }}">Add to calendar</a>
+resources/views/components\event-compact-row.blade.php:4:    $matchUrl = route('events.show', $event->slug);
+resources/views/components\event-compact-row.blade.php:16:        <a href="{{ $matchUrl }}">{{ $event->title }}</a>
+resources/views/components\event-compact-row.blade.php:24:    <a class="match-mini-go" href="{{ $matchUrl }}">View match →</a>
+resources/views/public\disciplines\about.blade.php:11:                    <a href="{{ route('disciplines.index') }}">Disciplines</a>
+resources/views/public\disciplines\about.blade.php:13:                    <a href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a>
+resources/views/public\disciplines\about.blade.php:71:                                    <a href="{{ $organisationUrl }}" target="_blank" rel="noopener noreferrer">{{ $organisationName }}</a>
+resources/views/public\disciplines\about.blade.php:73:                                    <a href="{{ route('federations.show', $discipline->federation->slug) }}">{{ $organisationName }}</a>
+resources/views/public\disciplines\about.blade.php:126:                                        <h3><a href="{{ route('clubs.show', $club->slug) }}">{{ $club->name }}</a></h3>
+resources/views/public\disciplines\about.blade.php:148:                                    <a href="{{ route('disciplines.province', [$discipline->slug, $item->urlSlug()]) }}">{{ $item->getLabel() }}</a>
+resources/views/components\embed-snippet.blade.php:15:    $calendarUrl = route('embed.calendar', $query);
+resources/views/components\embed-snippet.blade.php:16:    $iframe = '<iframe src="'.e($calendarUrl).'" title="Shooting Sports match calendar" width="800" height="520" frameborder="0" scrolling="no" style="width:100%;min-height:520px;border:0;"></iframe>';
+resources/views/components\embed-snippet.blade.php:22:        <p class="embed-help">Put these matches on your own site. On WordPress, paste the URL on its own line. In Elementor or a Custom HTML block, paste the iframe. Theme options are on the <a href="{{ route('embed.docs') }}">embed docs</a>.</p>
+resources/views/components\embed-snippet.blade.php:39:        <a class="btn" href="{{ route('login') }}">Sign in</a>
+resources/views/public\divisions\show.blade.php:26:                            <a class="division-sport" href="{{ route('disciplines.show', $sport->slug) }}">
+resources/views/public\divisions\show.blade.php:48:                        <a class="listing" href="{{ route('clubs.show', $club->slug) }}">
+resources/views/public\divisions\show.blade.php:55:                    <p class="moreline"><a href="{{ route('clubs.index', ['division' => $division->value]) }}">All {{ $division->getLabel() }} clubs →</a></p>
+resources/views/public\divisions\show.blade.php:66:                        <a class="listing" href="{{ route('ranges.show', $range->slug) }}">
+resources/views/public\divisions\show.blade.php:73:                    <p class="moreline"><a href="{{ route('ranges.index', ['division' => $division->value]) }}">All {{ $division->getLabel() }} ranges →</a></p>
+resources/views/public\divisions\show.blade.php:84:                        <a class="listing" href="{{ route('events.show', $match->slug) }}">
+resources/views/public\divisions\show.blade.php:88:                    <p class="moreline"><a href="{{ route('calendar', ['family' => $division->value]) }}">All {{ $division->getLabel() }} matches →</a></p>
+resources/views/public\divisions\show.blade.php:99:                        <a class="listing" href="{{ route('suppliers.show', $supplier->slug) }}">
+resources/views/public\divisions\show.blade.php:103:                    <p class="moreline"><a href="{{ route('suppliers.index', ['division' => $division->value]) }}">All {{ $division->getLabel() }} suppliers →</a></p>
+resources/views/public\email\unsubscribe-invalid.blade.php:22:                        <a class="btn" href="{{ route('login') }}?intended={{ urlencode(route('settings.notifications')) }}">
+resources/views/public\email\unsubscribe-invalid.blade.php:27:                        Or <a href="{{ route('contact') }}">email us</a> and we'll unsubscribe you manually. Same day.
+resources/views/public\disciplines\index.blade.php:33:                            <a @class(['disc', 'has-photo' => filled($tilePhoto)]) href="{{ route('disciplines.show', $discipline->slug) }}">
+resources/views/public\disciplines\index.blade.php:63:                            <a @class(['disc', 'is-quiet', 'has-photo' => filled($tilePhoto)]) href="{{ route('disciplines.show', $discipline->slug) }}">
+resources/views/components\event-row.blade.php:17:<a class="ss-event ss-event-{{ $layout }}" href="{{ route('events.show', $event->slug) }}">
+resources/views/components\google-tag-manager.blade.php:9:        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $id }}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+resources/views/components\google-tag-manager.blade.php:16:        <script async src="https://www.googletagmanager.com/gtm.js?id={{ $id }}"></script>
+resources/views/public\email\unsubscribed.blade.php:34:                        <a class="btn" href="{{ route('login') }}?intended={{ urlencode(route('settings.notifications')) }}">Sign in to manage preferences</a>
+resources/views/public\email\unsubscribed.blade.php:41:                    <form method="post" action="{{ route('email.resubscribe', ['token' => $user->unsubscribe_token]) }}" style="margin-top:14px">
+resources/views/public\disciplines\rankings.blade.php:5:                <p class="label"><a href="{{ route('disciplines.show', $discipline) }}">{{ $discipline->name }}</a></p>
+resources/views/public\disciplines\rankings.blade.php:27:                                    <td><a href="{{ route('shooters.show', $row->user->calendar_slug) }}">{{ $row->user->name }}</a></td>
+resources/views/livewire\my-membership-details.blade.php:5:                <p class="label"><a href="{{ route('my-memberships') }}" style="color:inherit">My memberships</a></p>
+resources/views/livewire\my-membership-details.blade.php:49:                                            <form method="POST" action="{{ route('my-memberships.paystack', $invoice) }}">
+resources/views/livewire\listings\submit-claim.blade.php:25:                            <a class="btn" href="{{ route('register') }}">Create an account</a>
+resources/views/livewire\listings\submit-claim.blade.php:26:                            <a class="btn ghost" href="{{ route('login') }}">I already have an account</a>
+resources/views/livewire\listings\submit-claim.blade.php:35:                        <p>This listing already has an owner. If that is a mistake, <a href="{{ route('contact') }}">email us</a> and we will look at it.</p>
+resources/views/public\disciplines\show.blade.php:16:                    <a href="{{ route('disciplines.index') }}">Disciplines</a>
+resources/views/public\disciplines\show.blade.php:31:                    <a class="sport-link" href="{{ route('disciplines.about', $discipline->slug) }}">More about this sport →</a>
+resources/views/public\disciplines\show.blade.php:32:                    <a class="sport-link" href="{{ route('disciplines.rankings', $discipline) }}">Rankings →</a>
+resources/views/public\disciplines\show.blade.php:36:                        <a href="{{ route('disciplines.show', $sibling->slug) }}" class="{{ $sibling->is($discipline) || $sibling->is($discipline->parent) ? 'on' : '' }}">{{ $sibling->name }}</a>
+resources/views/public\disciplines\show.blade.php:91:                        <a class="match-row" href="{{ route('events.show', $event->slug) }}">
+resources/views/public\disciplines\show.blade.php:119:                            <p><a href="{{ route('events.show', $event->slug) }}">{{ $event->title }}</a></p>
+resources/views/public\disciplines\show.blade.php:121:                        <p><a class="sport-link" href="{{ route('disciplines.show', $discipline->slug) }}">All {{ $discipline->name }} matches in South Africa</a></p>
+resources/views/public\disciplines\show.blade.php:129:                        <a class="btn ghost" href="{{ route('calendar', ['discipline' => $discipline->slug, 'province' => $province?->urlSlug()]) }}">See all {{ $events->count() }} {{ $discipline->name }} matches in the calendar</a>
+resources/views/public\disciplines\show.blade.php:145:                                <a href="{{ $row['url'] }}">{{ $row['label'] }}</a>
+resources/views/public\disciplines\show.blade.php:161:                            <a class="listing" href="{{ route('clubs.show', $club->slug) }}">
+resources/views/public\disciplines\show.blade.php:180:                            <a class="listing" href="{{ route('ranges.show', $range->slug) }}">
+resources/views/public\disciplines\show.blade.php:197:                    <p><a href="{{ route('events.show', $event->slug) }}">{{ $event->title }}</a></p>
+resources/views/public\disciplines\show.blade.php:211:                            <a href="{{ route('federations.show', $discipline->federation->slug) }}">{{ $discipline->federation->name }}</a>
+resources/views/public\disciplines\show.blade.php:217:                        <p><a href="{{ $discipline->federation->website_url }}" rel="noopener noreferrer">{{ $discipline->federation->website_url }}</a></p>
+resources/views/public\disciplines\show.blade.php:221:                    <a class="sport-link" href="{{ route('calendar', ['discipline' => $discipline->slug, 'province' => $province?->urlSlug()]) }}">Open in the calendar</a>
+resources/views/public\disciplines\show.blade.php:222:                    <a class="sport-link" href="{{ route('ical.discipline', $discipline->slug) }}">iCal feed</a>
+resources/views/public\disciplines\show.blade.php:223:                    <a class="sport-link" href="{{ route('disciplines.about', $discipline->slug) }}">More information</a>
+resources/views/public\disciplines\show.blade.php:235:                            <a class="sport-video" href="{{ $video->watchUrl() }}" target="_blank" rel="noopener noreferrer">
+resources/views/public\disciplines\show.blade.php:236:                                <img src="{{ $video->thumbnailUrl() }}" alt="">
+resources/views/public\disciplines\show.blade.php:249:                            <li><a href="{{ route('feed') }}">{{ $article->title }}</a></li>
+resources/views/livewire\my-memberships.blade.php:23:                        <p style="margin-top:14px"><a class="btn" href="{{ route('clubs.index') }}">Find a club</a></p>
+resources/views/livewire\my-memberships.blade.php:45:                                        <a class="btn" href="{{ route('my-memberships.show', $membership) }}" data-test="open-membership">Open</a>
+resources/views/public\feed\index.blade.php:11:                <form method="get" action="{{ route('feed') }}" class="my-log-filters">
+resources/views/public\feed\index.blade.php:44:                            <a class="btn ghost" href="{{ route('magazines.index') }}">Read the magazine</a>
+resources/views/public\feed\index.blade.php:46:                                <a class="btn ghost" href="{{ route('magazines.show', $latestIssue->slug) }}">Latest issue: {{ $latestIssue->title }}</a>
+resources/views/public\embed\results.blade.php:7:    <link rel="alternate" type="application/json+oembed" href="{{ $oembedUrl }}" title="Shooting Sports oEmbed">
+resources/views/public\embed\results.blade.php:9:    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+resources/views/public\embed\results.blade.php:10:    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+resources/views/public\embed\results.blade.php:11:    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
+resources/views/public\embed\results.blade.php:13:        <link rel="stylesheet" href="{{ $theme->googleFontsHref() }}">
+resources/views/public\embed\results.blade.php:64:                                <a href="{{ route('events.results', $row->event->slug) }}" target="_blank" rel="noopener">{{ $row->event->title }}</a>
+resources/views/public\embed\results.blade.php:74:            <a class="label" href="{{ $creditUrl }}" target="_blank" rel="noopener" style="border-bottom:1px solid var(--brass);text-decoration:none">
+resources/views/public\embed\results.blade.php:82:        <p><a href="{{ $creditUrl }}" target="_blank" rel="noopener">Results by ShootingSports</a></p>
+resources/views/public\events\list.blade.php:6:        $submitUrl = route('events.submit');
+resources/views/public\events\list.blade.php:7:        $registerUrl = route('register', ['director' => 1, 'redirect' => $submitUrl]);
+resources/views/public\events\list.blade.php:8:        $loginUrl = route('login', ['redirect' => $submitUrl]);
+resources/views/public\events\list.blade.php:17:                    <a class="btn lime" href="{{ $registerUrl }}">Create a director account</a>
+resources/views/public\events\list.blade.php:18:                    <a class="btn ghost on-dark" href="{{ $loginUrl }}">Sign in</a>
+resources/views/public\events\list.blade.php:31:                    <li style="margin-bottom:12px"><b style="color:var(--ink)">Already have an account?</b> <a href="{{ $loginUrl }}">Sign in</a> and you will land on the submission form.</li>
+resources/views/public\events\list.blade.php:37:                    <a href="{{ route('claim') }}">Read about the match director desk</a>
+resources/views/public\enquiries\thread.blade.php:39:                <form method="post" action="{{ route('enquiries.thread.reply', $enquiry->reply_token) }}" class="enquiry-form" style="margin-top:22px" novalidate>
+resources/views/public\events\results.blade.php:12:                ? route('federations.show', $host->slug)
+resources/views/public\events\results.blade.php:13:                : route('clubs.show', $host->slug))
+resources/views/public\events\results.blade.php:24:                            @if ($hostUrl)<a href="{{ $hostUrl }}">{{ $host->name }}</a>@else{{ $host->name }}@endif
+resources/views/public\events\results.blade.php:28:                            <a href="{{ route('ranges.show', $venue->slug) }}">{{ $venue->name }}</a>
+resources/views/public\events\results.blade.php:33:                    <a class="label" href="{{ route('events.show', $event->slug) }}" style="text-decoration:none;border-bottom:1px solid var(--brass)">← Back to match details</a>
+resources/views/public\federations\show.blade.php:14:                        <img class="hero-logo" src="{{ $organisation->logoUrl() }}" alt="{{ $organisation->name }} logo" width="96" height="96">
+resources/views/public\federations\show.blade.php:27:                    <p><a class="label" href="{{ $organisation->website_url }}" rel="noopener noreferrer" style="border-bottom:1px solid var(--brass);text-decoration:none">{{ parse_url($organisation->website_url, PHP_URL_HOST) }} →</a></p>
+resources/views/public\federations\show.blade.php:38:                            <a class="tag" href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a>
+resources/views/public\federations\show.blade.php:49:                            <a class="disc" href="{{ route('disciplines.show', $discipline->slug) }}">
+resources/views/public\federations\show.blade.php:63:                        <a class="listing" href="{{ $child->isFederationListing() ? route('federations.show', $child->slug) : route('clubs.show', $child->slug) }}">
+resources/views/public\federations\show.blade.php:85:                    'moreUrl' => route('federations.results', $organisation->slug),
+resources/views/public\federations\show.blade.php:92:                            <a class="btn ghost" href="{{ $manageUrl }}">Manage this federation</a>
+resources/views/public\federations\show.blade.php:104:                            <a class="btn ghost" href="{{ route('listings.claim', ['type' => 'club', 'slug' => $organisation->slug]) }}">This is my organisation</a>
+resources/views/public\embed\calendar.blade.php:7:    <link rel="alternate" type="application/json+oembed" href="{{ $oembedUrl }}" title="Shooting Sports oEmbed">
+resources/views/public\embed\calendar.blade.php:9:    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+resources/views/public\embed\calendar.blade.php:10:    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+resources/views/public\embed\calendar.blade.php:11:    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
+resources/views/public\embed\calendar.blade.php:13:        <link rel="stylesheet" href="{{ $theme->googleFontsHref() }}">
+resources/views/public\embed\calendar.blade.php:26:            <a class="match-row" href="{{ route('events.show', $event->slug) }}" target="_blank" rel="noopener">
+resources/views/public\embed\calendar.blade.php:43:        <p style="margin-top:16px"><a class="label" href="{{ route('calendar') }}" target="_blank" rel="noopener" style="border-bottom:1px solid var(--brass);text-decoration:none">Open the full calendar →</a></p>
+resources/views/public\embed\calendar.blade.php:44:        <p><a href="{{ $creditUrl }}" target="_blank" rel="noopener">Calendar by ShootingSports</a></p>
+resources/views/livewire\_pro-waitlist.blade.php:6:            <a class="btn ghost" href="{{ route('me') }}">Back to My home</a>
+resources/views/public\enquiries\create.blade.php:21:                <form method="post" action="{{ route('enquiries.store') }}" class="enquiry-form" novalidate>
+resources/views/public\enquiries\create.blade.php:62:                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+resources/views/public\enquiries\thanks.blade.php:8:                <p style="margin-top:22px"><a class="btn" href="{{ route('home') }}">Back to home</a></p>
+resources/views/public\weekend.blade.php:19:                    <a href="{{ $calendarUrl }}">open the full calendar</a>.
+resources/views/public\weekend.blade.php:22:                <form method="get" action="{{ route('weekend') }}" class="weekend-picker" aria-label="Pick where you shoot">
+resources/views/public\weekend.blade.php:72:                            <a class="btn ghost" href="{{ $calendarUrl }}">Open the full calendar</a>
+resources/views/livewire\settings\notification-preferences.blade.php:114:                        <a href="{{ route('settings.dedicated-status') }}" style="color:var(--brass-dk)">Dedicated-status tracker →</a>
+resources/views/public\federations\results.blade.php:12:                        <img class="hero-logo" src="{{ $organisation->logoUrl() }}" alt="{{ $organisation->name }} logo" width="96" height="96">
+resources/views/public\federations\results.blade.php:20:                    <a class="label" href="{{ route('federations.show', $organisation->slug) }}" style="text-decoration:none;border-bottom:1px solid var(--brass)">← Back to federation page</a>
+resources/views/public\federations\results.blade.php:38:                                    <a href="{{ route('events.results', $event->slug) }}">{{ $event->title }}</a>
+resources/views/livewire\saved-events.blade.php:38:                            <a class="btn ghost" href="{{ route('calendar') }}">Open the calendar</a>
+resources/views/livewire\settings\dedicated-status.blade.php:28:                            <p><a href="{{ route('upgrade') }}">Upgrade to Pro</a> to save these details and use the tracker.</p>
+resources/views/livewire\settings\dedicated-status.blade.php:98:                        <a class="btn ghost" href="{{ route('my-log') }}">Back to my log</a>
+resources/views/livewire\settings\account.blade.php:38:                            <p class="muted">This email is not verified yet. <a href="{{ route('verification.notice') }}">Resend the link</a>.</p>
+resources/views/livewire\settings\account.blade.php:101:                                <form method="POST" action="{{ route('me.billing.card') }}">
+resources/views/livewire\settings\account.blade.php:106:                                    <form method="POST" action="{{ route('upgrade.cancel') }}" onsubmit="return confirm('Cancel Pro? You keep Pro until the end of the period you have paid for.')">
+resources/views/livewire\settings\account.blade.php:112:                                <a class="btn ghost" href="{{ $storeManageUrl }}" rel="noopener" target="_blank">Manage in the app store</a>
+resources/views/livewire\settings\account.blade.php:114:                                <a class="btn" href="{{ route('upgrade') }}">{{ $proSalesOpen ? 'Upgrade to Pro' : 'Join the waitlist' }}</a>
+resources/views/livewire\settings\account.blade.php:122:                            <li><a href="{{ route('settings.notifications') }}">Email preferences</a></li>
+resources/views/livewire\settings\account.blade.php:123:                            <li><a href="{{ route('settings.dedicated-status') }}">Dedicated-status tracker</a></li>
+resources/views/livewire\settings\account.blade.php:124:                            <li><a href="{{ route('my-memberships') }}">Club memberships and invoices</a></li>
+resources/views/livewire\settings\account.blade.php:125:                            <li><a href="{{ route('account.delete') }}">How to delete my account</a></li>
+resources/views/livewire\settings\account.blade.php:129:                    <form method="POST" action="{{ route('logout') }}" class="me-panel">
+resources/views/components\supplier-row.blade.php:3:<a {{ $attributes->class('dir-row supplier-row') }} href="{{ route('suppliers.show', $provider->slug) }}">
+resources/views/components\supplier-row.blade.php:5:        <img class="dir-logo" src="{{ $provider->logoUrl() }}" alt="">
+resources/views/livewire\suppliers\edit-listing.blade.php:62:                            <a href="{{ route('contact') }}">Email us</a> to change these.
+resources/views/livewire\suppliers\edit-listing.blade.php:88:                                <img class="supplier-logo-preview" src="{{ $provider->logoUrl() }}" alt="{{ $provider->name }} logo">
+resources/views/livewire\suppliers\edit-listing.blade.php:96:                                <img class="supplier-logo-preview" src="{{ $logo->temporaryUrl() }}" alt="New logo preview">
+resources/views/livewire\suppliers\edit-listing.blade.php:103:                            <a href="{{ route('advertise') }}">See the rate card</a>.
+resources/views/livewire\upgrade.blade.php:32:                        <p style="margin-top:18px"><a class="btn ghost" href="{{ route('me') }}">Back to My home</a></p>
+resources/views/livewire\upgrade.blade.php:49:                    <form method="post" action="{{ route('upgrade.cancel') }}" onsubmit="return confirm('Cancel Pro? You will keep access until the end of the current billing period.');" style="margin-top:22px">
+resources/views/livewire\upgrade.blade.php:168:                                Subscriptions are subject to our <a href="{{ route('terms') }}">Terms of Use</a>.
+resources/views/livewire\upgrade-prompt.blade.php:57:                                <a class="btn" href="{{ route('upgrade') }}">Join the waitlist</a>
+resources/views/livewire\upgrade-prompt.blade.php:84:                                    href="{{ route('login') }}"
+resources/views/livewire\upgrade-prompt.blade.php:97:                                <a class="btn" href="{{ route('upgrade') }}">Go Pro now &rarr;</a>
+resources/views/livewire\upgrade-prompt.blade.php:99:                                <a class="btn" href="{{ route('login') }}">Sign in to upgrade</a>
+resources/views/livewire\submit-team-entry.blade.php:91:                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+resources/views/components\me-subnav.blade.php:6:        ['key' => 'home', 'label' => 'My home', 'url' => route('me')],
+resources/views/components\me-subnav.blade.php:7:        ['key' => 'calendar', 'label' => 'Calendar', 'url' => route('my-calendar')],
+resources/views/components\me-subnav.blade.php:8:        ['key' => 'log', 'label' => 'Log', 'url' => route('my-log')],
+resources/views/components\me-subnav.blade.php:9:        ['key' => 'settings', 'label' => 'Settings', 'url' => route('me.settings')],
+resources/views/components\me-subnav.blade.php:22:                    <a href="{{ $item['url'] }}" @if ($current === $item['key']) aria-current="page" class="on" @endif>{{ $item['label'] }}</a>
+resources/views/components\public-nav.blade.php:14:                href="{{ route($item['route']) }}"
+resources/views/components\public-nav.blade.php:52:                            href="{{ route($child['route']) }}"
+resources/views/components\seo-meta.blade.php:30:    $image = $image ?: asset('images/og-default.png');
+resources/views/components\seo-meta.blade.php:72:<link rel="canonical" href="{{ $canonical }}">
+resources/views/components\seo-meta.blade.php:73:<link rel="alternate" type="application/xml" title="Sitemap" href="{{ url('/sitemap.xml') }}">
+resources/views/components\seo-meta.blade.php:95:    <script defer src="{{ $umamiScriptUrl }}" data-website-id="{{ $umamiWebsiteId }}"></script>
+resources/views/components\mockups\phone.blade.php:21:    $href = fn (string $target): string => route('mockups.apps', ['screen' => $target]);
+resources/views/components\mockups\phone.blade.php:77:                    <a href="{{ $href('home') }}" @class(['on' => $config['tab'] === 'home'])>
+resources/views/components\mockups\phone.blade.php:81:                    <a href="{{ $href('events') }}" @class(['on' => $config['tab'] === 'events'])>
+resources/views/components\mockups\phone.blade.php:85:                    <a href="{{ $href('find') }}" @class(['on' => $config['tab'] === 'find'])>
+resources/views/components\mockups\phone.blade.php:89:                    <a href="{{ $href('following') }}" @class(['on' => $config['tab'] === 'following'])>
+resources/views/components\mockups\phone.blade.php:93:                    <a href="{{ $href('profile') }}" @class(['on' => $config['tab'] === 'profile'])>
+resources/views/livewire\settings\firearm-enquiry-log.blade.php:27:                            <p><a href="{{ route('upgrade') }}">Upgrade to Pro</a> to save enquiry updates and get the reminder email.</p>
+resources/views/livewire\settings\firearm-enquiry-log.blade.php:71:                        <a class="btn ghost" href="{{ route('me') }}">Back to my page</a>
+resources/views/components\media-partner.blade.php:2:    href="https://www.ontargetafrica.co.za/"
+resources/views/livewire\suppliers\create-listing.blade.php:107:                        <a href="{{ route('advertise') }}">See the rate card</a>.
+resources/views/components\social-links.blade.php:30:                        href="{{ $link['url'] }}"
+resources/views/components\public-nav-mobile.blade.php:12:    <a href="{{ route('search') }}" class="{{ request()->routeIs('search') ? 'on' : '' }}">Search</a>
+resources/views/components\public-nav-mobile.blade.php:17:                href="{{ route($item['route']) }}"
+resources/views/components\public-nav-mobile.blade.php:27:                        href="{{ route($child['route']) }}"
+resources/views/components\public-nav-mobile.blade.php:36:    <a href="{{ $listEventUrl }}" class="{{ request()->routeIs('events.list', 'events.submit') ? 'on' : '' }}">List an event</a>
+resources/views/components\public-nav-mobile.blade.php:38:        <a href="{{ $listBusinessUrl }}">List your business</a>
+resources/views/components\public-nav-mobile.blade.php:40:    <a href="{{ route('claim') }}">For clubs</a>
+resources/views/components\public-nav-mobile.blade.php:43:        <a href="{{ route('me') }}">My home</a>
+resources/views/components\public-nav-mobile.blade.php:44:        <a href="{{ route('my-calendar') }}">My calendar</a>
+resources/views/components\public-nav-mobile.blade.php:45:        <a href="{{ route('my-library') }}">My library</a>
+resources/views/components\public-nav-mobile.blade.php:46:        <a href="{{ route('my-log') }}">My log</a>
+resources/views/components\public-nav-mobile.blade.php:47:        <a href="{{ route('settings.notifications') }}">Email preferences</a>
+resources/views/components\public-nav-mobile.blade.php:48:        <a href="{{ route('me.settings') }}">Settings</a>
+resources/views/components\public-nav-mobile.blade.php:50:            <a href="{{ url('/desk') }}">Desk</a>
+resources/views/components\public-nav-mobile.blade.php:53:            <a href="{{ url('/admin') }}">Admin</a>
+resources/views/components\public-nav-mobile.blade.php:56:            <a href="{{ route('suppliers.onboard') }}">My business</a>
+resources/views/components\public-nav-mobile.blade.php:58:        <form method="post" action="{{ route('logout') }}">
+resources/views/components\public-nav-mobile.blade.php:63:        <a href="{{ route('login') }}">Sign in</a>
+resources/views/components\public-nav-mobile.blade.php:64:        <a href="{{ route('register') }}">Create an account</a>
+resources/views/components\public-nav-mobile.blade.php:66:    <a href="{{ route('advertise') }}">Advertise</a>
+resources/views/livewire\suppliers\claim-listing.blade.php:21:                            <a class="btn" href="{{ route('register') }}">Create an account</a>
+resources/views/livewire\suppliers\claim-listing.blade.php:22:                            <a class="btn ghost" href="{{ route('login') }}">I already have an account</a>
+resources/views/livewire\suppliers\claim-listing.blade.php:31:                        <p>This listing already has an owner. If that is a mistake, <a href="{{ route('contact') }}">email us</a> and we will look at it.</p>
+resources/views/livewire\suppliers\claim-listing.blade.php:35:                        <p>This account already has a business listing. <a href="{{ route('contact') }}">Email us</a> if this page should be yours instead.</p>
+resources/views/public\suppliers\specials.blade.php:24:                            <a class="btn ghost" href="{{ route('suppliers.index') }}">Browse industry listings</a>
+resources/views/public\suppliers\specials.blade.php:35:                                    <img src="{{ $special->imageUrl() }}" alt="" loading="lazy" class="special-image">
+resources/views/public\suppliers\specials.blade.php:38:                                    <a href="{{ route('suppliers.show', $special->provider->slug) }}" class="special-provider">
+resources/views/public\suppliers\specials.blade.php:40:                                            <img src="{{ $special->provider->logoUrl() }}" alt="" class="special-provider-logo">
+resources/views/public\suppliers\specials.blade.php:47:                                        <a class="btn" href="{{ $special->external_url }}" rel="noopener nofollow">View offer</a>
+resources/views/public\partials\results-grouped.blade.php:69:                                        <a href="{{ route('shooters.show', $row->user->calendar_slug) }}">{{ $row->display_name ?: $row->user->name }}</a>
+resources/views/components\match-row.blade.php:8:    $matchUrl = route('events.show', $event->slug);
+resources/views/components\match-row.blade.php:61:                        src="{{ $logoUrl }}"
+resources/views/components\match-row.blade.php:73:                    <a href="{{ $matchUrl }}" class="mb-title-link mb-title">{{ $event->title }}</a>
+resources/views/components\mobile-bottom-nav.blade.php:7:            'href' => route('weekend'),
+resources/views/components\mobile-bottom-nav.blade.php:13:            'href' => route('calendar'),
+resources/views/components\mobile-bottom-nav.blade.php:20:                ? route('saved')
+resources/views/components\mobile-bottom-nav.blade.php:21:                : route('login', ['redirect' => RouteFacade::has('saved') ? route('saved') : null]),
+resources/views/components\mobile-bottom-nav.blade.php:27:            'href' => route('more'),
+resources/views/components\mobile-bottom-nav.blade.php:37:            href="{{ $item['href'] }}"
+resources/views/components\report-correction.blade.php:23:        action="{{ route('corrections.store') }}"
+resources/views/components\report-correction.blade.php:91:            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+resources/views/public\glossary.blade.php:10:                <p class="label"><a href="{{ route('disciplines.index') }}">Discover</a></p>
+resources/views/public\glossary.blade.php:12:                <p>Every event type on the register, with the other names it goes by. Clubs and associations are listed separately, under <a href="{{ route('clubs.index') }}">Clubs &amp; associations</a>.</p>
+resources/views/public\glossary.blade.php:20:                        <h2><a href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a></h2>
+resources/views/public\map.blade.php:4:    :canonical="route('map')"
+resources/views/public\map.blade.php:38:                            <a href="{{ $listUrl }}" aria-pressed="false">List</a>
+resources/views/public\map.blade.php:39:                            <a href="{{ $monthUrl }}" aria-pressed="false">Month</a>
+resources/views/public\map.blade.php:40:                            <a href="{{ $mapUrl }}" aria-pressed="true">Map</a>
+resources/views/public\map.blade.php:46:                      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+resources/views/public\map.blade.php:49:                      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+resources/views/public\map.blade.php:53:                    <a class="mb-chip is-default" href="{{ $provinceUrls[''] }}" data-province="" aria-pressed="{{ $selectedProvince ? 'false' : 'true' }}">All provinces</a>
+resources/views/public\map.blade.php:57:                            href="{{ $provinceUrls[$province->urlSlug()] }}"
+resources/views/public\map.blade.php:81:                            <a href="{{ $pin['url'] }}">
+resources/views/public\map.blade.php:106:                                    <a href="{{ $row['url'] }}">
+resources/views/public\map.blade.php:130:                                    <a href="{{ $row['url'] }}">
+resources/views/public\map.blade.php:146:                <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+resources/views/public\map.blade.php:148:                <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
+resources/views/public\home.blade.php:12:                    <p class="ss-hero-jump"><a href="{{ route('calendar', ['weekend' => 1]) }}">This weekend</a></p>
+resources/views/public\home.blade.php:13:                    <form class="ss-search" method="get" action="{{ route('search') }}" role="search">
+resources/views/public\home.blade.php:54:                                <a href="{{ route('calendar', ['weekend' => 1]) }}">{{ $weekendNote }}</a>
+resources/views/public\home.blade.php:71:                            <a href="{{ route('calendar') }}">Full calendar</a>
+resources/views/public\home.blade.php:76:                            <a class="is-on" href="{{ route('calendar') }}">All</a>
+resources/views/public\home.blade.php:78:                                <a href="{{ route('disciplines.show', $hub->slug) }}">{{ $hub->name }}</a>
+resources/views/public\home.blade.php:97:                        <a href="{{ route('disciplines.index') }}">All {{ $stats['disciplines'] }} disciplines</a>
+resources/views/public\home.blade.php:103:                        <a @class(['ss-card', 'ss-discipline', 'has-photo' => filled($photo)]) href="{{ route('divisions.show', $division->value) }}" @if (filled($photo)) style="--hero-image: url('{{ \App\Support\VersionedAsset::url($photo) }}')" @endif>
+resources/views/public\home.blade.php:118:                <a class="ss-card ss-link-card" href="{{ route('clubs.index') }}">
+resources/views/public\home.blade.php:122:                <a class="ss-card ss-link-card" href="{{ route('ranges.index') }}">
+resources/views/public\home.blade.php:129:                    <a href="{{ route('find') }}">Which sport fits me</a>
+resources/views/public\home.blade.php:138:                            <a href="{{ route('feed') }}">All articles</a>
+resources/views/public\home.blade.php:157:                :href="\App\Support\ListEventDestination::url(auth()->user())"
+resources/views/public\me\index.blade.php:41:                                                <li><a href="{{ $item['url'] }}">{{ $item['name'] }}</a></li>
+resources/views/public\me\index.blade.php:46:                                        <a class="btn" href="{{ $card['primary_action']['url'] }}">{{ $card['primary_action']['label'] }}</a>
+resources/views/public\me\index.blade.php:58:                            <a href="{{ route('my-calendar') }}">{{ $upcomingSavedCount }} upcoming</a>
+resources/views/public\me\index.blade.php:69:                                            <a class="me-saved-title" href="{{ $event->publicUrl() }}">{{ $event->title }}</a>
+resources/views/public\me\index.blade.php:77:                            <p><a href="{{ route('my-calendar') }}">Open my calendar</a></p>
+resources/views/public\me\index.blade.php:81:                                <a class="btn ghost" href="{{ route('calendar') }}">Open the calendar</a>
+resources/views/public\me\index.blade.php:100:                                <a class="btn" href="{{ route('upgrade') }}">Upgrade to Pro</a>
+resources/views/public\me\index.blade.php:105:                                <a class="btn" href="{{ route('upgrade') }}">Join the waitlist</a>
+resources/views/public\me\index.blade.php:112:                            <p><a href="{{ route('me.settings') }}#plan">Manage your plan</a></p>
+resources/views/public\me\index.blade.php:126:                    <a class="me-card is-link" href="{{ route('my-log') }}">
+resources/views/public\me\index.blade.php:136:                    <a class="me-card is-link" href="{{ route('my-library') }}">
+resources/views/public\me\index.blade.php:147:                    <a class="me-card is-link" href="{{ route('my-memberships') }}">
+resources/views/public\magazines\_card.blade.php:6:    <a class="magazine-card__cover" href="{{ route('magazines.show', $issue->slug) }}">
+resources/views/public\magazines\_card.blade.php:8:            <img src="{{ $issue->coverUrl() }}" alt="{{ $issue->title }}">
+resources/views/public\magazines\_card.blade.php:23:        <h2><a href="{{ route('magazines.show', $issue->slug) }}">{{ $issue->title }}</a></h2>
+resources/views/public\magazines\_card.blade.php:44:            <a class="btn" href="{{ route('magazines.show', $issue->slug) }}">{{ $readLabel }}</a>
+resources/views/public\magazines\index.blade.php:19:                <form class="magazine-filters" method="get" action="{{ route('magazines.index') }}">
+resources/views/public\magazines\index.blade.php:40:                        <a href="{{ route('magazines.index') }}">Clear filters</a>
+resources/views/public\magazines\index.blade.php:48:                            <a href="{{ route('magazines.index') }}">Show every issue</a>
+resources/views/public\suppliers\show.blade.php:11:                <a href="{{ route('suppliers.index') }}">Industry</a>
+resources/views/public\suppliers\show.blade.php:13:                <a href="{{ route('suppliers.category', $provider->category->urlSlug()) }}">{{ $provider->category->getLabel() }}</a>
+resources/views/public\suppliers\show.blade.php:28:                        <a class="btn" href="{{ route('enquiries.listing', ['type' => 'provider', 'id' => $provider->id]) }}">Enquire via platform</a>
+resources/views/public\suppliers\show.blade.php:30:                            <a class="btn ghost" href="{{ $provider->website_url }}" rel="noopener noreferrer">Website</a>
+resources/views/public\suppliers\show.blade.php:39:                                <a class="btn ghost" href="{{ route('suppliers.onboard.edit', $provider) }}">Edit your listing</a>
+resources/views/public\suppliers\show.blade.php:47:                        <img src="{{ $provider->logoUrl() }}" alt="{{ $provider->name }} logo">
+resources/views/public\suppliers\show.blade.php:62:                            <a class="supplier-service {{ $isPrimary ? 'is-primary' : '' }}" href="{{ route('suppliers.category', $service->urlSlug()) }}">
+resources/views/public\suppliers\show.blade.php:94:                        <a class="btn" href="{{ route('enquiries.listing', ['type' => 'provider', 'id' => $provider->id]) }}">Send an enquiry</a>
+resources/views/public\suppliers\show.blade.php:118:                        <a class="btn ghost" href="{{ route('suppliers.claim', $provider) }}">This is my business</a>
+resources/views/public\partials\recent-results-teaser.blade.php:38:                            <a href="{{ route('shooters.show', $row->user->calendar_slug) }}">{{ $shooterLabel }}</a>
+resources/views/public\partials\recent-results-teaser.blade.php:48:                    <a href="{{ route('events.results', $row->event->slug) }}">{{ $row->event->title }}</a>
+resources/views/public\partials\recent-results-teaser.blade.php:55:        <a class="label" href="{{ $moreUrl }}" style="text-decoration:none;border-bottom:1px solid var(--brass)">See all results →</a>
+resources/views/public\magazines\show.blade.php:13:                    <a href="{{ route('magazines.index') }}">Magazines</a>
+resources/views/public\magazines\show.blade.php:25:                        <a href="#magazine-text">Read as text</a>
+resources/views/public\magazines\show.blade.php:53:                    data-read-url="{{ route('magazines.read', $issue->slug) }}"
+resources/views/public\magazines\show.blade.php:63:                        data-progress-url="{{ route('magazines.progress', $issue->slug) }}"
+resources/views/public\magazines\show.blade.php:72:                            <img src="{{ $issue->coverUrl() }}" alt="">
+resources/views/public\magazines\show.blade.php:100:                <form method="post" action="{{ route('magazines.download-link', $issue->slug) }}" class="enquiry-form">
+resources/views/public\magazines\show.blade.php:134:                                    <img src="{{ $advertiser['logo'] }}" alt="">
+resources/views/public\magazines\show.blade.php:139:                                    <a href="{{ $advertiser['listing_url'] }}">Directory listing</a>
+resources/views/public\membership-renewal-done.blade.php:25:                    <a href="{{ route('home') }}">Back to shootingsports.co.za</a>
+resources/views/public\matches\submitted.blade.php:26:                    <a class="btn" href="{{ route('events.submit') }}">Submit another match</a>
+resources/views/components\layouts\public.blade.php:25:    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+resources/views/components\layouts\public.blade.php:26:    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+resources/views/components\layouts\public.blade.php:27:    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
+resources/views/components\layouts\public.blade.php:28:    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
+resources/views/components\layouts\public.blade.php:29:    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+resources/views/components\layouts\public.blade.php:31:    <link rel="preconnect" href="https://fonts.googleapis.com">
+resources/views/components\layouts\public.blade.php:32:    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+resources/views/components\layouts\public.blade.php:33:    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+resources/views/components\layouts\public.blade.php:39:    <a class="skip" href="#main">Skip to content</a>
+resources/views/components\layouts\public.blade.php:42:            <a class="brand" href="{{ route('home') }}">
+resources/views/components\layouts\public.blade.php:48:                <a class="nav-search" href="{{ route('search') }}" aria-label="Search the site">
+resources/views/components\layouts\public.blade.php:56:                    <a class="btn ghost on-dark" href="{{ $listBusinessUrl }}">List your business</a>
+resources/views/components\layouts\public.blade.php:58:                <a class="btn lime" href="{{ \App\Support\ListEventDestination::url(auth()->user()) }}">List an event</a>
+resources/views/components\layouts\public.blade.php:62:                    <a class="nav-signin" href="{{ route('login') }}">Sign in</a>
+resources/views/components\layouts\public.blade.php:101:                    <a class="brand" href="{{ route('home') }}" style="margin-right:0">
+resources/views/components\layouts\public.blade.php:108:                    <p class="foot-contact"><a href="{{ route('contact') }}">Contact us</a></p>
+resources/views/components\layouts\public.blade.php:113:                        <li><a href="{{ route('calendar') }}">Events</a></li>
+resources/views/components\layouts\public.blade.php:114:                        <li><a href="{{ route('disciplines.index') }}">Sports</a></li>
+resources/views/components\layouts\public.blade.php:115:                        <li><a href="{{ route('clubs.index') }}">Clubs</a></li>
+resources/views/components\layouts\public.blade.php:116:                        <li><a href="{{ route('ranges.index') }}">Ranges</a></li>
+resources/views/components\layouts\public.blade.php:117:                        <li><a href="{{ route('suppliers.index') }}">Suppliers</a></li>
+resources/views/components\layouts\public.blade.php:118:                        <li><a href="{{ route('glossary') }}">Glossary</a></li>
+resources/views/components\layouts\public.blade.php:124:                        <li><a href="{{ route('claim') }}">For clubs</a></li>
+resources/views/components\layouts\public.blade.php:125:                        <li><a href="{{ \App\Support\ListEventDestination::url(auth()->user()) }}">List an event</a></li>
+resources/views/components\layouts\public.blade.php:127:                            <li><a href="{{ $listBusiness }}">List your business</a></li>
+resources/views/components\layouts\public.blade.php:129:                            <li><a href="{{ route('suppliers.onboard') }}">My business</a></li>
+resources/views/components\layouts\public.blade.php:131:                        <li><a href="{{ route('embed.docs') }}">Embed the calendar</a></li>
+resources/views/components\layouts\public.blade.php:137:                        <li><a href="{{ route('advertise') }}">Advertise</a></li>
+resources/views/components\layouts\public.blade.php:138:                        <li><a href="{{ route('safe-citizen') }}">Safe Citizen</a></li>
+resources/views/components\layouts\public.blade.php:139:                        <li><a href="{{ route('contact') }}">Contact</a></li>
+resources/views/components\layouts\public.blade.php:140:                        <li><a href="{{ route('terms') }}">Terms of Use</a></li>
+resources/views/components\layouts\public.blade.php:141:                        <li><a href="{{ route('privacy') }}">Privacy &amp; POPIA</a></li>
+resources/views/components\layouts\public.blade.php:148:                    <a href="{{ config('seo.facebook_url') }}" rel="noopener noreferrer" target="_blank">Facebook<span class="sr-only"> (opens in a new tab)</span></a>
+resources/views/public\more.blade.php:20:                    <li><a href="{{ route('clubs.index') }}">Clubs and associations</a></li>
+resources/views/public\more.blade.php:21:                    <li><a href="{{ route('ranges.index') }}">Ranges</a></li>
+resources/views/public\more.blade.php:22:                    <li><a href="{{ route('disciplines.index') }}">Sports</a></li>
+resources/views/public\more.blade.php:24:                        <li><a href="{{ route('magazines.index') }}">Magazine</a></li>
+resources/views/public\more.blade.php:26:                    <li><a href="{{ route('suppliers.index') }}">Industry listings</a></li>
+resources/views/public\more.blade.php:27:                    <li><a href="{{ route('contact') }}">Contact us</a></li>
+resources/views/public\more.blade.php:28:                    <li><a href="{{ route('advertise') }}">Advertise</a></li>
+resources/views/public\more.blade.php:29:                    <li><a href="{{ route('safe-citizen') }}">Safe Citizen</a></li>
+resources/views/public\more.blade.php:31:                        <li><a href="{{ route('me') }}">My home</a></li>
+resources/views/public\more.blade.php:32:                        <li><a href="{{ route('my-calendar') }}">My calendar</a></li>
+resources/views/public\more.blade.php:33:                        <li><a href="{{ route('settings.notifications') }}">Email preferences</a></li>
+resources/views/public\more.blade.php:35:                            <form method="post" action="{{ route('logout') }}">
+resources/views/public\more.blade.php:41:                        <li><a href="{{ route('login') }}">Sign in</a></li>
+resources/views/public\more.blade.php:42:                        <li><a href="{{ route('register') }}">Create an account</a></li>
+resources/views/public\matches\show.blade.php:13:                ? route('federations.show', $host->slug)
+resources/views/public\matches\show.blade.php:14:                : route('clubs.show', $host->slug))
+resources/views/public\matches\show.blade.php:16:        $rangeUrl = $venue ? route('ranges.show', $venue->slug) : null;
+resources/views/public\matches\show.blade.php:37:                                <a href="{{ $hostUrl }}">{{ $hostName }}</a>
+resources/views/public\matches\show.blade.php:45:                                <a href="{{ $rangeUrl }}">{{ $place }}</a>
+resources/views/public\matches\show.blade.php:64:                                <a href="{{ route('disciplines.province', [$hub->slug, $eventProvince->urlSlug()]) }}">{{ $hub->name }} in {{ $eventProvince->getLabel() }}</a>
+resources/views/public\matches\show.blade.php:66:                                <a href="{{ route('disciplines.show', $hub->slug) }}">{{ $hub->name }}</a>
+resources/views/public\matches\show.blade.php:116:                                    <img src="{{ $bannerUrl }}" alt="{{ $event->title }} match poster">
+resources/views/public\matches\show.blade.php:126:                                        src="{{ $mapSrc }}"
+resources/views/public\matches\show.blade.php:157:                                                        <a href="{{ route('ranges.show', $ev->slug) }}">{{ $ev->name }}</a>
+resources/views/public\matches\show.blade.php:161:                                                        · <a href="{{ $ev->directionsUrl() }}" rel="noopener noreferrer" target="_blank">Directions</a>
+resources/views/public\matches\show.blade.php:171:                                            <a href="{{ $rangeUrl }}">{{ $value }}</a>
+resources/views/public\matches\show.blade.php:176:                                                · <a href="{{ $venue->directionsUrl() }}" rel="noopener noreferrer" target="_blank">Directions</a>
+resources/views/public\matches\show.blade.php:192:                                            <a href="{{ $hostUrl }}">{{ $organiserName }}</a>
+resources/views/public\matches\show.blade.php:207:                                            <a href="{{ route('suppliers.show', $partner) }}">
+resources/views/public\matches\show.blade.php:209:                                                    <img src="{{ $partner->logoUrl() }}" alt="">
+resources/views/public\matches\show.blade.php:259:                                <a class="btn" href="#team-entry">Enter your team →</a>
+resources/views/public\matches\show.blade.php:263:                                        Prefer paper? <a href="{{ $event->entry_url }}" rel="noopener noreferrer" target="_blank">Open the entry form</a>.
+resources/views/public\matches\show.blade.php:279:                                    href="{{ $event->entry_url }}"
+resources/views/public\matches\show.blade.php:286:                                    See <a href="{{ route('terms') }}">Terms of Use</a>.
+resources/views/public\matches\show.blade.php:308:                            <a class="btn ghost" href="{{ route('ical.event', $event) }}">Add to calendar</a>
+resources/views/public\matches\show.blade.php:325:                                data-share-url="{{ route('events.show', $event->slug) }}"
+resources/views/public\matches\show.blade.php:332:                                <a href="{{ $event->entry_url }}" rel="noopener noreferrer" target="_blank">{{ parse_url($event->entry_url, PHP_URL_HOST) ?: 'the host page' }}</a>.
+resources/views/public\matches\show.blade.php:337:                            <a href="{{ route('enquiries.listing', ['type' => 'event', 'id' => $event->id]) }}">Ask the organiser</a>
+resources/views/public\matches\show.blade.php:353:                                        <li><a href="{{ route('feed', ['discipline' => $article->disciplines->first()?->slug]) }}">{{ $article->title }}</a></li>
+resources/views/public\matches\show.blade.php:362:                                    <a href="{{ $hostUrl }}">{{ $host->name }}</a>
+resources/views/public\matches\show.blade.php:366:                                    <a href="{{ $rangeUrl }}">{{ $venue->name }}</a>
+resources/views/public\matches\show.blade.php:402:                                <a href="{{ route('calendar', ['discipline' => $relatedDiscipline->slug]) }}">View all {{ $relatedDiscipline->name }} events →</a>
+resources/views/public\matches\show.blade.php:442:                                <a class="btn ghost" href="{{ route('listings.claim', ['type' => 'match', 'slug' => $event->slug]) }}">This is my match</a>
+resources/views/public\matches\show.blade.php:445:                                <a class="btn ghost" href="{{ route('listings.claim', ['type' => 'range', 'slug' => $venue->slug]) }}">This is my range</a>
+resources/views/public\partials\map-basemap.blade.php:20:    <script async src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsWebKey }}&loading=async&callback=ssOnGoogleMaps"></script>
+resources/views/public\partials\map-basemap.blade.php:21:    <script src="https://unpkg.com/leaflet.gridlayer.googlemutant@0.16.0/dist/Leaflet.GoogleMutant.js" crossorigin=""></script>
+resources/views/public\partials\map-basemap.blade.php:33:                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+resources/views/public\partials\map-basemap.blade.php:81:            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+resources/views/public\pay.blade.php:52:                        <form method="POST" action="{{ route('pay.start', ['token' => $checkout->public_token]) }}">
+resources/views/public\pay.blade.php:63:                            <a href="{{ $returnUrl }}" data-test="pay-cancel">Cancel and go back</a>
+resources/views/public\pay.blade.php:77:                            <a href="{{ $returnUrl }}" class="btn btn-primary" data-test="pay-back">
+resources/views/public\pay.blade.php:90:                            <a href="{{ $returnUrl }}" data-test="pay-back">Back to {{ $payee?->name ?? 'partner' }}</a>
+resources/views/public\suppliers\onboarded.blade.php:38:                    <a class="btn" href="{{ route('suppliers.onboard.edit', $provider) }}">Update your listing</a>
+resources/views/public\suppliers\onboarded.blade.php:40:                        <a class="btn ghost" href="{{ route('suppliers.show', $provider) }}">View public page</a>
+resources/views/public\suppliers\onboarded.blade.php:45:                        <a class="btn ghost" href="{{ route('events.submit') }}">Submit your match</a>
+resources/views/public\suppliers\onboarded.blade.php:50:                    Need a category or town change? <a href="{{ route('contact') }}">Email us</a> and we will update it.
+resources/views/public\search.blade.php:13:            <form class="dir-filters" method="get" action="{{ route('search') }}" role="search">
+resources/views/public\search.blade.php:36:                        <a href="{{ route('clubs.index') }}">Clubs</a> &middot;
+resources/views/public\search.blade.php:37:                        <a href="{{ route('ranges.index') }}">Ranges</a> &middot;
+resources/views/public\search.blade.php:38:                        <a href="{{ route('calendar') }}">Events</a> &middot;
+resources/views/public\search.blade.php:39:                        <a href="{{ route('suppliers.index') }}">Industry</a>.
+resources/views/public\search.blade.php:53:                                    <a href="{{ route('events.show', $event->slug) }}">
+resources/views/public\search.blade.php:75:                                        ? route('federations.show', $club->slug)
+resources/views/public\search.blade.php:76:                                        : route('clubs.show', $club->slug);
+resources/views/public\search.blade.php:79:                                    <a href="{{ $href }}"><strong>{{ $club->name }}</strong></a>
+resources/views/public\search.blade.php:97:                                    <a href="{{ route('ranges.show', $range->slug) }}"><strong>{{ $range->name }}</strong></a>
+resources/views/public\search.blade.php:115:                                    <a href="{{ route('suppliers.show', $supplier->slug) }}"><strong>{{ $supplier->name }}</strong></a>
+resources/views/public\search.blade.php:131:                                    <a href="{{ route('disciplines.show', $discipline->slug) }}"><strong>{{ $discipline->name }}</strong></a>
+resources/views/public\shooters\show.blade.php:14:                            <a href="{{ route('disciplines.show', $discipline) }}">{{ $discipline->name }}</a>@if (! $loop->last), @endif
+resources/views/public\shooters\mine.blade.php:34:                        Your shooter account still works. If you think this was a mistake, reply to the email we sent you or <a href="{{ route('contact') }}">contact us</a>.
+resources/views/public\shooters\mine.blade.php:49:                                <a href="{{ route('upgrade') }}"><b>Add a card</b></a> to keep Pro after that. No auto-billing. We never took a card in the first place.
+resources/views/public\shooters\mine.blade.php:62:                            <a href="{{ route('upgrade') }}">Pro removes the limit</a>
+resources/views/public\shooters\mine.blade.php:69:                    <p><a class="btn" href="{{ route('calendar') }}">Browse the calendar</a></p>
+resources/views/public\shooters\mine.blade.php:101:                <x-calendar-subscribe :ics="route('ical.shooter', $user->calendar_token)" />
+resources/views/public\shooters\mine.blade.php:102:                    <form method="post" action="{{ route('my-calendar.reset-link') }}" style="margin-top:14px">
+resources/views/public\shooters\mine.blade.php:107:                    <form method="post" action="{{ route('my-calendar.visibility') }}" style="margin-top:22px">
+resources/views/public\shooters\mine.blade.php:129:                                    <a class="label" href="{{ route('clubs.show', $membership->organisation->slug) }}" style="text-decoration:none;border-bottom:1px solid var(--brass)">{{ $membership->organisation->name }}</a>
+resources/views/public\shooters\log.blade.php:17:                            <a href="{{ route('upgrade') }}">Pro removes the limit</a>
+resources/views/public\shooters\log.blade.php:52:                <form method="get" action="{{ route('my-log') }}" class="my-log-filters">
+resources/views/public\shooters\log.blade.php:75:                            <a class="btn ghost" href="{{ route('my-log.print', ['year' => $filters['year']]) }}" target="_blank" rel="noopener">Print/save as PDF · {{ $filters['year'] }}</a>
+resources/views/public\shooters\log.blade.php:76:                            <a class="btn ghost" href="{{ route('my-log.export.csv', ['year' => $filters['year']]) }}">Export CSV</a>
+resources/views/public\shooters\log.blade.php:113:                                            <a href="{{ route('events.show', $entry->event->slug) }}">{{ $entry->event_name_snapshot }}</a>
+resources/views/public\shooters\log.blade.php:142:                                        <form method="post" action="{{ route('my-log.destroy', $entry->id) }}" onsubmit="return confirm('Remove this match from your log?');" style="display:inline">
+resources/views/public\shooters\log-dedicated-print.blade.php:120:            <a class="ghost" href="{{ route('my-log') }}">Back to log</a>
+resources/views/public\shooters\log-dedicated-print.blade.php:121:            <a class="ghost" href="{{ route('my-log.export.dedicated') }}">Download CSV</a>
+resources/views/public\static\terms.blade.php:7:                <p>Last updated: 13 December 2026. Questions? <a href="{{ route('contact') }}">Send us an enquiry.</a></p>
+resources/views/components\layouts\coming-soon.blade.php:15:    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+resources/views/components\layouts\coming-soon.blade.php:16:    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+resources/views/components\layouts\coming-soon.blade.php:17:    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
+resources/views/components\layouts\coming-soon.blade.php:18:    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
+resources/views/components\layouts\coming-soon.blade.php:19:    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+resources/views/components\layouts\coming-soon.blade.php:21:    <link rel="preconnect" href="https://fonts.googleapis.com">
+resources/views/components\layouts\coming-soon.blade.php:22:    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+resources/views/components\layouts\coming-soon.blade.php:23:    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+resources/views/public\static\embed.blade.php:16:  src="{{ url('/embed/calendar') }}?club=your-club-slug"
+resources/views/public\static\embed.blade.php:31:                <p style="max-width:40rem">Signed-in shooters add matches to <a href="{{ route('my-calendar') }}">My calendar</a>. The embed URL on that page uses a private token, not your name.</p>
+resources/views/public\static\embed.blade.php:44:                <pre class="mono embed-code">&lt;script src="{{ url('/embed/calendar.js') }}" data-club="your-club-slug"&gt;&lt;/script&gt;</pre>
+resources/views/public\static\embed.blade.php:47:                <iframe src="{{ route('embed.calendar') }}" title="Embedded match calendar" style="width:100%;min-height:520px;border:1px solid var(--rule);margin-top:12px"></iframe>
+resources/views/public\static\payout-terms.blade.php:7:                <p>Version: <code>{{ $termsVersion }}</code>. Questions? <a href="{{ route('contact') }}">Send us an enquiry.</a></p>
+resources/views/public\suppliers\index.blade.php:33:                <form class="dir-filters mt-10" method="get" action="{{ route('suppliers.index') }}" style="margin-bottom:20px">
+resources/views/public\suppliers\index.blade.php:43:                        <a class="btn ghost" href="{{ route('suppliers.index', $division ? ['division' => $division->value] : []) }}">Clear</a>
+resources/views/public\suppliers\index.blade.php:55:                                    <a class="btn ghost" href="{{ route('suppliers.index') }}">Clear search</a>
+resources/views/public\suppliers\index.blade.php:56:                                    <a class="btn ghost" href="{{ route('suppliers.onboard') }}">List a business</a>
+resources/views/public\suppliers\index.blade.php:62:                                    <a class="listing" href="{{ route('suppliers.show', $match->slug) }}">
+resources/views/public\suppliers\index.blade.php:80:                        <a class="disc {{ $count === 0 ? 'is-quiet' : '' }}" href="{{ route('suppliers.category', $category->urlSlug()) }}">
+resources/views/public\static\privacy.blade.php:16:                <p>A self-hosted, first-party install of <a href="https://umami.is" target="_blank" rel="noopener">Umami</a> records anonymous pageviews. That install sets no cookies and collects no personal identifiers. Those counts stay on our infrastructure.</p>
+resources/views/public\static\privacy.blade.php:17:                <p>Public pages also load <a href="https://tagmanager.google.com/" target="_blank" rel="noopener">Google Tag Manager</a> (container <code>GTM-P4VMCZ6G</code>). Tags in that container, including Google Analytics where we enable it, can set cookies and send usage information to Google: pages viewed, the referring site, general location derived from the IP address, and device and browser details. Google processes that information to measure how the site is used. We do not sell personal information.</p>
+resources/views/public\static\privacy.blade.php:29:                <p>Signed-in shooters can delete the account from inside the mobile app (Me &rarr; Delete account) or from <code>/me/settings</code> on the website. Both routes do the same thing: the account is soft-deleted immediately &mdash; profile, saved matches, follows, attendance log, device tokens, and personal access tokens are hidden and the session is signed out &mdash; and a scheduled job hard-deletes every row thirty (30) days later. Within that window you can <a href="{{ route('contact') }}">send us an enquiry</a> to restore the account.</p>
+resources/views/public\static\privacy.blade.php:34:                <p>Data requests, corrections and takedown notices come in through the <a href="{{ route('contact') }}">website contact form</a>. A fuller POPIA notice will accompany user accounts in the next release.</p>
+resources/views/public\ranges\show.blade.php:25:                    <img class="page-hero-poster" src="{{ $photos[0] }}" alt="{{ $venue->photoAlt($photos[0]) }}">
+resources/views/public\ranges\show.blade.php:41:                                <img src="{{ $photo }}" alt="{{ $venue->photoAlt($photo) }}">
+resources/views/public\ranges\show.blade.php:113:                    <a class="btn" href="{{ route('enquiries.listing', ['type' => 'venue', 'id' => $venue->id]) }}">Enquire via platform</a>
+resources/views/public\ranges\show.blade.php:115:                        <a class="btn ghost" href="{{ $venue->website_url }}" rel="noopener noreferrer">Website</a>
+resources/views/public\ranges\show.blade.php:117:                    <a class="btn ghost" href="{{ $venue->directionsUrl() }}" rel="noopener noreferrer" target="_blank">Directions</a>
+resources/views/public\ranges\show.blade.php:122:                            <img src="{{ $venue->logoUrl() }}" alt="{{ $venue->name }} logo">
+resources/views/public\ranges\show.blade.php:128:                                src="{{ $mapSrc }}"
+resources/views/public\ranges\show.blade.php:144:                                    <a class="tag" href="{{ route('disciplines.province', [$discipline->slug, $venue->province->urlSlug()]) }}" aria-label="{{ $discipline->name }} in {{ $venue->province->getLabel() }}">{{ $discipline->name }}</a>
+resources/views/public\ranges\show.blade.php:146:                                    <a class="tag" href="{{ route('disciplines.show', $discipline->slug) }}">{{ $discipline->name }}</a>
+resources/views/public\ranges\show.blade.php:173:                                <a href="{{ $club->isFederationListing() ? route('federations.show', $club->slug) : route('clubs.show', $club->slug) }}">{{ $club->name }}</a>
+resources/views/public\ranges\show.blade.php:186:                            <a class="btn ghost" href="{{ $manageUrl }}">Manage this range</a>
+resources/views/public\ranges\show.blade.php:196:                            <a class="btn ghost" href="{{ route('listings.claim', ['type' => 'range', 'slug' => $venue->slug]) }}">This is my range</a>
+resources/views/public\suppliers\category.blade.php:12:                    <p class="label"><a href="{{ route('suppliers.index') }}">Industry</a> / {{ $category->getLabel() }}</p>
+resources/views/public\suppliers\category.blade.php:21:                <a href="{{ route('suppliers.category', $category->urlSlug()) }}" class="{{ $province === null ? 'on' : '' }}">All provinces</a>
+resources/views/public\suppliers\category.blade.php:23:                    <a href="{{ route('suppliers.province', [$category->urlSlug(), $item->urlSlug()]) }}" class="{{ $province === $item ? 'on' : '' }}">{{ $item->getLabel() }}</a>
+resources/views/public\suppliers\category.blade.php:48:                                Free to list. <a href="{{ \App\Support\SupplierListing::startUrl() }}">List your business</a>
+resources/views/public\suppliers\category.blade.php:58:                        <a class="btn" href="{{ \App\Support\SupplierListing::startUrl() }}">List your business</a>
+resources/views/public\static\safe-citizen.blade.php:4:    :canonical="route('safe-citizen')"
+resources/views/public\static\safe-citizen.blade.php:5:    image="{{ asset('images/partners/safe-citizen.png') }}"
+resources/views/public\static\safe-citizen.blade.php:20:                        <a class="btn lime" href="{{ $site }}" rel="noopener noreferrer" target="_blank">
+resources/views/public\static\safe-citizen.blade.php:23:                        <a class="btn ghost on-dark" href="{{ $join }}" rel="noopener noreferrer" target="_blank">
+resources/views/public\static\safe-citizen.blade.php:30:                    src="{{ asset('images/partners/safe-citizen.png') }}"
+resources/views/public\static\safe-citizen.blade.php:52:                        <a href="mailto:{{ $email }}">{{ $email }}</a>
+resources/views/public\static\safe-citizen.blade.php:129:                            <a href="{{ $link['href'] }}" rel="noopener noreferrer" target="_blank">
+resources/views/public\static\safe-citizen.blade.php:138:                            <a href="{{ $social['href'] }}" rel="noopener noreferrer" target="_blank">
+resources/views/public\static\account-delete.blade.php:21:                <p>Send an email from the address on your account to <a href="mailto:privacy@shootingsports.co.za?subject=Delete%20my%20account">privacy@shootingsports.co.za</a> with the subject <b>&ldquo;Delete my account&rdquo;</b>. We acknowledge within two (2) business days and complete the request within thirty (30) days, which is the POPIA deadline. You do not need to install the app to use this route, and you do not need a signed-in account on the website.</p>
+resources/views/public\static\account-delete.blade.php:22:                <p>If you no longer have access to the original email address, <a href="{{ route('contact') }}">send us an enquiry</a> from the website contact form and we will verify your identity before processing.</p>
+resources/views/public\static\account-delete.blade.php:35:                <p>Within the thirty-day window you can <a href="{{ route('contact') }}">send us an enquiry</a> to restore the account. After the window closes the data is gone and cannot be recovered.</p>
+resources/views/public\static\account-delete.blade.php:47:                <p>You must hand those listings over before you can delete your account. The mobile app and the website block the delete action and list exactly what needs to be transferred: another owner on the organisation, another approved match director for your matches, or a staff takeover. <a href="{{ route('contact') }}">Send us an enquiry</a> if you need staff to accept the hand-over.</p>
+resources/views/public\static\account-delete.blade.php:51:                    <li><a href="{{ route('privacy') }}">Privacy &amp; POPIA notice</a> &mdash; what personal information we hold and how we handle it.</li>
+resources/views/public\static\account-delete.blade.php:52:                    <li><a href="{{ route('terms') }}">Terms of Use</a> &mdash; section 17 restates the deletion mechanics in the context of our terms.</li>
+resources/views/public\ranges\index.blade.php:20:                <a href="{{ route('ranges.index', $query) }}" @class(['on' => $view === 'list'])>List</a>
+resources/views/public\ranges\index.blade.php:21:                <a href="{{ route('ranges.index', [...$query, 'view' => 'map']) }}" @class(['on' => $view === 'map'])>Map</a>
+resources/views/public\ranges\index.blade.php:24:            <form class="dir-filters" method="get" action="{{ route('ranges.index') }}">
+resources/views/public\ranges\index.blade.php:89:                        <a class="dir-row" data-range="{{ $venue->slug }}" href="{{ route('ranges.show', $venue->slug) }}">
+resources/views/public\ranges\index.blade.php:91:                                <img class="dir-logo is-cover" src="{{ $cover }}" alt="">
+resources/views/public\ranges\index.blade.php:139:                                <a class="btn ghost" href="{{ route('ranges.index') }}">Clear filters</a>
+resources/views/public\ranges\index.blade.php:140:                                <a class="btn ghost" href="{{ route('clubs.index') }}">Browse clubs instead</a>
+resources/views/public\ranges\index.blade.php:150:    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+resources/views/public\ranges\index.blade.php:151:    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+resources/views/public\ranges\index.blade.php:182:                `<strong>${escapeHtml(pin.name)}</strong>${place}<br><a href="${escapeHtml(pin.url)}">Open range</a>`,
+resources/views/public\static\partials\terms-body.blade.php:12:                <p>By accessing or using the website, creating an account, claiming a listing, submitting content, or subscribing to Pro, you agree to these Terms and to our <a href="{{ route('privacy') }}">Privacy &amp; POPIA</a> notice. If you do not agree, do not use the service.</p>
+resources/views/public\static\partials\terms-body.blade.php:76:                <p>Report inaccurate, unsafe, or unlawful listings via the <a href="{{ route('contact') }}">website contact form</a> (or use any in-product report action if provided). We will review in good faith and may remove or amend listings. This is not a commitment to any specific response time.</p>
+resources/views/public\static\partials\terms-body.blade.php:100:                <p>Personal information is handled as described in our <a href="{{ route('privacy') }}">Privacy &amp; POPIA</a> notice. Do not submit firearm licence numbers, competency certificate numbers, or ID numbers unless a specific feature expressly and lawfully requires them (we do not ask for those for ordinary shooter or director accounts).</p>
+resources/views/public\static\partials\terms-body.blade.php:111:                <p>Both routes do the same thing. Your profile, saved matches, follows, attendance log, device tokens, and personal access tokens are hidden immediately and you are signed out. A scheduled job then hard-deletes every row thirty (30) days later. Within that thirty-day window you can <a href="{{ route('contact') }}">send us an enquiry</a> to restore the account; after the purge the data is gone and cannot be restored.</p>
+resources/views/public\static\partials\terms-body.blade.php:112:                <p>If you manage a club, shop, range, or are an approved match director, you must hand those listings over to another owner or to us before you can delete your account. The app and the website block the delete action with the list of items to transfer. <a href="{{ route('contact') }}">Send us an enquiry</a> if you need staff to take the hand-over.</p>
+resources/views/public\static\claim.blade.php:9:                    <a class="btn" href="{{ route('login') }}">Sign in</a>
+resources/views/public\static\claim.blade.php:10:                    <a class="btn ghost on-dark" href="{{ route('register') }}">Create an account</a>
+resources/views/public\static\partials\payout-terms-body.blade.php:2:                <p>These terms apply when your club enrols a <strong>payout account</strong> on shootingsports.co.za so shooters can pay match entry fees on this site. They supplement our <a href="{{ route('terms') }}">Terms of Use</a> and <a href="{{ route('privacy') }}">Privacy &amp; POPIA notice</a>.</p>
+resources/views/public\static\partials\payout-terms-body.blade.php:28:                    <li>Once your payout account is Active you cannot change the bank details yourself. <a href="{{ route('contact') }}">Send us an enquiry via the website contact form</a> &mdash; a staff member will suspend the account so you can edit and resubmit.</li>
