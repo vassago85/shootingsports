@@ -154,6 +154,8 @@ it('shows the NRL22 match-director deck to a guest', function () {
         ->assertSee('Download a CSV', false)
         ->assertSee('No payout request', false)
         ->assertSee('Each Match Director gets their own payout.', false)
+        ->assertSee('NRL22 memberships live on shootingsports.co.za.', false)
+        ->assertSee('NRL22 owns the register. We run the desk. You run the match.', false)
         ->assertSee('data-calc="nrl22"', false)
         ->assertSee(route('contact'), false)
         ->assertSee(route('home'), false)

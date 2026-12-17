@@ -116,13 +116,43 @@
         </div>
       </div>
       <article class="card">
-        <h3>Set up by NRL22</h3>
-        <p>NRL22 keeps the membership register and the two fees. The Match Director publishes the match and takes the entries; the right rate is applied to each shooter at checkout.</p>
+        <h3>Set by NRL22</h3>
+        <p>NRL22 sets the two match fees from their dashboard. The Match Director publishes the match and takes the entries; the right rate is applied to each shooter at checkout.</p>
       </article>
     </div>
   </section>
 
-  {{-- 6. Who is paid where. ---------------------------------- --}}
+  {{-- 6. Memberships on the platform. ------------------------ --}}
+  <section class="slide">
+    <p class="eyebrow">Memberships</p>
+    <h2>NRL22 memberships live on shootingsports.co.za.</h2>
+    <p class="lede">NRL22 owns the membership register. ShootingSports runs the desk — shooters sign up and renew on the site, pay by Paystack or EFT, and NRL22's money settles to NRL22's bank account.</p>
+    <div class="grid cards-4">
+      <article class="card">
+        <x-ss-icon name="users" />
+        <h3>Sign up online</h3>
+        <p>A shooter joins NRL22 from shootingsports.co.za. Their member status shows up on the match page at checkout the same day.</p>
+      </article>
+      <article class="card">
+        <x-ss-icon name="credit-card" />
+        <h3>Pay by card or EFT</h3>
+        <p>Paystack for cards; EFT as a fallback for anyone who prefers it. Membership money settles to NRL22's own Paystack subaccount, not to any Match Director.</p>
+      </article>
+      <article class="card">
+        <x-ss-icon name="receipt" />
+        <h3>NRL22 sets the fee</h3>
+        <p>NRL22 sets the annual fee from their dashboard. Change it, and the next renewal invoice goes out at the new amount.</p>
+      </article>
+      <article class="card">
+        <x-ss-icon name="clipboard-check" />
+        <h3>Renewals on cue</h3>
+        <p>Renewal reminders go out before a membership lapses. No one has to chase a spreadsheet to find out who is still a member.</p>
+      </article>
+    </div>
+    <p class="fine">Member status is used by every Match Director's match to apply R{{ \App\Support\PresentationPricing::nrl22MemberFeeRand() }} at checkout. If a shooter's membership lapses, the next entry falls back to the R{{ \App\Support\PresentationPricing::nrl22NonMemberFeeRand() }} rate automatically.</p>
+  </section>
+
+  {{-- 7. Who is paid where. ---------------------------------- --}}
   <section class="slide">
     <p class="eyebrow">How NRL22 is set up on the platform</p>
     <h2>Each Match Director gets their own payout.</h2>
@@ -232,12 +262,12 @@
   {{-- 11. Who does what. ------------------------------------- --}}
   <section class="slide">
     <p class="eyebrow">Who does what</p>
-    <h2>NRL22 keeps the members. You run the match.</h2>
+    <h2>NRL22 owns the register. We run the desk. You run the match.</h2>
     <div class="grid grid-2">
       <article class="card">
         <span class="num">NRL22</span>
         <h3>The organisation</h3>
-        <p>Keeps the members' register, issues membership invoices, takes the membership payment, sets next year's fees.</p>
+        <p>Owns the member register, sets the annual membership fee and the two match fees, decides who is in and who is not. Money settles to NRL22's bank.</p>
       </article>
       <article class="card">
         <span class="num">Match Director</span>
@@ -245,6 +275,7 @@
         <p>Publishes the match, takes the entries, marks cash paid, confirms attendance, brings the scores across.</p>
       </article>
     </div>
+    <p class="fine">Everything else — joining, renewing, invoicing, chasing lapsed members, taking payments, splitting member and non-member rates at checkout — ShootingSports runs on the platform.</p>
   </section>
 
   {{-- 12. Close. --------------------------------------------- --}}
