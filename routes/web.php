@@ -313,6 +313,7 @@ Route::view('/presentations/clubs', 'presentations.clubs')->name('presentations.
 Route::view('/presentations/organisers', 'presentations.organisers')->name('presentations.organisers');
 Route::view('/presentations/nrl22', 'presentations.nrl22')->name('presentations.nrl22');
 Route::view('/presentations/nrl22-owner', 'presentations.nrl22-owner')->name('presentations.nrl22-owner');
+Route::get('/safe-citizen', [StaticPageController::class, 'safeCitizen'])->name('safe-citizen');
 Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
 Route::get('/account/delete', [StaticPageController::class, 'accountDeletion'])->name('account.delete');

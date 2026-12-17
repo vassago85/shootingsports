@@ -4865,3 +4865,198 @@ html[lang] body.ss-public .match-page .page-hero p {
 .more-links button:focus-visible {
     color: var(--brass-dk);
 }
+
+/* Safe Citizen. A forest tribute page inside the public light theme. */
+.advocate-hero {
+    background:
+        radial-gradient(ellipse at 85% 0%, rgba(197, 224, 122, .18), transparent 46%),
+        #0e3328;
+    color: #f4f7f2;
+    padding: 56px 0 48px;
+}
+.advocate-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(220px, 420px);
+    gap: 40px;
+    align-items: center;
+}
+.advocate-hero .label { color: #c5e07a; }
+.advocate-hero h1 {
+    margin-top: 10px;
+    max-width: 12ch;
+    color: #fff;
+    font-size: clamp(44px, 6vw, 72px);
+    font-weight: 700;
+    line-height: .92;
+    letter-spacing: -.02em;
+    text-transform: uppercase;
+}
+.advocate-hero .lede {
+    max-width: 46ch;
+    margin: 18px 0 0;
+    color: #d5e2d6;
+    font-size: 18px;
+    line-height: 1.5;
+}
+.advocate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+}
+.advocate-actions .btn { min-height: 48px; border-radius: 10px; }
+.advocate-mark {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: screen;
+}
+.advocate-identity {
+    background: #e7efe8;
+    color: #10251f;
+    border-bottom: 1px solid #dce3de;
+}
+.advocate-identity-grid {
+    display: grid;
+    grid-template-columns: 1.4fr .8fr 1.2fr;
+    gap: 24px;
+    padding: 22px 24px;
+}
+.advocate-identity .label { color: #245d3f; }
+.advocate-identity-value {
+    margin: 4px 0 0;
+    font-family: var(--f-display);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: #10251f;
+}
+.advocate-identity-value a {
+    color: #245d3f;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.advocate-identity-meta {
+    margin: 4px 0 0;
+    color: #52655e;
+    font-size: 14px;
+}
+.advocate-quotes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+.advocate-quote {
+    margin: 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #dce3de;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+}
+.advocate-quote p {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: clamp(26px, 2.4vw, 32px);
+    font-weight: 700;
+    line-height: .98;
+    letter-spacing: -.01em;
+    text-transform: uppercase;
+    color: #10251f;
+}
+.advocate-quote footer {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #52655e;
+}
+.advocate-work { background: #fff; }
+.advocate-intro,
+.advocate-focus {
+    max-width: 68ch;
+    margin: 0 0 22px;
+    color: #10251f;
+}
+.advocate-focus { margin: 22px 0 0; color: #52655e; }
+.advocate-pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.advocate-pillars article {
+    padding: 22px;
+    background: #f7f8f5;
+    border: 1px solid #dce3de;
+    border-radius: 14px;
+}
+.advocate-pillars h3 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    text-transform: uppercase;
+    color: #10251f;
+}
+.advocate-pillars p { margin: 0; color: #52655e; }
+.advocate-close {
+    background: #0e3328;
+    color: #f4f7f2;
+    padding: 64px 0 72px;
+}
+.advocate-close .label { color: #c5e07a; }
+.advocate-close h2 {
+    margin-top: 8px;
+    max-width: 16ch;
+    color: #fff;
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 700;
+    line-height: .95;
+    text-transform: uppercase;
+}
+.advocate-close p {
+    max-width: 58ch;
+    margin: 16px 0 0;
+    color: #d5e2d6;
+}
+.advocate-links,
+.advocate-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+}
+.advocate-socials { margin-top: 12px; }
+.advocate-links a,
+.advocate-socials a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+}
+.advocate-links a {
+    background: #c5e07a;
+    color: #10251f;
+}
+.advocate-links a:hover { background: #d2ea96; }
+.advocate-socials a {
+    border: 1px solid rgba(255, 255, 255, .35);
+    color: #f4f7f2;
+}
+.advocate-socials a:hover { border-color: #c5e07a; color: #c5e07a; }
+@media (max-width: 800px) {
+    .advocate-hero { padding: 36px 0 32px; }
+    .advocate-hero-grid,
+    .advocate-identity-grid,
+    .advocate-quotes,
+    .advocate-pillars { grid-template-columns: 1fr; }
+    .advocate-mark { max-width: 420px; margin: 0 auto; }
+    .advocate-hero h1 { max-width: none; }
+}

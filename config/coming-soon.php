@@ -65,6 +65,7 @@ return [
         'presentations.nrl22',
         'presentations.nrl22-owner',
         'advertise',
+        'safe-citizen',
         'placements.click',
         'contact',
         'enquiries.listing',

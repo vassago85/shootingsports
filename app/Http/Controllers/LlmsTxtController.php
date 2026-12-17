@@ -68,6 +68,7 @@ class LlmsTxtController extends Controller
             '- '.route('claim').' — For clubs',
             '- '.route('embed.docs').' — Embed the calendar',
             '- '.route('advertise').' — Advertise',
+            '- '.route('safe-citizen').' — Safe Citizen, a non-profit that defends lawful firearm owners',
             '- '.route('contact').' — Contact',
             '- '.route('privacy').' — Privacy and POPIA',
             '- '.route('terms').' — Terms of Use',

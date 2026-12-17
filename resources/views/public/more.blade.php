@@ -26,6 +26,7 @@
                     <li><a href="{{ route('suppliers.index') }}">Industry listings</a></li>
                     <li><a href="{{ route('contact') }}">Contact us</a></li>
                     <li><a href="{{ route('advertise') }}">Advertise</a></li>
+                    <li><a href="{{ route('safe-citizen') }}">Safe Citizen</a></li>
                     @auth
                         <li><a href="{{ route('me') }}">My home</a></li>
                         <li><a href="{{ route('my-calendar') }}">My calendar</a></li>

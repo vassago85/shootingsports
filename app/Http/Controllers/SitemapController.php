@@ -106,6 +106,7 @@ class SitemapController extends Controller
             'suppliers.index',
             'advertise',
             'contact',
+            'safe-citizen',
             'privacy',
             'terms',
         ];
