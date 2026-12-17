@@ -134,6 +134,7 @@ it('keeps both decks open when the coming-soon gate is on', function () {
     $this->get(route('presentations.clubs'))->assertOk();
     $this->get(route('presentations.organisers'))->assertOk();
     $this->get(route('presentations.nrl22'))->assertOk();
+    $this->get(route('presentations.nrl22-owner'))->assertOk();
 });
 
 it('shows the NRL22 match-director deck to a guest', function () {
@@ -179,6 +180,44 @@ it('reads its NRL22 pricing from the single source of truth', function () {
         ->toContain('"nrl22NonMemberFeeRand":'.PresentationPricing::nrl22NonMemberFeeRand());
 });
 
+it('shows the NRL22 owner deck to a guest', function () {
+    $illustrative = PresentationPricing::nrl22IllustrativeMembershipRand();
+    $settle = PresentationPricing::nrl22MembershipSettlement($illustrative);
+
+    $body = $this->get(route('presentations.nrl22-owner'))
+        ->assertOk()
+        ->assertSee('For the NRL22 owner', false)
+        ->assertSee('Your members.', false)
+        ->assertSee('Your money.', false)
+        ->assertSee('Our admin.', false)
+        ->assertSee('Two prices. Both come off the top.', false)
+        ->assertSee('Shooters join NRL22 on shootingsports.co.za.', false)
+        ->assertSee('Illustrated on an R'.$illustrative.' membership.', false)
+        ->assertSee(PresentationPricing::formatRand($settle['platform']), false)
+        ->assertSee(PresentationPricing::formatRand($settle['nrl22']), false)
+        ->assertSee('Each Match Director keeps their own payout.', false)
+        ->assertSee('One live membership roll.', false)
+        ->assertSee('Activate NRL22\'s payout account.', false)
+        ->assertSee('NRL22 owns it. We run it.', false)
+        ->assertSee('data-calc="nrl22-owner"', false)
+        ->assertSee(route('contact'), false)
+        ->assertSee(route('presentations.nrl22'), false)
+        ->getContent();
+
+    // The owner deck must talk to the owner, not the Match Director,
+    // so the MD deck's hero line cannot leak across by accident.
+    expect($body)->not->toContain('Run the match, not the admin.');
+});
+
+it('reads its NRL22 owner pricing from the single source of truth', function () {
+    $body = $this->get(route('presentations.nrl22-owner'))->assertOk()->getContent();
+
+    expect($body)
+        ->toContain('"nrl22MembershipFeePercent":'.PresentationPricing::nrl22MembershipFeePercent())
+        ->and($body)
+        ->toContain('"nrl22IllustrativeMembershipRand":'.PresentationPricing::nrl22IllustrativeMembershipRand());
+});
+
 it('has every CTA pointing at a real public route', function () {
     // Shared CTAs on both decks: Return to home, request a demo.
     foreach (['presentations.clubs', 'presentations.organisers'] as $route) {
@@ -214,7 +253,7 @@ it('does not fabricate a shooter plan price when Pro is still off', function () 
     // Pro is disabled by default (config/plans.php, 'pro_enabled').
     // None of the three decks should quote the shooter R45/month price
     // — those are not clubs-and-organisers conversations.
-    foreach (['presentations.clubs', 'presentations.organisers', 'presentations.nrl22'] as $route) {
+    foreach (['presentations.clubs', 'presentations.organisers', 'presentations.nrl22', 'presentations.nrl22-owner'] as $route) {
         $this->get(route($route))
             ->assertOk()
             ->assertDontSee('R45 / month');

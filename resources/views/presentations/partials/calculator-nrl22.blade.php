@@ -30,6 +30,6 @@
     <div class="calc-row"><span>ShootingSports (R{{ \App\Support\PresentationPricing::nrl22TransactionRand() }} per paid transaction)</span><b data-out="platform">—</b></div>
     <div class="calc-row"><span>Estimated Paystack processing fees</span><b data-out="paystack">—</b></div>
     <div class="calc-row calc-row--headline"><span>Remaining for the Match Director</span><b data-out="remaining">—</b></div>
-    <p class="calc-note">Illustrative. One payment per entry at Paystack's published South Africa local-card rate, excluding VAT. Excludes the match's other expenses. The same R{{ \App\Support\PresentationPricing::nrl22TransactionRand() }} applies to a membership payment.</p>
+    <p class="calc-note">Illustrative. One payment per entry at Paystack's published South Africa local-card rate, excluding VAT. Excludes the match's other expenses. Memberships are run by NRL22, settled to NRL22's own bank account, and are not reflected here.</p>
   </div>
 </div>

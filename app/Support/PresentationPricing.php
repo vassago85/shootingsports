@@ -85,6 +85,28 @@ class PresentationPricing
     }
 
     /**
+     * NRL22 arrangement: ShootingSports' cut on one paid membership
+     * payment, as a percentage of the membership fee. Deducted at
+     * source as Paystack's split `transaction_charge` so NRL22 does
+     * not get an end-of-month invoice from us.
+     */
+    public static function nrl22MembershipFeePercent(): float
+    {
+        return 3.0;
+    }
+
+    /**
+     * Illustrative annual NRL22 membership fee used by the owner deck.
+     * NRL22 sets their own fee from the dashboard; this is only the
+     * default value the calculator opens with so the owner has a
+     * concrete example to drag from.
+     */
+    public static function nrl22IllustrativeMembershipRand(): int
+    {
+        return 400;
+    }
+
+    /**
      * Local-card settlement for one NRL22 match fee.
      *
      * Paystack's fee is 2.9% + R1 excluding VAT, then 15% VAT on that
@@ -111,6 +133,37 @@ class PresentationPricing
         return [
             'paystack_incl_vat' => ($exclCents + $vatCents) / 100,
             'director' => $directorCents / 100,
+        ];
+    }
+
+    /**
+     * Local-card settlement for one NRL22 membership payment.
+     *
+     * Same Paystack math as the match fee: 2.9% + R1 excluding VAT,
+     * then 15% VAT on that fee. ShootingSports takes 3% of the gross
+     * membership fee as the split transaction_charge. NRL22 keeps the
+     * remainder, which settles to NRL22's own Paystack subaccount.
+     *
+     * @return array{paystack_incl_vat: float, platform: float, nrl22: float}
+     */
+    public static function nrl22MembershipSettlement(int $membershipFeeRand): array
+    {
+        $grossCents = max(0, $membershipFeeRand) * 100;
+        $exclCents = 0;
+
+        if ($grossCents > 0) {
+            $exclCents = (int) round($grossCents * self::paystackFeePercent() / 100);
+            $exclCents += (int) round(self::paystackFlatRand() * 100);
+        }
+
+        $vatCents = (int) round($exclCents * 15 / 100);
+        $platformCents = (int) round($grossCents * self::nrl22MembershipFeePercent() / 100);
+        $nrl22Cents = max(0, $grossCents - $exclCents - $vatCents - $platformCents);
+
+        return [
+            'paystack_incl_vat' => ($exclCents + $vatCents) / 100,
+            'platform' => $platformCents / 100,
+            'nrl22' => $nrl22Cents / 100,
         ];
     }
 
@@ -197,6 +250,8 @@ class PresentationPricing
             'nrl22TransactionRand' => self::nrl22TransactionRand(),
             'nrl22MemberFeeRand' => self::nrl22MemberFeeRand(),
             'nrl22NonMemberFeeRand' => self::nrl22NonMemberFeeRand(),
+            'nrl22MembershipFeePercent' => self::nrl22MembershipFeePercent(),
+            'nrl22IllustrativeMembershipRand' => self::nrl22IllustrativeMembershipRand(),
         ];
     }
 }

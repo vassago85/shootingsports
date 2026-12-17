@@ -63,6 +63,7 @@ return [
         'presentations.clubs',
         'presentations.organisers',
         'presentations.nrl22',
+        'presentations.nrl22-owner',
         'advertise',
         'placements.click',
         'contact',

@@ -1302,7 +1302,8 @@
 
   /*
    * Interactive calculators. Each root is a .calc element with
-   * data-calc="club", data-calc="event" or data-calc="nrl22" and data-field="..."
+   * data-calc="club", data-calc="event", data-calc="nrl22" or data-calc="nrl22-owner"
+   * with data-field="..."
    * inputs/outputs inside. Math uses window.SSPricing so a config
    * change in PHP is reflected without touching this file.
    */
@@ -1411,11 +1412,37 @@
       out('remaining', fmtRand(remaining));
     }
 
+    function recalcNrl22Owner(root) {
+      // Owner deck: NRL22's take-home on a year of memberships.
+      // Paystack is per-payment, so a bigger fee grows the ShootingSports
+      // 3% and Paystack together — the calculator makes that visible.
+      const fee = num(root.querySelector('[data-field="membershipFee"]'));
+      const members = num(root.querySelector('[data-field="members"]'));
+      const pct = window.SSPricing.nrl22MembershipFeePercent;
+
+      const revenue = members * fee;
+      const platform = revenue * (pct / 100);
+      const paystackPerMember = fee > 0 ? paystackFeeOn(fee) : 0;
+      const paystack = members * paystackPerMember;
+      const remaining = revenue - platform - paystack;
+
+      const out = (field, value) => {
+        const el = root.querySelector('[data-out="' + field + '"]');
+        if (el) el.textContent = value;
+      };
+      out('revenue', fmtRand(revenue));
+      out('platform', fmtRand(platform));
+      out('paystack', fmtRand(paystack));
+      out('remaining', fmtRand(remaining));
+    }
+
     document.querySelectorAll('.calc').forEach((root) => {
       const kind = root.getAttribute('data-calc');
       const recalc = kind === 'event'
         ? recalcEvent
-        : (kind === 'nrl22' ? recalcNlr22 : recalcClub);
+        : (kind === 'nrl22'
+          ? recalcNlr22
+          : (kind === 'nrl22-owner' ? recalcNrl22Owner : recalcClub));
       const defaults = {};
 
       root.querySelectorAll('[data-field]').forEach((input) => {
