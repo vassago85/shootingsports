@@ -31,7 +31,8 @@ function seedPopulatedIndustry(int $count = 5): void
 it('renders the new tagline on the home hero', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee("South Africa's shooting calendar", false)
+        ->assertSee("South Africa's", false)
+        ->assertSee('shooting calendar', false)
         ->assertSee('Free to list, free to use.', false)
         ->assertDontSee('Find your <em>sport</em>', false)
         ->assertDontSee('The national register of South African shooting sport. Clubs, ranges, suppliers');

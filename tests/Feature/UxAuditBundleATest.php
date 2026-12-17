@@ -62,9 +62,10 @@ it('homepage stat bar shows Matches Ranges Disciplines Clubs', function () {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     expect($html)
-        ->toContain('matches,')
-        ->toContain('ranges and')
-        ->toContain('disciplines.')
+        ->toContain('>Matches<')
+        ->toContain('>Ranges<')
+        ->toContain('>Disciplines<')
+        ->toContain('>Clubs<')
         ->toContain('clubs listed')
         ->not->toContain('<span>Provinces</span>')
         ->not->toContain('<span>Upcoming matches</span>');

@@ -188,8 +188,9 @@ it('homepage hides the "Industry" hero stat when directory is not populated', fu
     $html = $this->get(route('home'))->getContent();
 
     // Bundle A #4: traction stats only — no Industry, no Provinces.
-    expect($html)->toContain('<span>Matches</span>')
-        ->and($html)->toContain('<span>Clubs</span>')
+    expect($html)->toContain('>Matches<')
+        ->and($html)->toContain('>Clubs<')
+        ->and($html)->toContain('clubs listed')
         ->and($html)->not->toContain('<span>Industry</span>')
         ->and($html)->not->toContain('<span>Provinces</span>');
 });

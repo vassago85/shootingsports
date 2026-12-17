@@ -4,15 +4,18 @@
     :branded="false"
 >
     <main id="main" class="ss-home">
-        @php $homePhoto = \App\Support\PageHeroes::url('home'); @endphp
-        <section @class(['ss-hero', 'has-photo' => filled($homePhoto)]) @if (filled($homePhoto)) style="--hero-image: url('{{ $homePhoto }}')" @endif>
+        @php
+            $homePhoto = \App\Support\PageHeroes::url('home');
+            $clubsPhoto = \App\Support\PageHeroes::url('clubs');
+            $rangesPhoto = \App\Support\PageHeroes::url('ranges');
+        @endphp
+        <section @class(['ss-photo-hero', 'has-photo' => filled($homePhoto)]) @if (filled($homePhoto)) style="--hero-image: url('{{ $homePhoto }}')" @endif>
             <div class="wrap ss-hero-grid">
                 <div class="ss-hero-copy">
-                    <h1>South Africa's shooting calendar</h1>
+                    <p class="ss-kicker">The SA register</p>
+                    <h1>South Africa's <span>shooting calendar</span></h1>
                     <p class="ss-hero-lede">Matches, clubs and ranges from trap to PRS, in one place. Free to list, free to use.</p>
-                    <p class="ss-hero-jump"><a href="{{ route('calendar', ['weekend' => 1]) }}">This weekend</a></p>
-                </div>
-                <form class="ss-search" method="get" action="{{ route('search') }}" role="search">
+                    <form class="ss-search" method="get" action="{{ route('search') }}" role="search">
                         <label class="ss-sr" for="home-q">Search</label>
                         <input id="home-q" type="search" name="q" placeholder="Club, range, match or discipline" maxlength="120">
                         <label class="ss-sr" for="home-prov">Province</label>
@@ -23,81 +26,87 @@
                             @endforeach
                         </select>
                         <button class="btn lime" type="submit">Search</button>
-                </form>
-                <p class="ss-stats">
-                    {{ $stats['matches'] }} matches, {{ $stats['ranges'] }} ranges and {{ $stats['directory'] }} clubs listed across {{ $stats['disciplines'] }} disciplines.
-                    <span>Counts as of {{ now()->timezone('Africa/Johannesburg')->format('j F Y') }}</span>
-                </p>
-            </div>
-        </section>
-
-        <div class="wrap ss-home-body">
-            @php
-                $weekendNote = null;
-                if ($rail->isNotEmpty()) {
-                    $from = $rail->min('starts_at')?->timezone('Africa/Johannesburg');
-                    $to = $rail->max('starts_at')?->timezone('Africa/Johannesburg');
-                    if ($from && $to) {
-                        $weekendNote = $from->isSameDay($to)
-                            ? $from->format('j F')
-                            : ($from->format('F') === $to->format('F')
-                                ? $from->format('j').' to '.$to->format('j F')
-                                : $from->format('j F').' to '.$to->format('j F'));
+                    </form>
+                </div>
+                @php
+                    $weekendNote = null;
+                    if ($rail->isNotEmpty()) {
+                        $from = $rail->min('starts_at')?->timezone('Africa/Johannesburg');
+                        $to = $rail->max('starts_at')?->timezone('Africa/Johannesburg');
+                        if ($from && $to) {
+                            $weekendNote = $from->isSameDay($to)
+                                ? $from->format('j F')
+                                : ($from->format('F') === $to->format('F')
+                                    ? $from->format('j').' to '.$to->format('j F')
+                                    : $from->format('j F').' to '.$to->format('j F'));
+                        }
                     }
-                }
-            @endphp
-            <div class="ss-home-split">
-                <section>
+                @endphp
+                <aside class="ss-hero-panel">
                     <x-section-heading>
                         {{ $railLabel }}
                         <x-slot:aside>
                             @if ($weekendNote)
                                 <a href="{{ route('calendar', ['weekend' => 1]) }}">{{ $weekendNote }}</a>
+                            @else
+                                <a href="{{ route('calendar', ['weekend' => 1]) }}">This weekend</a>
                             @endif
-                        </x-slot:aside>
-                    </x-section-heading>
-                    <div class="ss-card ss-event-list">
-                        @forelse ($rail as $event)
-                            <x-event-row :event="$event" />
-                        @empty
-                            <p class="ss-empty">No upcoming matches listed yet.</p>
-                        @endforelse
-                    </div>
-                </section>
-
-                @php
-                    $monthSports = $upcoming
-                        ->map(fn ($event) => ($event->primaryDiscipline() ?? $event->disciplines->first())?->name)
-                        ->filter()
-                        ->unique()
-                        ->sort()
-                        ->values();
-                @endphp
-                <section @if ($monthSports->isNotEmpty()) x-data="{ sport: '' }" @endif>
-                    <x-section-heading>
-                        Next 30 days
-                        <x-slot:aside>
                             <a href="{{ route('calendar') }}">Full calendar</a>
                         </x-slot:aside>
                     </x-section-heading>
-                    <div class="ss-card">
-                        @if ($monthSports->isNotEmpty())
-                            <div class="ss-chips">
-                                <button type="button" :class="{ 'is-on': sport === '' }" @click="sport = ''">All</button>
-                                @foreach ($monthSports as $sportName)
-                                    <button type="button" :class="{ 'is-on': sport === @js($sportName) }" @click="sport = @js($sportName)">{{ $sportName }}</button>
-                                @endforeach
-                            </div>
-                        @endif
-                        <div class="ss-table-head"><span>Date</span><span>Match</span><span>Discipline</span><span>Where</span></div>
-                        @forelse ($upcoming as $event)
-                            <x-event-row :event="$event" layout="table" :filterable="$monthSports->isNotEmpty()" />
-                        @empty
-                            <p class="ss-empty">No upcoming matches are listed yet.</p>
-                        @endforelse
-                    </div>
-                </section>
+                    @forelse ($rail as $event)
+                        <x-event-row :event="$event" />
+                    @empty
+                        <p class="ss-empty">No upcoming matches listed yet.</p>
+                    @endforelse
+                </aside>
             </div>
+        </section>
+
+        <section class="ss-stats-strip" aria-label="Register counts">
+            <div class="wrap">
+                <p><strong>{{ $stats['matches'] }}</strong><span>Matches</span></p>
+                <p><strong>{{ $stats['ranges'] }}</strong><span>Ranges</span></p>
+                <p><strong>{{ $stats['directory'] }}</strong><span>Clubs</span></p>
+                <p><strong>{{ $stats['disciplines'] }}</strong><span>Disciplines</span></p>
+                <p class="ss-stats-asof">As of {{ now()->timezone('Africa/Johannesburg')->format('j F Y') }}</p>
+            </div>
+        </section>
+
+        <div class="wrap ss-home-body">
+            @php
+                $monthSports = $upcoming
+                    ->map(fn ($event) => ($event->primaryDiscipline() ?? $event->disciplines->first())?->name)
+                    ->filter()
+                    ->unique()
+                    ->sort()
+                    ->values();
+            @endphp
+            <section @if ($monthSports->isNotEmpty()) x-data="{ sport: '' }" @endif>
+                <x-section-heading>
+                    Next 30 days
+                    <x-slot:aside>
+                        <a href="{{ route('calendar') }}">Full calendar</a>
+                    </x-slot:aside>
+                </x-section-heading>
+                <div class="ss-card">
+                    @if ($monthSports->isNotEmpty())
+                        <div class="ss-chips">
+                            <button type="button" :class="{ 'is-on': sport === '' }" @click="sport = ''">All</button>
+                            @foreach ($monthSports as $sportName)
+                                <button type="button" :class="{ 'is-on': sport === @js($sportName) }" @click="sport = @js($sportName)">{{ $sportName }}</button>
+                            @endforeach
+                        </div>
+                    @endif
+                    <div class="ss-table-head"><span>Date</span><span>Match</span><span>Discipline</span><span>Where</span></div>
+                    @forelse ($upcoming as $event)
+                        <x-event-row :event="$event" layout="table" :filterable="$monthSports->isNotEmpty()" />
+                    @empty
+                        <p class="ss-empty">No upcoming matches are listed yet.</p>
+                    @endforelse
+                </div>
+                <p class="ss-home-note">Most listings are in the Western Cape so far. Run a match elsewhere, <a href="{{ \App\Support\ListEventDestination::url(auth()->user()) }}">add it here</a>.</p>
+            </section>
 
             <section>
                 <x-section-heading>
@@ -109,14 +118,10 @@
                 <div class="ss-discipline-grid">
                     @foreach (\App\Enums\Division::publicCases() as $division)
                         @php $photo = $division->cardPhoto(); @endphp
-                        <a @class(['ss-card', 'ss-discipline', 'has-photo' => filled($photo)]) href="{{ route('divisions.show', $division->value) }}" @if (filled($photo)) style="--hero-image: url('{{ \App\Support\VersionedAsset::url($photo) }}')" @endif>
-                            @if (filled($photo))
-                                <span class="ss-discipline-photo" role="img" aria-label="{{ $division->getLabel() }}"></span>
-                            @else
-                                <x-photo-slot :label="'Real match photo: '.strtolower($division->getLabel())" />
-                            @endif
-                            <span class="ss-discipline-copy">
+                        <a @class(['ss-photo-card', 'has-photo' => filled($photo)]) href="{{ route('divisions.show', $division->value) }}" @if (filled($photo)) style="--hero-image: url('{{ \App\Support\VersionedAsset::url($photo) }}')" @endif>
+                            <span class="ss-photo-card-copy">
                                 <strong>{{ $division->getLabel() }}</strong>
+                                <span class="ss-see">See matches</span>
                             </span>
                         </a>
                     @endforeach
@@ -124,13 +129,15 @@
             </section>
 
             <div class="ss-home-cards">
-                <a class="ss-card ss-link-card" href="{{ route('clubs.index') }}">
+                <a @class(['ss-band-card', 'has-photo' => filled($clubsPhoto)]) href="{{ route('clubs.index') }}" @if (filled($clubsPhoto)) style="--hero-image: url('{{ $clubsPhoto }}')" @endif>
+                    <span class="ss-kicker">{{ $stats['directory'] }} clubs listed</span>
                     <strong>Clubs and associations</strong>
-                    <p>{{ $stats['directory'] }} listed. Find people who shoot what you shoot.</p>
+                    <span>Find people who shoot what you shoot.</span>
                 </a>
-                <a class="ss-card ss-link-card" href="{{ route('ranges.index') }}">
+                <a @class(['ss-band-card', 'has-photo' => filled($rangesPhoto)]) href="{{ route('ranges.index') }}" @if (filled($rangesPhoto)) style="--hero-image: url('{{ $rangesPhoto }}')" @endif>
+                    <span class="ss-kicker">{{ $stats['ranges'] }} listed</span>
                     <strong>Ranges</strong>
-                    <p>{{ $stats['ranges'] }} listed, with what each one caters for.</p>
+                    <span>What each one caters for.</span>
                 </a>
                 <div class="ss-start">
                     <strong>Starting out</strong>

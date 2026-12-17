@@ -46,7 +46,7 @@ it('keeps the home rail to this weekend when that window still has matches', fun
     ]);
 
     $rail = str($this->get(route('home'))->assertOk()->getContent())
-        ->between('class="ss-home-split"', 'Next 30 days')
+        ->between('class="ss-hero-panel"', 'Next 30 days')
         ->toString();
 
     expect($rail)->toContain('This weekend')
@@ -69,7 +69,7 @@ it('shows next weekend on the home rail when this weekend is already over', func
     ]);
 
     $rail = str($this->get(route('home'))->assertOk()->getContent())
-        ->between('class="ss-home-split"', 'Next 30 days')
+        ->between('class="ss-hero-panel"', 'Next 30 days')
         ->toString();
 
     expect($rail)->toContain('Next weekend')
