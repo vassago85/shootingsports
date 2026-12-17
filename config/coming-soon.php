@@ -62,6 +62,7 @@ return [
         'claim',
         'presentations.clubs',
         'presentations.organisers',
+        'presentations.nlr22',
         'advertise',
         'placements.click',
         'contact',

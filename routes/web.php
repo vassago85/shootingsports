@@ -311,6 +311,7 @@ Route::post('/enquiries/thread/{token}', [EnquiryController::class, 'reply'])
 Route::get('/claim', [StaticPageController::class, 'claim'])->name('claim');
 Route::view('/presentations/clubs', 'presentations.clubs')->name('presentations.clubs');
 Route::view('/presentations/organisers', 'presentations.organisers')->name('presentations.organisers');
+Route::view('/presentations/nlr22', 'presentations.nlr22')->name('presentations.nlr22');
 Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
 Route::get('/account/delete', [StaticPageController::class, 'accountDeletion'])->name('account.delete');

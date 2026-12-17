@@ -1302,7 +1302,7 @@
 
   /*
    * Interactive calculators. Each root is a .calc element with
-   * data-calc="club" or data-calc="event" and data-field="..."
+   * data-calc="club", data-calc="event" or data-calc="nlr22" and data-field="..."
    * inputs/outputs inside. Math uses window.SSPricing so a config
    * change in PHP is reflected without touching this file.
    */
@@ -1386,9 +1386,36 @@
       out('unlockPct', fmtPct(unlockPct));
     }
 
+    function recalcNlr22(root) {
+      const members = num(root.querySelector('[data-field="memberEntries"]'));
+      const guests = num(root.querySelector('[data-field="nonMemberEntries"]'));
+      const memberFee = window.SSPricing.nlr22MemberFeeRand;
+      const guestFee = window.SSPricing.nlr22NonMemberFeeRand;
+      const perTxn = window.SSPricing.nlr22TransactionRand;
+
+      const revenue = (members * memberFee) + (guests * guestFee);
+      const platform = (members + guests) * perTxn;
+      const paystack = (members * (memberFee > 0 ? paystackFeeOn(memberFee) : 0))
+        + (guests * (guestFee > 0 ? paystackFeeOn(guestFee) : 0));
+      const remaining = revenue - platform - paystack;
+
+      const out = (field, value) => {
+        const el = root.querySelector('[data-out="' + field + '"]');
+        if (el) el.textContent = value;
+      };
+      out('memberRevenue', fmtRand(members * memberFee));
+      out('nonMemberRevenue', fmtRand(guests * guestFee));
+      out('totalRevenue', fmtRand(revenue));
+      out('platform', fmtRand(platform));
+      out('paystack', fmtRand(paystack));
+      out('remaining', fmtRand(remaining));
+    }
+
     document.querySelectorAll('.calc').forEach((root) => {
       const kind = root.getAttribute('data-calc');
-      const recalc = kind === 'event' ? recalcEvent : recalcClub;
+      const recalc = kind === 'event'
+        ? recalcEvent
+        : (kind === 'nlr22' ? recalcNlr22 : recalcClub);
       const defaults = {};
 
       root.querySelectorAll('[data-field]').forEach((input) => {
