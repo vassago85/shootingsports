@@ -21,7 +21,7 @@
                     </div>
                 </div>
                 @if (filled($heroUrl))
-                    <div class="dir-hero-art" style="--hero-image: url('{{ str_replace(['\\', "'"], ['/', ''], $heroUrl) }}'); background-position: center 42%" role="img" aria-label="A machinist working a metal lathe"></div>
+                    <div class="dir-hero-art" style="--hero-image: url('{{ str_replace(['\\', "'"], ['/', ''], $heroUrl) }}'); background-position: center 42%" role="img" aria-label="Rifle cartridges in a reloading block"></div>
                 @endif
             </header>
         </div>

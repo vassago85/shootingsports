@@ -17,7 +17,7 @@ it('knows which sport photos are our AI photos', function (string $slug, Discipl
     'own AI tile' => ['ipsc-practical', DisciplineFamily::Handgun, null, true],
     'seeder copy of an AI header' => ['ipsc-practical', DisciplineFamily::Handgun, 'discipline-images/ipsc-practical.jpg', true],
     'staff upload replaces the AI photo' => ['ipsc-practical', DisciplineFamily::Handgun, 'discipline-images/01HXUPLOAD.jpg', false],
-    'rifle family photo is AI' => ['benchrest', DisciplineFamily::Rifle, null, true],
+    'rifle family photo is a real range photo' => ['benchrest', DisciplineFamily::Rifle, null, false],
     'shotgun family photo is not' => ['trap', DisciplineFamily::Shotgun, null, false],
     'real Bisley range header' => ['bisley', DisciplineFamily::Rifle, 'discipline-images/bisley.jpg', false],
 ]);

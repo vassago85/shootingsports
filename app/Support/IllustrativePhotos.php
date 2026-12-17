@@ -18,16 +18,9 @@ final class IllustrativePhotos
      */
     private const array PUBLIC_FILES = [
         'images/disciplines/action-defensive.jpg',
-        'images/disciplines/bisley.jpg',
-        'images/disciplines/elr.jpg',
-        'images/disciplines/gong-shooting.jpg',
         'images/disciplines/ipsc-practical.jpg',
         'images/disciplines/multigun.jpg',
-        'images/disciplines/nrl-hunter.jpg',
-        'images/disciplines/precision-rifle.jpg',
         'images/disciplines/steel-challenge.jpg',
-        'images/divisions/bolt-action-rifle.jpg',
-        'images/pages/home.jpg',
     ];
 
     /**
@@ -37,12 +30,8 @@ final class IllustrativePhotos
      * @var list<string>
      */
     private const array MEDIA_FILES = [
-        'discipline-images/elr.jpg',
-        'discipline-images/gong-shooting.jpg',
         'discipline-images/ipsc-practical.jpg',
         'discipline-images/multigun.jpg',
-        'discipline-images/nrl-hunter.jpg',
-        'discipline-images/precision-rifle.jpg',
         'discipline-images/steel-challenge.jpg',
     ];
 

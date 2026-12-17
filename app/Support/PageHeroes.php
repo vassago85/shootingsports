@@ -104,10 +104,12 @@ class PageHeroes
     private static function fallbackFile(string $page): ?string
     {
         return match ($page) {
-            'home' => 'images/pages/clubs.jpg',
+            'home' => 'images/pages/home.jpg',
             'ranges' => 'images/pages/ranges.jpg',
             'clubs' => 'images/pages/clubs.jpg',
-            'matches', 'calendar', 'sports' => 'images/pages/sports.jpg',
+            'matches' => 'images/pages/sports.jpg',
+            'calendar' => 'images/pages/open-range.jpg',
+            'sports' => 'images/pages/gun-wall.jpg',
             'industry' => 'images/pages/industry.jpg',
             'search' => 'images/pages/search.jpg',
             default => null,
