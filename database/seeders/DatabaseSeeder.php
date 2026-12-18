@@ -46,6 +46,7 @@ class DatabaseSeeder extends Seeder
             PmpscCombinedShootSeeder::class,
             StagShootingClubSeeder::class,
             FalseBaySportsShootingClubSeeder::class,
+            TridentSadpaTier2Seeder::class,
         ]);
 
         if (! app()->environment('local')) {
