@@ -13,6 +13,7 @@ use App\Enums\VerificationState;
 use App\Models\Concerns\HasDisciplines;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\HasVerification;
+use App\Models\Concerns\RecordsEditor;
 use App\Observers\IndexNowObserver;
 use App\Support\Indexability;
 use App\Support\Initials;
@@ -41,7 +42,7 @@ use Illuminate\Support\Str;
 class Provider extends Model
 {
     /** @use HasFactory<ProviderFactory> */
-    use HasDisciplines, HasFactory, HasSlug, HasVerification, SoftDeletes;
+    use HasDisciplines, HasFactory, HasSlug, HasVerification, RecordsEditor, SoftDeletes;
 
     protected function casts(): array
     {

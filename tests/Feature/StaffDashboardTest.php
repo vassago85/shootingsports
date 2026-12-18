@@ -14,12 +14,42 @@ use App\Filament\Resources\Venues\VenueResource;
 use App\Models\Discipline;
 use App\Models\Enquiry;
 use App\Models\Event;
+use App\Models\Organisation;
 use App\Models\Provider;
 use App\Models\User;
 use App\Models\Venue;
 
 beforeEach(function () {
     $this->withoutVite();
+});
+
+it('names the signed-in person on recent desk activity', function () {
+    $staff = User::factory()->staff()->create(['name' => 'Sam Editor']);
+
+    $this->actingAs($staff);
+    Event::factory()->create(['title' => 'Named Editor Shoot']);
+    Organisation::factory()->create(['name' => 'Attributed Rifle Club']);
+    Provider::factory()->create(['name' => 'Attributed Supplier']);
+
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSee('Sam Editor updated event: Named Editor Shoot')
+        ->assertSee('Sam Editor updated club: Attributed Rifle Club')
+        ->assertSee('Sam Editor updated supplier: Attributed Supplier');
+});
+
+it('does not invent an editor for a save that had no signed-in user', function () {
+    $staff = User::factory()->staff()->create();
+    Event::factory()->create([
+        'title' => 'Unattributed Shoot',
+        'created_by' => null,
+    ]);
+
+    $this->actingAs($staff)
+        ->get('/admin')
+        ->assertOk()
+        ->assertSee('Event updated: Unattributed Shoot')
+        ->assertDontSee('Director updated event: Unattributed Shoot');
 });
 
 it('shows the Today dashboard with the attention list for submitted matches', function () {

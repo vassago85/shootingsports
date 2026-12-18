@@ -13,6 +13,7 @@ use App\Enums\ListingStatus;
 use App\Enums\Province;
 use App\Models\Concerns\HasDisciplines;
 use App\Models\Concerns\HasSlug;
+use App\Models\Concerns\RecordsEditor;
 use App\Observers\EventObserver;
 use App\Observers\IndexNowObserver;
 use App\Support\Indexability;
@@ -48,7 +49,7 @@ use Illuminate\Support\Facades\Storage;
 class Event extends Model
 {
     /** @use HasFactory<EventFactory> */
-    use HasDisciplines, HasFactory, HasSlug, SoftDeletes;
+    use HasDisciplines, HasFactory, HasSlug, RecordsEditor, SoftDeletes;
 
     protected function casts(): array
     {

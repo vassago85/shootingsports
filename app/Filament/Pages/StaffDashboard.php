@@ -330,25 +330,29 @@ class StaffDashboard extends Page
 
     /**
      * Recent desk activity — mockup s1 badges (Pending review / Live).
-     * Honest filler from recent Event / Club / Industry updates until
-     * a real activity log lands.
+     * The name is the last signed-in person who saved the row. Saves
+     * from before that was recorded, and saves with no user (imports,
+     * queue jobs), stay unattributed. A brand-new event can still name
+     * its creator.
      *
      * @return list<array{text: string, href: string, badge: string, badge_color: string}>
      */
     private function recentActivity(): array
     {
         $events = Event::query()
-            ->with('hostOrganisation')
+            ->with(['hostOrganisation', 'updatedBy', 'creator'])
             ->orderByDesc('updated_at')
             ->limit(5)
             ->get()
             ->map(function (Event $event): array {
                 $pending = $event->publication === EventPublication::PendingReview
                     || $event->status === EventStatus::Draft;
+                $actor = $event->updatedBy?->name
+                    ?? ($event->updated_at?->eq($event->created_at) ? $event->creator?->name : null);
 
                 return [
                     'when' => $event->updated_at,
-                    'text' => 'Director updated event: '.$event->title,
+                    'text' => $this->activityLine($actor, 'updated event', 'Event updated', $event->title),
                     'href' => EventResource::getUrl('edit', ['record' => $event]),
                     'badge' => $pending ? 'Pending review' : 'Live',
                     'badge_color' => $pending ? 'info' : 'success',
@@ -356,24 +360,26 @@ class StaffDashboard extends Page
             });
 
         $orgs = Organisation::query()
+            ->with('updatedBy')
             ->orderByDesc('updated_at')
             ->limit(4)
             ->get()
             ->map(fn (Organisation $org): array => [
                 'when' => $org->updated_at,
-                'text' => 'Club listing updated: '.$org->name,
+                'text' => $this->activityLine($org->updatedBy?->name, 'updated club', 'Club listing updated', $org->name),
                 'href' => OrganisationResource::getUrl('edit', ['record' => $org]),
                 'badge' => $org->status === ListingStatus::Published ? 'Live' : 'Pending',
                 'badge_color' => $org->status === ListingStatus::Published ? 'success' : 'warning',
             ]);
 
         $providers = Provider::query()
+            ->with('updatedBy')
             ->orderByDesc('updated_at')
             ->limit(4)
             ->get()
             ->map(fn (Provider $provider): array => [
                 'when' => $provider->updated_at,
-                'text' => 'Supplier listing updated: '.$provider->name,
+                'text' => $this->activityLine($provider->updatedBy?->name, 'updated supplier', 'Supplier listing updated', $provider->name),
                 'href' => ProviderResource::getUrl('edit', ['record' => $provider]),
                 'badge' => $provider->status === ListingStatus::Published ? 'Live' : 'Pending',
                 'badge_color' => $provider->status === ListingStatus::Published ? 'success' : 'warning',
@@ -390,6 +396,15 @@ class StaffDashboard extends Page
             ])
             ->values()
             ->all();
+    }
+
+    private function activityLine(?string $actor, string $attributed, string $plain, string $subject): string
+    {
+        if ($actor === null || $actor === '') {
+            return $plain.': '.$subject;
+        }
+
+        return $actor.' '.$attributed.': '.$subject;
     }
 
     private function mdRequestsPending(): int

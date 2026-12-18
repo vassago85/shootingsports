@@ -8,12 +8,14 @@ use App\Enums\ListingSource;
 use App\Enums\ListingStatus;
 use App\Enums\OrganisationType;
 use App\Enums\OrganisationUserRole;
+use App\Enums\VenueAccess;
 use App\Enums\VerificationState;
 use App\Filament\Desk\Resources\Events\Pages\CreateEvent as DeskCreateEvent;
 use App\Filament\Desk\Resources\Organisations\Pages\CreateOrganisation as DeskCreateOrganisation;
 use App\Filament\Resources\Disciplines\Pages\CreateDiscipline;
 use App\Filament\Resources\Events\Pages\CreateEvent;
 use App\Filament\Resources\Organisations\Pages\CreateOrganisation as AdminCreateOrganisation;
+use App\Filament\Resources\Venues\Pages\CreateVenue;
 use App\Models\Discipline;
 use App\Models\Event;
 use App\Models\Flag;
@@ -35,6 +37,48 @@ it('auto-fills organisation slug from name on admin create', function () {
         ->assertFormSet([
             'slug' => 'royal-flush-steel-challenge',
         ]);
+});
+
+it('fills a range slug from the name when a range is added', function () {
+    $staff = User::factory()->create(['is_staff' => true]);
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    Livewire::actingAs($staff)
+        ->test(CreateVenue::class)
+        ->fillForm([
+            'name' => 'Cedar Ridge Range',
+            'province' => 'gauteng',
+            'town' => 'Pretoria',
+            'access' => VenueAccess::MembersOnly->value,
+        ])
+        ->assertFormSet([
+            'slug' => 'cedar-ridge-range',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Venue::query()->where('name', 'Cedar Ridge Range')->value('slug'))->toBe('cedar-ridge-range');
+});
+
+it('keeps a custom range slug when one is typed', function () {
+    $staff = User::factory()->create(['is_staff' => true]);
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    Livewire::actingAs($staff)
+        ->test(CreateVenue::class)
+        ->fillForm([
+            'name' => 'Cedar Ridge Range',
+            'province' => 'gauteng',
+            'town' => 'Pretoria',
+            'access' => VenueAccess::MembersOnly->value,
+        ])
+        ->fillForm([
+            'slug' => 'cedar-custom',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Venue::query()->where('name', 'Cedar Ridge Range')->value('slug'))->toBe('cedar-custom');
 });
 
 it('auto-fills a discipline slug from the name', function () {
