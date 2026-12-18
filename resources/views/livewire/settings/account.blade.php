@@ -121,6 +121,7 @@
                         <ul class="me-link-list">
                             <li><a href="{{ route('settings.notifications') }}">Email preferences</a></li>
                             <li><a href="{{ route('settings.dedicated-status') }}">Dedicated-status tracker</a></li>
+                            <li><a href="{{ route('me.firearm-enquiries') }}">Firearm enquiry log</a></li>
                             <li><a href="{{ route('my-memberships') }}">Club memberships and invoices</a></li>
                             <li><a href="{{ route('account.delete') }}">How to delete my account</a></li>
                         </ul>

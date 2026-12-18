@@ -22,7 +22,7 @@ class PageHeroes
             'clubs' => 'Clubs',
             'ranges' => 'Ranges',
             'sports' => 'Sports',
-            'industry' => 'Industry',
+            'industry' => 'Suppliers',
             'search' => 'Search',
         ];
     }
@@ -107,7 +107,9 @@ class PageHeroes
             'home' => 'images/pages/home.jpg',
             'ranges' => 'images/pages/ranges.jpg',
             'clubs' => 'images/pages/clubs.jpg',
-            'matches', 'calendar', 'sports' => 'images/pages/sports.jpg',
+            'matches' => 'images/pages/sports.jpg',
+            'calendar' => 'images/pages/open-range.jpg',
+            'sports' => 'images/pages/gun-wall.jpg',
             'industry' => 'images/pages/industry.jpg',
             'search' => 'images/pages/search.jpg',
             default => null,

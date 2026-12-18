@@ -9,7 +9,7 @@
             @php $heroUrl = \App\Support\PageHeroes::url('industry'); @endphp
             <header @class(['dir-hero', 'is-copy' => blank($heroUrl)])>
                 <div class="dir-hero-copy">
-                    <p class="label"><a href="{{ route('suppliers.index') }}">Industry</a> / {{ $category->getLabel() }}</p>
+                    <p class="label"><a href="{{ route('suppliers.index') }}">Suppliers</a> / {{ $category->getLabel() }}</p>
                     <h1>{{ $category->getLabel() }}@if ($province) in {{ $province->getLabel() }}@endif</h1>
                     <p class="lede">{{ $providers->count() }} {{ \Illuminate\Support\Str::plural('business', $providers->count()) }} listed.</p>
                 </div>

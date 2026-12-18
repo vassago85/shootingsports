@@ -42,6 +42,8 @@ if [ "$ROLE" = "app" ]; then
         php artisan db:seed --force --no-interaction --class=OnTargetAfricaSeeder || true
         echo "[entrypoint] Publishing PPRC December 2026 year-end matches..."
         php artisan db:seed --force --no-interaction --class=PprcDecember2026Seeder || true
+        echo "[entrypoint] Publishing the Trident SADPA Tier 2 match..."
+        php artisan db:seed --force --no-interaction --class=TridentSadpaTier2Seeder || true
     fi
 
     echo "[entrypoint] Warming caches..."

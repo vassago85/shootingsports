@@ -13,6 +13,7 @@ use App\Models\Concerns\HasClubPlan;
 use App\Models\Concerns\HasDisciplines;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\HasVerification;
+use App\Models\Concerns\RecordsEditor;
 use App\Observers\IndexNowObserver;
 use App\Support\Indexability;
 use App\Support\Initials;
@@ -48,7 +49,7 @@ use Illuminate\Support\Facades\Storage;
 class Organisation extends Model
 {
     /** @use HasFactory<OrganisationFactory> */
-    use HasClubPlan, HasDisciplines, HasFactory, HasSlug, HasVerification, SoftDeletes;
+    use HasClubPlan, HasDisciplines, HasFactory, HasSlug, HasVerification, RecordsEditor, SoftDeletes;
 
     protected $attributes = [
         'plan' => 'free',

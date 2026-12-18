@@ -64,6 +64,9 @@ class Discipline extends Model
             'gong-shooting' => 'images/disciplines/gong-shooting.jpg',
             'multigun' => 'images/disciplines/multigun.jpg',
             'precision-rifle' => 'images/disciplines/precision-rifle.jpg',
+            'benchrest' => 'images/disciplines/benchrest.jpg',
+            'big-bore' => 'images/disciplines/big-bore.jpg',
+            'trap' => 'images/disciplines/trap.jpg',
             default => $this->family->cardPhoto(),
         };
     }

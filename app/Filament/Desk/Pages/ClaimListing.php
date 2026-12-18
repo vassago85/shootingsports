@@ -24,19 +24,17 @@ class ClaimListing extends Page implements HasForms
 
     protected static ?string $navigationLabel = 'Claim another club';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'More';
+    protected static string|\UnitEnum|null $navigationGroup = null;
 
     protected static ?string $title = 'Claim an existing listing';
 
-    protected static ?int $navigationSort = 20;
-
     public static function shouldRegisterNavigation(): bool
     {
-        $user = Auth::user();
-
-        // Mockup: claim sits under More for directors; industry-only
-        // users never see club nav.
-        return (bool) ($user?->isDirectorDeskUser() || $user?->is_staff);
+        // Lives as a header action on the My clubs list (see
+        // OrganisationResource\Pages\ListOrganisations) so there is no
+        // sidebar leaf for a one-off action. The page still responds
+        // at its direct URL so the header action can link to it.
+        return false;
     }
 
     protected string $view = 'filament.desk.pages.claim-listing';

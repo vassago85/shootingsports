@@ -33,15 +33,14 @@ it('renders the homepage weekend rail as an h2 above the next section', function
 
     $html = $this->get(route('home'))->assertOk()->getContent();
 
-    $railOpen = strpos($html, 'class="rail-head"');
+    $railOpen = strpos($html, 'class="ss-section-head"');
     expect($railOpen)->not->toBeFalse();
 
-    $railHeading = substr($html, $railOpen, 200);
+    $railHeading = substr($html, $railOpen, 240);
     expect($railHeading)->toContain('<h2>')->not->toContain('<h3>');
 
-    // The rail h2 must precede the next section h2 ("What are you interested in?").
     $railH2 = strpos($html, '<h2>', $railOpen);
-    $divisionsH2 = strpos($html, '<h2>What are you interested in?</h2>');
+    $divisionsH2 = strpos($html, 'Pick a discipline');
     expect($railH2)->not->toBeFalse()->toBeLessThan($divisionsH2);
 });
 

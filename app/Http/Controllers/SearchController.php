@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\EventStatus;
 use App\Enums\ListingStatus;
 use App\Enums\ProviderCategory;
+use App\Enums\Province;
 use App\Models\Discipline;
 use App\Models\Event;
 use App\Models\Organisation;
@@ -24,12 +25,15 @@ class SearchController extends Controller
      */
     private const int LIMIT_PER_GROUP = 10;
 
+    private ?Province $province = null;
+
     public function __invoke(Request $request): View
     {
         $raw = (string) $request->string('q');
         $tokens = SearchTokens::from($raw);
+        $this->province = Province::resolve($request->string('province')->toString());
 
-        $groups = $tokens === [] ? [] : [
+        $groups = ($tokens === [] && $this->province === null) ? [] : [
             'clubs' => $this->clubs($tokens),
             'ranges' => $this->ranges($tokens),
             'events' => $this->events($tokens),
@@ -53,6 +57,7 @@ class SearchController extends Controller
     {
         return Organisation::query()
             ->where('status', ListingStatus::Published)
+            ->when($this->province !== null, fn (Builder $q) => $q->where('province', $this->province))
             ->tap(fn (Builder $q) => $this->applyTokens($q, $tokens, [
                 'name', 'short_name', 'town', 'slug', 'description',
             ]))
@@ -69,6 +74,7 @@ class SearchController extends Controller
     {
         return Venue::query()
             ->where('status', ListingStatus::Published)
+            ->when($this->province !== null, fn (Builder $q) => $q->where('province', $this->province))
             ->tap(fn (Builder $q) => $this->applyTokens($q, $tokens, [
                 'name', 'town', 'slug', 'description', 'address',
             ]))
@@ -99,6 +105,10 @@ class SearchController extends Controller
                         $qq->whereNotNull('ends_at')->where('ends_at', '>=', now());
                     });
             })
+            ->when($this->province !== null, fn (Builder $q) => $q->whereHas(
+                'venue',
+                fn (Builder $venue) => $venue->where('province', $this->province),
+            ))
             ->where(function (Builder $q) use ($tokens): void {
                 foreach ($tokens as $token) {
                     $pattern = SearchTokens::likePattern($token);
@@ -129,6 +139,7 @@ class SearchController extends Controller
         return Provider::query()
             ->where('status', ListingStatus::Published)
             ->whereIn('category', $publicCategories)
+            ->when($this->province !== null, fn (Builder $q) => $q->where('province', $this->province))
             ->tap(fn (Builder $q) => $this->applyTokens($q, $tokens, [
                 'name', 'town', 'slug', 'description', 'tagline',
             ]))

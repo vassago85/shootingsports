@@ -1,17 +1,17 @@
 <x-layouts.public
-    title="My calendar"
-    description="The matches you have added, ready to embed on your own site."
+    title="Saved"
+    description="Matches you have saved. Subscribe once and they land on your phone calendar when you add or remove them."
 >
     <main id="main">
         <section class="page-hero">
             <div class="wrap">
-                <p class="label">Shooter calendar</p>
-                <h1>My calendar</h1>
-                <p>Add matches from the public calendar. Subscribe once and they land on your phone calendar when you add or remove them.</p>
+                <p class="label">My home</p>
+                <h1>Saved</h1>
+                <p>Matches you have saved. Subscribe once and they land on your phone calendar when you add or remove them.</p>
             </div>
         </section>
 
-        <x-me-subnav current="calendar" />
+        <x-me-subnav current="saved" />
         <section class="block">
             <div class="wrap">
                 {{-- Post-signup / persistent flash for match director

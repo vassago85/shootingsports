@@ -1,12 +1,15 @@
 @php
     /*
-     * Mobile drawer nav. Same items as x-public-nav (desktop) via
-     * App\Support\PublicNav — hubs expand flat here (no popover)
-     * with a small header row so the grouping stays obvious.
+     * Mobile drawer nav. Browse items share one source (PublicNav)
+     * with the desktop bar, and the signed-in account block shares
+     * one source (AccountNav) with the avatar dropdown, the /more
+     * page, and the x-me-subnav tab strip.
      */
     $items = \App\Support\PublicNav::items();
     $listEventUrl = \App\Support\ListEventDestination::url(auth()->user());
     $listBusinessUrl = \App\Support\ListBusinessDestination::url(auth()->user());
+    $accountItems = \App\Support\AccountNav::items();
+    $accountExtras = \App\Support\AccountNav::extrasFor(auth()->user());
 @endphp
 <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
     <a href="{{ route('search') }}" class="{{ request()->routeIs('search') ? 'on' : '' }}">Search</a>
@@ -40,21 +43,12 @@
     <a href="{{ route('claim') }}">For clubs</a>
 
     @auth
-        <a href="{{ route('me') }}">My home</a>
-        <a href="{{ route('my-calendar') }}">My calendar</a>
-        <a href="{{ route('my-library') }}">My library</a>
-        <a href="{{ route('my-log') }}">My log</a>
-        <a href="{{ route('settings.notifications') }}">Email preferences</a>
-        <a href="{{ route('me.settings') }}">Settings</a>
-        @if (auth()->user()?->is_staff || auth()->user()?->hasDeskAccess())
-            <a href="{{ url('/desk') }}">Desk</a>
-        @endif
-        @if (auth()->user()?->is_staff)
-            <a href="{{ url('/admin') }}">Admin</a>
-        @endif
-        @if (auth()->user()?->isSupplier())
-            <a href="{{ route('suppliers.onboard') }}">My business</a>
-        @endif
+        @foreach ($accountItems as $item)
+            <a href="{{ route($item['route']) }}" @if (\App\Support\AccountNav::isActive($item)) aria-current="page" class="on" @endif>{{ $item['label'] }}</a>
+        @endforeach
+        @foreach ($accountExtras as $extra)
+            <a href="{{ $extra['url'] }}">{{ $extra['label'] }}</a>
+        @endforeach
         <form method="post" action="{{ route('logout') }}">
             @csrf
             <button type="submit">Log out</button>

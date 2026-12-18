@@ -9,7 +9,7 @@
             <header class="dir-hero">
                 <div class="dir-hero-copy">
                     <p class="label">Directory</p>
-                    <h1>Industry</h1>
+                    <h1>Suppliers</h1>
                     <div class="lede">
                         <p>
                             Every shooting-related business, listed free. We do not sell firearms or take a cut of a transfer.
@@ -21,7 +21,7 @@
                     </div>
                 </div>
                 @if (filled($heroUrl))
-                    <div class="dir-hero-art" style="--hero-image: url('{{ str_replace(['\\', "'"], ['/', ''], $heroUrl) }}'); background-position: center 42%" role="img" aria-label="A machinist working a metal lathe"></div>
+                    <div class="dir-hero-art" style="--hero-image: url('{{ str_replace(['\\', "'"], ['/', ''], $heroUrl) }}'); background-position: center 42%" role="img" aria-label="Rifle cartridges in a reloading block"></div>
                 @endif
             </header>
         </div>
@@ -35,7 +35,7 @@
                         <input type="hidden" name="division" value="{{ $division->value }}">
                     @endif
                     <label class="dir-field" style="flex:1;min-width:220px">
-                        <span>Search industry</span>
+                        <span>Search suppliers</span>
                         <input type="search" name="q" value="{{ $search }}" placeholder="Business, service or town">
                     </label>
                     <button class="btn dir-filter" type="submit">Search</button>
@@ -90,7 +90,7 @@
                 </div>
                 {{-- UX audit #13: ad-slot below the category grid + hide
                      when vacant. The old placement above the grid was
-                     the first thing a visitor saw on the Industry page,
+                     the first thing a visitor saw on the Suppliers page,
                      and it was a house ad for empty inventory. --}}
                 <x-ad-slot page="suppliers" placement-slot="in_feed_native" :limit="2" class="ss-partner--tight" hide-when-vacant />
             </div>

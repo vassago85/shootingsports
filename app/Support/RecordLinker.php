@@ -70,7 +70,7 @@ class RecordLinker
             $record instanceof Event => 'Event',
             $record instanceof Organisation => 'Club',
             $record instanceof Venue => 'Range',
-            $record instanceof Provider => 'Industry',
+            $record instanceof Provider => 'Supplier',
             default => class_basename($record),
         };
     }

@@ -34,7 +34,7 @@ class VenueResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Your ranges';
+    protected static string|UnitEnum|null $navigationGroup = 'Club';
 
     protected static ?int $navigationSort = 5;
 

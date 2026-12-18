@@ -33,15 +33,18 @@ class EventEntryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Your clubs';
+    // Entries live on the event they belong to — EventResource has an
+    // EntriesRelationManager that renders the same list on the event
+    // edit page. This resource is still used by its own page (staff
+    // link to it from the Inbox and from reports), it just doesn't
+    // need a sidebar leaf of its own.
+    protected static string|UnitEnum|null $navigationGroup = null;
 
     protected static ?string $navigationLabel = 'Entries';
 
     protected static ?string $modelLabel = 'entry';
 
     protected static ?string $pluralModelLabel = 'entries';
-
-    protected static ?int $navigationSort = 20;
 
     public static function form(Schema $schema): Schema
     {
@@ -226,7 +229,10 @@ class EventEntryResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        return static::canViewAny();
+        // Hidden from the sidebar — entries appear as a relation on the
+        // event edit page. The resource still handles direct URLs so
+        // deep links from the Inbox and from reports keep working.
+        return false;
     }
 
     public static function canCreate(): bool

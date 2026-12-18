@@ -1,6 +1,5 @@
 <?php
 
-use App\Livewire\SavedEvents;
 use App\Livewire\SaveToCalendar;
 use App\Models\Event;
 use App\Models\User;
@@ -26,56 +25,10 @@ it('redirects a guest from /saved to login', function (): void {
         ->assertRedirect(route('login'));
 });
 
-it('lists a signed-in members upcoming saves in date order', function (): void {
+it('sends a signed-in shooter from /saved to the one saved list at /me/calendar', function (): void {
     $user = User::factory()->create();
-
-    $early = Event::factory()->confirmed()->create([
-        'title' => 'Earliest Match',
-        'starts_at' => now()->addDays(3),
-    ]);
-    $later = Event::factory()->confirmed()->create([
-        'title' => 'Later Match',
-        'starts_at' => now()->addDays(14),
-    ]);
-    $past = Event::factory()->confirmed()->create([
-        'title' => 'Past Match',
-        'starts_at' => now()->subDays(5),
-    ]);
-
-    $user->savedEvents()->attach([$early->id, $later->id, $past->id]);
 
     $this->actingAs($user)
         ->get(route('saved'))
-        ->assertOk()
-        ->assertSeeInOrder(['Earliest Match', 'Later Match'])
-        ->assertDontSee('Past Match');
-});
-
-it('does not expose another members saves', function (): void {
-    $me = User::factory()->create();
-    $other = User::factory()->create();
-
-    $theirs = Event::factory()->confirmed()->create([
-        'title' => 'Theirs',
-        'starts_at' => now()->addDays(4),
-    ]);
-
-    $other->savedEvents()->attach($theirs);
-
-    $this->actingAs($me)
-        ->get(route('saved'))
-        ->assertOk()
-        ->assertDontSee('Theirs');
-});
-
-it('lets a member opt out of change alerts from the Saved screen', function (): void {
-    $user = User::factory()->create(['emails_saved_change_alerts_enabled' => true]);
-
-    Livewire::actingAs($user)
-        ->test(SavedEvents::class)
-        ->assertSet('changeAlertsEnabled', true)
-        ->call('toggleChangeAlerts')
-        ->assertSet('changeAlertsEnabled', false);
-
-    expect($user->fresh()->emails_saved_change_alerts_enabled)->toBeFalse();
+        ->assertRedirect(route('my-calendar'));
 });

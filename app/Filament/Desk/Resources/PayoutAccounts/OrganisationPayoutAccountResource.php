@@ -50,9 +50,10 @@ class OrganisationPayoutAccountResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Your clubs';
-
-    protected static ?int $navigationSort = 20;
+    // Hidden from the sidebar — the payout account is a property of
+    // the club, reached from the club edit page via a header action.
+    // The resource stays registered so that action can route here.
+    protected static string|UnitEnum|null $navigationGroup = null;
 
     protected static ?string $navigationLabel = 'Payout account';
 
@@ -84,7 +85,9 @@ class OrganisationPayoutAccountResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        return static::canViewAny();
+        // Hidden from the sidebar — surfaced as a header action on
+        // the club edit page (OrganisationResource\Pages\EditOrganisation).
+        return false;
     }
 
     public static function canAccess(): bool

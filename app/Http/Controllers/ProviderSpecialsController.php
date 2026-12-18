@@ -36,7 +36,7 @@ class ProviderSpecialsController extends Controller
 
         $breadcrumbs = JsonLd::breadcrumbs([
             ['name' => 'Home', 'url' => route('home')],
-            ['name' => 'Industry', 'url' => route('suppliers.index')],
+            ['name' => 'Suppliers', 'url' => route('suppliers.index')],
             ['name' => 'Specials', 'url' => route('suppliers.specials')],
         ]);
 

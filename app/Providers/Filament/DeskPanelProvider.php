@@ -67,32 +67,26 @@ class DeskPanelProvider extends PanelProvider
             ->darkMode(true, isForced: true)
             ->themeSwitcher(false)
             ->sidebarCollapsibleOnDesktop()
-            // Mockup s3/s5 nav groups. Hunting / Big Game stay parked.
+            // One group per capability. Directors see Club, suppliers
+            // see Your business, media partners see Stories. Entries
+            // live on an event, Payout account lives on a club, and
+            // "Claim another club" is a header action on the clubs
+            // list — none of them need their own sidebar leaf.
             ->navigationGroups([
-                'Your clubs',
-                'Your ranges',
-                'Your business',
-                'More',
                 'Club',
+                'Your business',
                 'Stories',
             ])
             ->discoverResources(in: app_path('Filament/Desk/Resources'), for: 'App\\Filament\\Desk\\Resources')
             ->discoverPages(in: app_path('Filament/Desk/Pages'), for: 'App\\Filament\\Desk\\Pages')
             ->discoverWidgets(in: app_path('Filament/Desk/Widgets'), for: 'App\\Filament\\Desk\\Widgets')
             ->navigationItems([
-                // Mockup s5 — industry-only side nav. Directors never see these.
+                // Industry-only side nav. Directors never see this.
                 NavigationItem::make('My business')
                     ->icon(Heroicon::OutlinedBuildingStorefront)
                     ->group('Your business')
                     ->sort(10)
                     ->url(fn (): string => self::industryEditUrl())
-                    ->visible(fn (): bool => self::isIndustryNavVisible()),
-                NavigationItem::make('Advertise with us')
-                    ->icon(Heroicon::OutlinedMegaphone)
-                    ->group('More')
-                    ->sort(30)
-                    ->url(fn (): string => route('advertise'))
-                    ->openUrlInNewTab()
                     ->visible(fn (): bool => self::isIndustryNavVisible()),
             ])
             ->widgets([

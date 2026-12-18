@@ -8,7 +8,7 @@
     <main id="main" class="supplier-profile">
         <div class="wrap">
             <p class="supplier-crumb">
-                <a href="{{ route('suppliers.index') }}">Industry</a>
+                <a href="{{ route('suppliers.index') }}">Suppliers</a>
                 /
                 <a href="{{ route('suppliers.category', $provider->category->urlSlug()) }}">{{ $provider->category->getLabel() }}</a>
                 @if (filled($provider->town) || $provider->province)

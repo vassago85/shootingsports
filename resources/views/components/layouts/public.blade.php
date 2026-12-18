@@ -30,7 +30,7 @@
     <meta name="theme-color" content="#0e3328">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -100,7 +100,8 @@
                     <a class="brand" href="{{ route('home') }}" style="margin-right:0">
                         <x-brand-logo />
                     </a>
-                    <p>An independent, neutral register of South African shooting sport. Every club and federation listed on the same terms, free of charge.</p>
+                    <p>Free for clubs and federations. We don't take sides.</p>
+                    <p class="foot-quiet">Not a firearms dealer. We don't handle sales or transfers.</p>
                     <livewire:newsletter-signup />
                     <p class="foot-contact"><a href="{{ route('contact') }}">Contact us</a></p>
                 </div>
@@ -144,7 +145,7 @@
                 @if (filled(config('seo.facebook_url')))
                     <a href="{{ config('seo.facebook_url') }}" rel="noopener noreferrer" target="_blank">Facebook<span class="sr-only"> (opens in a new tab)</span></a>
                 @endif
-                <span>Not a firearms dealer · No sales or transfers facilitated</span>
+                <span>Not a firearms dealer. We don't handle sales or transfers.</span>
                 <span>&copy; {{ date('Y') }} Shooting Sports. All rights reserved.</span>
             </div>
         </div>

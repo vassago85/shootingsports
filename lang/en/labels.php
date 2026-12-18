@@ -37,9 +37,11 @@ return [
     'sports' => 'sports',
     'sports_nav' => 'Sports',
 
-    // Industry (model: Provider). "Supplier" / "provider" survive in
-    // internal code; the public directory is /industry.
-    'industry_listing' => 'industry listing',
-    'industry_listings' => 'industry listings',
-    'industry_nav' => 'Industry',
+    // Suppliers (model: Provider). "Provider" and "industry" survive
+    // inside the codebase (DB tables, enum classes, old slugs); every
+    // human-visible surface says "Suppliers" so the public site, the
+    // admin sidebar, and the supplier onboarding copy agree.
+    'industry_listing' => 'supplier listing',
+    'industry_listings' => 'supplier listings',
+    'industry_nav' => 'Suppliers',
 ];

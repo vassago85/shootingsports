@@ -1,0 +1,37 @@
+/* ShootingSports design tokens, combined look (old site style, new copy and layout).
+   One source for colours, type and shape. */
+@import url('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+:root {
+  --ss-forest: #0e3328;
+  --ss-forest-2: #14362c;
+  --ss-green: #245d3f;
+  --ss-bg: #f7f8f5;
+  --ss-surface: #ffffff;
+  --ss-surface-2: #f2f5f1;
+  --ss-ink: #10251f;
+  --ss-slate: #52655e;
+  --ss-rule: #dce3de;
+  --ss-divider: #eef2ef;
+  --ss-tint: #e7efe8;
+  --ss-lime: #c5e07a;
+  --ss-lime-hover: #d2ea96;
+  --ss-on-lime: #10251f;
+  --ss-on-forest: #ffffff;
+  --ss-on-forest-2: #d5e2d6;
+  --ss-on-forest-3: #c5d4c0;
+  --ss-hero-overlay: linear-gradient(105deg, rgba(14,51,40,.93) 0%, rgba(14,51,40,.78) 36%, rgba(14,51,40,.42) 64%, rgba(14,51,40,.25) 100%);
+  --ss-card-overlay: linear-gradient(180deg, rgba(14,30,22,.1) 20%, rgba(14,30,22,.86) 100%);
+  --ss-band-overlay: linear-gradient(90deg, rgba(14,51,40,.92) 0%, rgba(14,51,40,.55) 100%);
+  --ss-glass: rgba(8,24,19,.74);
+  --ss-font-head: 'Saira Condensed', system-ui, sans-serif;
+  --ss-font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --ss-font-label: 'IBM Plex Mono', ui-monospace, monospace;
+  --ss-radius-card: 12px;
+  --ss-radius-control: 8px;
+  --ss-radius-pill: 999px;
+  --ss-radius-hero: 0 0 18px 18px;
+  --ss-touch: 44px;
+  --ss-max: 1200px;
+  --ss-gutter: 24px;
+}

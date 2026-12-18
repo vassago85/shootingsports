@@ -58,7 +58,7 @@ class DeskDashboard extends Page
     {
         return match ($this->mode()) {
             'director' => 'Match director desk',
-            'industry' => 'Industry desk',
+            'industry' => 'Supplier desk',
             'media' => 'Media desk',
             default => 'Desk',
         };

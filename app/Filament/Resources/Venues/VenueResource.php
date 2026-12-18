@@ -31,7 +31,9 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -44,6 +46,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 class VenueResource extends Resource
@@ -85,10 +88,27 @@ class VenueResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('slug')
-                    ->required(),
                 TextInput::make('name')
-                    ->required(),
+                    ->required()
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(function (?string $state, Set $set, mixed $livewire): void {
+                        if ($livewire instanceof CreateRecord && filled($state)) {
+                            $set('slug', Str::slug($state));
+                        }
+                    }),
+                TextInput::make('slug')
+                    ->helperText('Auto-generated from the name. Edit only if you need a custom URL.')
+                    ->unique(ignoreRecord: true)
+                    ->rules(['nullable', 'alpha_dash'])
+                    ->dehydrateStateUsing(function (?string $state, Get $get): ?string {
+                        if (filled($state)) {
+                            return $state;
+                        }
+
+                        $name = $get('name');
+
+                        return is_string($name) && $name !== '' ? Str::slug($name) : null;
+                    }),
                 Select::make('province')
                     ->options(Province::class)
                     ->required(),

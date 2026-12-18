@@ -1,25 +1,34 @@
 @props(['current' => null])
 
 @php
-    $user = auth()->user();
-    $items = [
-        ['key' => 'home', 'label' => 'My home', 'url' => route('me')],
-        ['key' => 'calendar', 'label' => 'Calendar', 'url' => route('my-calendar')],
-        ['key' => 'log', 'label' => 'Log', 'url' => route('my-log')],
-        ['key' => 'settings', 'label' => 'Settings', 'url' => route('me.settings')],
-    ];
-
-    if ($user?->hasDeskAccess()) {
-        $items[] = ['key' => 'manage', 'label' => 'Manage', 'url' => url('/desk')];
-    }
+    /*
+     * Tab strip across the top of every /me page. Items come from
+     * App\Support\AccountNav::items() so this strip, the avatar
+     * dropdown, the mobile drawer, and the /more page stay in step.
+     * `current` is the item key ('home', 'saved', 'log', 'settings')
+     * and still wins over the route-pattern match so a child page
+     * can force its own active tab without touching the support class.
+     */
+    $items = \App\Support\AccountNav::items();
+    $extras = \App\Support\AccountNav::extrasFor(auth()->user());
 @endphp
 
 <nav class="me-subnav" aria-label="My account">
     <div class="wrap">
         <ul>
             @foreach ($items as $item)
+                @php
+                    $active = $current === null
+                        ? \App\Support\AccountNav::isActive($item)
+                        : $current === $item['key'];
+                @endphp
                 <li>
-                    <a href="{{ $item['url'] }}" @if ($current === $item['key']) aria-current="page" class="on" @endif>{{ $item['label'] }}</a>
+                    <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" class="on" @endif>{{ $item['label'] }}</a>
+                </li>
+            @endforeach
+            @foreach ($extras as $extra)
+                <li>
+                    <a href="{{ $extra['url'] }}">{{ $extra['label'] }}</a>
                 </li>
             @endforeach
         </ul>

@@ -4,7 +4,7 @@
             <div class="wrap">
                 <p class="label">Supplier onboarding · Step 2 of 2</p>
                 <h1>Register your services</h1>
-                <p>Tell us about your business and the services you offer. Staff will review your listing, usually within one working day, before it goes live in the Industry directory.</p>
+                <p>Tell us about your business and the services you offer. Staff will review your listing, usually within one working day, before it goes live in the Suppliers directory.</p>
             </div>
         </section>
         <section class="block">

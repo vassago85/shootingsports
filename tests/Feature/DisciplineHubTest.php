@@ -209,13 +209,15 @@ it('lists every sport shooting this weekend and leaves the others off', function
 
     $home = $this->get('/');
 
-    $home->assertSee('>Clay Target matches<', false)
-        ->assertSee(route('disciplines.show', 'clay-target'), false)
-        ->assertSee('>IPSC matches<', false)
-        ->assertDontSee('>Precision Rifle matches<', false);
+    $home->assertSee('Sunday Clay')
+        ->assertSee('Clay Target')
+        ->assertSee('Sunday IPSC')
+        ->assertSee('IPSC')
+        ->assertDontSee('December Rifle')
+        ->assertDontSee('Precision Rifle');
 
-    $clayAt = strpos($home->getContent(), '>Clay Target matches<');
-    $ipscAt = strpos($home->getContent(), '>IPSC matches<');
+    $clayAt = strpos($home->getContent(), 'Clay Target');
+    $ipscAt = strpos($home->getContent(), 'IPSC');
 
     expect($clayAt)->toBeInt()->toBeLessThan($ipscAt);
 
@@ -243,6 +245,10 @@ it('links a weekend match tagged with an unpublished child to the published spor
     $event->attachDiscipline($child, true);
 
     $this->get('/')
+        ->assertSee($event->title)
+        ->assertDontSee(route('disciplines.show', 'prs'), false);
+
+    $this->get('/calendar')
         ->assertSee('>Precision Rifle matches<', false)
         ->assertSee(route('disciplines.show', 'precision-rifle'), false)
         ->assertDontSee(route('disciplines.show', 'prs'), false);
@@ -265,8 +271,9 @@ it('uses next weekend sports when nothing is listed this weekend', function () {
 
     $this->get('/')
         ->assertSee('Next weekend')
-        ->assertSee('>Clay Target matches<', false)
-        ->assertDontSee('>PR22 Rimfire matches<', false);
+        ->assertSee('Next Friday Clay')
+        ->assertSee('Clay Target')
+        ->assertDontSee('PR22 Rimfire');
 
     $this->get('/calendar')
         ->assertSee('>Clay Target matches<', false)

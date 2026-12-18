@@ -58,7 +58,6 @@ use App\Livewire\MagazineLibrary;
 use App\Livewire\Matches\SubmitMatch;
 use App\Livewire\MyMembershipDetails;
 use App\Livewire\MyMemberships;
-use App\Livewire\SavedEvents as SavedEventsPage;
 use App\Livewire\Settings\Account;
 use App\Livewire\Settings\DedicatedStatus;
 use App\Livewire\Settings\FirearmEnquiryLog;
@@ -96,9 +95,12 @@ Route::get('/calendar', CalendarController::class)->name('calendar');
 // and stays untouched.
 Route::get('/weekend', WeekendController::class)->name('weekend');
 Route::get('/more', fn () => view('public.more'))->name('more');
-// Signed-in members' saved upcoming events. Guests are sent to login
-// with ?redirect=/saved so they return here instead of /my-calendar.
-Route::get('/saved', SavedEventsPage::class)
+// /saved is the short, bookmarkable name for the signed-in saved list.
+// There is one saved list, at /me/calendar; /saved is the public alias
+// so emails, chips, and the mobile bottom nav can keep the two-word
+// label. Route name stays `saved` so every route('saved') caller keeps
+// resolving.
+Route::get('/saved', fn () => redirect()->route('my-calendar'))
     ->middleware('auth')
     ->name('saved');
 Route::get('/this-weekend', [AnswerPageController::class, 'national'])->name('answers.this-weekend');

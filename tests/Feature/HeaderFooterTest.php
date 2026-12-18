@@ -38,6 +38,9 @@ it('offers list actions and sign in to a guest', function () {
 });
 
 it('keeps desk and admin inside the account menu', function () {
+    // Shared AccountNav drives the signed-in menu, so the avatar
+    // dropdown shows the five tabs (home, matches, saved, log,
+    // settings) plus manage and admin for staff.
     $this->actingAs(User::factory()->staff()->create(['name' => 'Paul Charsley']))
         ->get(route('home'))
         ->assertOk()
@@ -45,9 +48,9 @@ it('keeps desk and admin inside the account menu', function () {
         ->assertSee('aria-controls="account-menu-panel"', false)
         ->assertSee('>PC<', false)
         ->assertSee('My home')
-        ->assertSee('My calendar')
-        ->assertSee('Email preferences')
-        ->assertSee('>Desk<', false)
+        ->assertSee('>Saved<', false)
+        ->assertSee('>Settings<', false)
+        ->assertSee('>Manage<', false)
         ->assertSee('>Admin<', false)
         ->assertSee('Log out');
 
@@ -55,5 +58,5 @@ it('keeps desk and admin inside the account menu', function () {
         ->get(route('home'))
         ->assertOk()
         ->assertDontSee('>Admin<', false)
-        ->assertDontSee('>Desk<', false);
+        ->assertDontSee('>Manage<', false);
 });

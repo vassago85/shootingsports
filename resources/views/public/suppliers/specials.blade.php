@@ -3,7 +3,7 @@
         <div class="wrap">
             <header class="dir-hero">
                 <div class="dir-hero-copy">
-                    <p class="label">Industry</p>
+                    <p class="label">Suppliers</p>
                     <h1>Specials</h1>
                     <div class="lede">
                         <p>

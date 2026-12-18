@@ -183,14 +183,15 @@ it('layout always shows the Suppliers footer and nav links', function () {
         ->and(substr_count($html, '>Suppliers<'))->toBeGreaterThanOrEqual(2);
 });
 
-it('homepage hides the "Industry" hero stat when directory is not populated', function () {
+it('homepage hides the "Suppliers" hero stat when directory is not populated', function () {
     // Zero providers.
     $html = $this->get(route('home'))->getContent();
 
-    // Bundle A #4: traction stats only — no Industry, no Provinces.
-    expect($html)->toContain('<span>Matches</span>')
-        ->and($html)->toContain('<span>Clubs</span>')
-        ->and($html)->not->toContain('<span>Industry</span>')
+    // Bundle A #4: traction stats only — no Suppliers, no Provinces.
+    expect($html)->toContain('>Matches<')
+        ->and($html)->toContain('>Clubs<')
+        ->and($html)->toContain('clubs listed')
+        ->and($html)->not->toContain('<span>Suppliers</span>')
         ->and($html)->not->toContain('<span>Provinces</span>');
 });
 

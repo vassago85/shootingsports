@@ -93,7 +93,7 @@
         @if ($suppliers->isNotEmpty())
             <section class="block">
                 <div class="wrap">
-                    <p class="label">Industry</p>
+                    <p class="label">Directory</p>
                     <h2>Suppliers</h2>
                     @foreach ($suppliers as $supplier)
                         <a class="listing" href="{{ route('suppliers.show', $supplier->slug) }}">

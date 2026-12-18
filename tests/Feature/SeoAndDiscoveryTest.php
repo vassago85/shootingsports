@@ -396,7 +396,7 @@ it('a supplier page emits a 4-level BreadcrumbList with Category', function () {
 
     $response->assertOk()
         ->assertSee('"@type":"BreadcrumbList"', false)
-        ->assertSee('"name":"Industry"', false)
+        ->assertSee('"name":"Suppliers"', false)
         ->assertSee('"name":"'.$provider->category->getLabel().'"', false)
         ->assertSee('"name":"Crumb Supplier"', false);
 });
