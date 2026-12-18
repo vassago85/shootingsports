@@ -22,7 +22,7 @@ class PageHeroes
             'clubs' => 'Clubs',
             'ranges' => 'Ranges',
             'sports' => 'Sports',
-            'industry' => 'Industry',
+            'industry' => 'Suppliers',
             'search' => 'Search',
         ];
     }

@@ -90,7 +90,7 @@
                 </div>
                 {{-- UX audit #13: ad-slot below the category grid + hide
                      when vacant. The old placement above the grid was
-                     the first thing a visitor saw on the Industry page,
+                     the first thing a visitor saw on the Suppliers page,
                      and it was a house ad for empty inventory. --}}
                 <x-ad-slot page="suppliers" placement-slot="in_feed_native" :limit="2" class="ss-partner--tight" hide-when-vacant />
             </div>

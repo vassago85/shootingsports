@@ -273,7 +273,7 @@ class StaffDashboard extends Page
         }
 
         if ($pendingProviders > 0) {
-            $push('attention', 'Industry listings pending', $pendingProviders, ProviderResource::getUrl('index', [
+            $push('attention', 'Supplier listings pending', $pendingProviders, ProviderResource::getUrl('index', [
                 'filters' => ['status' => ['value' => ListingStatus::Pending->value]],
             ]));
         }
@@ -373,7 +373,7 @@ class StaffDashboard extends Page
             ->get()
             ->map(fn (Provider $provider): array => [
                 'when' => $provider->updated_at,
-                'text' => 'Industry listing updated: '.$provider->name,
+                'text' => 'Supplier listing updated: '.$provider->name,
                 'href' => ProviderResource::getUrl('edit', ['record' => $provider]),
                 'badge' => $provider->status === ListingStatus::Published ? 'Live' : 'Pending',
                 'badge_color' => $provider->status === ListingStatus::Published ? 'success' : 'warning',

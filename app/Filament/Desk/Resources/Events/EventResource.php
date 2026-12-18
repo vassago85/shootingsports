@@ -26,7 +26,7 @@ class EventResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Your clubs';
+    protected static string|UnitEnum|null $navigationGroup = 'Club';
 
     protected static ?string $navigationLabel = 'Events';
 

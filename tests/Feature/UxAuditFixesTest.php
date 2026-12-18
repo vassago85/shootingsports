@@ -128,14 +128,17 @@ it('the 404 page is set to noindex, nofollow so Google does not index the placeh
         ->assertSee('noindex, nofollow', false);
 });
 
-it('the 404 page still works when the visitor is authenticated (nav shows my calendar / my log)', function () {
+it('the 404 page still works when the visitor is authenticated (nav shows saved / log)', function () {
     $user = User::factory()->create();
 
+    // The signed-in nav renders from AccountNav. "My calendar" became
+    // "Saved" and "My log" became "Log" when the account menu
+    // collapsed to five plain labels.
     $this->actingAs($user)
         ->get('/another-missing-page')
         ->assertStatus(404)
-        ->assertSee('My calendar')
-        ->assertSee('My log');
+        ->assertSee('>Saved<', false)
+        ->assertSee('>Log<', false);
 });
 
 // ---- Regression sweep ---------------------------------------------

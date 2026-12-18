@@ -1,5 +1,12 @@
 @php
+    /*
+     * Desktop avatar dropdown. Renders the signed-in menu from
+     * App\Support\AccountNav so this control, the mobile drawer, the
+     * /more page, and the x-me-subnav tab strip share one list.
+     */
     $user = auth()->user();
+    $items = \App\Support\AccountNav::items();
+    $extras = \App\Support\AccountNav::extrasFor($user);
     $parts = preg_split('/\s+/', trim((string) $user->name)) ?: [];
     $initials = '';
     foreach (array_slice($parts, 0, 2) as $part) {
@@ -33,20 +40,12 @@
         role="menu"
         @focusout="if (! $event.currentTarget.contains($event.relatedTarget)) { open = false }"
     >
-        <a role="menuitem" href="{{ route('me') }}">My home</a>
-        <a role="menuitem" href="{{ route('my-calendar') }}">My calendar</a>
-        <a role="menuitem" href="{{ route('my-library') }}">My library</a>
-        <a role="menuitem" href="{{ route('my-log') }}">My log</a>
-        <a role="menuitem" href="{{ route('settings.notifications') }}">Email preferences</a>
-        @if ($user->isSupplier())
-            <a role="menuitem" href="{{ route('suppliers.onboard') }}">My business</a>
-        @endif
-        @if ($user->is_staff || $user->hasDeskAccess())
-            <a role="menuitem" href="{{ url('/desk') }}">Desk</a>
-        @endif
-        @if ($user->is_staff)
-            <a role="menuitem" href="{{ url('/admin') }}">Admin</a>
-        @endif
+        @foreach ($items as $item)
+            <a role="menuitem" href="{{ route($item['route']) }}">{{ $item['label'] }}</a>
+        @endforeach
+        @foreach ($extras as $extra)
+            <a role="menuitem" href="{{ $extra['url'] }}">{{ $extra['label'] }}</a>
+        @endforeach
         <form method="post" action="{{ route('logout') }}">
             @csrf
             <button type="submit" role="menuitem">Log out</button>

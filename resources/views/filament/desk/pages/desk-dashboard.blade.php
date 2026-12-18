@@ -192,7 +192,7 @@
         @elseif ($mode === 'industry')
             <div class="ss-hdr">
                 <div>
-                    <div class="ss-eyebrow">Industry desk</div>
+                    <div class="ss-eyebrow">Supplier desk</div>
                     <h1 class="ss-h1">{{ $businessName }}</h1>
                 </div>
                 <a class="ss-btn" href="{{ $editUrl }}">Edit listing</a>

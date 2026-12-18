@@ -28,9 +28,16 @@
                     <li><a href="{{ route('advertise') }}">Advertise</a></li>
                     <li><a href="{{ route('safe-citizen') }}">Safe Citizen</a></li>
                     @auth
-                        <li><a href="{{ route('me') }}">My home</a></li>
-                        <li><a href="{{ route('my-calendar') }}">My calendar</a></li>
-                        <li><a href="{{ route('settings.notifications') }}">Email preferences</a></li>
+                        {{-- Shared signed-in menu. One source (AccountNav)
+                             drives the avatar dropdown, the drawer, the
+                             /me tab strip, and this list so the five
+                             items and two extras stay identical. --}}
+                        @foreach (\App\Support\AccountNav::items() as $accountItem)
+                            <li><a href="{{ route($accountItem['route']) }}">{{ $accountItem['label'] }}</a></li>
+                        @endforeach
+                        @foreach (\App\Support\AccountNav::extrasFor(auth()->user()) as $accountExtra)
+                            <li><a href="{{ $accountExtra['url'] }}">{{ $accountExtra['label'] }}</a></li>
+                        @endforeach
                         <li>
                             <form method="post" action="{{ route('logout') }}">
                                 @csrf

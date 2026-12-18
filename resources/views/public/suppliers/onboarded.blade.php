@@ -5,10 +5,10 @@
                 <p class="label">My business</p>
                 @if ($provider->status === \App\Enums\ListingStatus::Published)
                     <h1>{{ $provider->name }} is live</h1>
-                    <p>Visitors can find this listing in the Industry directory. Updates to the name, contact details, and description show as soon as you save them.</p>
+                    <p>Visitors can find this listing in the Suppliers directory. Updates to the name, contact details, and description show as soon as you save them.</p>
                 @else
                     <h1>Thanks. Your listing is in for review</h1>
-                    <p>Staff usually publish within one working day, and you will get an email as soon as your listing goes live in the Industry directory.</p>
+                    <p>Staff usually publish within one working day, and you will get an email as soon as your listing goes live in the Suppliers directory.</p>
                 @endif
             </div>
         </section>

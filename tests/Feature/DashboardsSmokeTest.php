@@ -118,13 +118,15 @@ it('shows the desk stats and upcoming-matches widget once the director has a lis
 
 // ---- Shooter my-calendar & my-log ---------------------------------------
 
-it('loads the shooter my-calendar page for a signed-in user and shows the new nav', function () {
+it('loads the shooter saved-matches page for a signed-in user and shows the new nav', function () {
     $shooter = User::factory()->create();
 
+    // /me/calendar is the one saved list. Its H1 reads "Saved" and
+    // the AccountNav subnav labels the same tab "Saved".
     $this->actingAs($shooter)
         ->get(route('my-calendar'))
         ->assertOk()
-        ->assertSee('My calendar')
+        ->assertSee('Saved')
         // The nav overhaul rendered via <x-public-nav>. If the nav
         // ever silently swaps back to the old inline markup this
         // assertion catches it because the Find hub only exists on

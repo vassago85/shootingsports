@@ -237,7 +237,7 @@ it('opens only pending industry listings from the attention list', function () {
     $this->actingAs($staff)
         ->get('/admin')
         ->assertOk()
-        ->assertSee('Industry listings pending')
+        ->assertSee('Supplier listings pending')
         ->assertSee('Attention');
 
     $this->actingAs($staff)

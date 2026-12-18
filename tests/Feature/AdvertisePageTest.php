@@ -32,7 +32,7 @@ it('renders every advertising product on the rate card', function () {
     }
 });
 
-it('hides the Enhanced supplier listing pitch when Industry is empty', function () {
+it('hides the Enhanced supplier listing pitch when Suppliers is empty', function () {
     Provider::query()->delete();
     Cache::flush();
 
@@ -40,7 +40,7 @@ it('hides the Enhanced supplier listing pitch when Industry is empty', function 
 
     expect($html)
         ->not->toContain('Enhanced supplier listing')
-        ->toContain('Industry directory is still filling up')
+        ->toContain('Suppliers directory is still filling up')
         ->toContain(route('claim'));
 });
 

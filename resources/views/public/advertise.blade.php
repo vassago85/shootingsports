@@ -21,7 +21,7 @@
 
                 @unless ($industryOpen)
                     <p class="empty" style="margin-bottom:22px">
-                        The Industry directory is still filling up.
+                        The Suppliers directory is still filling up.
                         Paid directory upgrades open once we have real free listings to sit above.
                         <a href="{{ route('claim') }}">claim a free listing</a> now to get in early.
                     </p>
