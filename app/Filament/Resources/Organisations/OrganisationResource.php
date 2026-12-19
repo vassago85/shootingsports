@@ -126,6 +126,10 @@ class OrganisationResource extends Resource
                         Select::make('province')
                             ->options(Province::class),
                         TextInput::make('town'),
+                        TextInput::make('address')
+                            ->label('Street address')
+                            ->maxLength(500)
+                            ->columnSpanFull(),
                         Select::make('status')
                             ->options(ListingStatus::class)
                             ->default(ListingStatus::Pending->value)

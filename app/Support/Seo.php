@@ -50,6 +50,10 @@ final readonly class Seo
             $sentence .= ' '.$qualifiers.'.';
         }
 
+        if (filled($organisation->address)) {
+            $sentence .= ' '.$organisation->address.'.';
+        }
+
         if (filled($organisation->description)) {
             $sentence .= ' '.$organisation->description;
         }

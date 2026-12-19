@@ -351,7 +351,7 @@ class JsonLd
                 $organisation->instagram_url,
                 $organisation->whatsapp_url,
             ])),
-            'address' => self::postalAddress(null, $organisation->town, $organisation->province?->getLabel()),
+            'address' => self::postalAddress($organisation->address, $organisation->town, $organisation->province?->getLabel()),
         ]);
     }
 

@@ -88,6 +88,11 @@ class OrganisationForm
                         Select::make('province')
                             ->options(Province::class),
                         TextInput::make('town'),
+                        TextInput::make('address')
+                            ->label('Street address')
+                            ->maxLength(500)
+                            ->columnSpanFull()
+                            ->helperText('Street and suburb. Town and province stay in the fields above.'),
                         Toggle::make('visitors_welcome')
                             ->label('Visitors welcome')
                             ->inline(false)

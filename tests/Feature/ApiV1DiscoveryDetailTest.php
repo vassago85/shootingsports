@@ -98,7 +98,7 @@ it('returns club detail with description and contact fields', function (): void 
         ->assertOk()
         ->assertJsonStructure(['data' => [
             'id', 'slug', 'name', 'short_name', 'type', 'type_label',
-            'town', 'province', 'province_slug', 'logo_url', 'url',
+            'town', 'address', 'province', 'province_slug', 'logo_url', 'url',
             'group', 'description',
             'visitors_welcome', 'private_contact',
             'phone', 'email', 'website_url', 'facebook_url', 'instagram_url', 'whatsapp_url',

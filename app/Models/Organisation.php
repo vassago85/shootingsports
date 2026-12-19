@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Storage;
 
 #[ObservedBy([IndexNowObserver::class])]
 #[Fillable([
-    'slug', 'name', 'short_name', 'type', 'parent_id', 'province', 'town',
+    'slug', 'name', 'short_name', 'type', 'parent_id', 'province', 'town', 'address',
     'email', 'phone', 'private_contact', 'website_url', 'facebook_url', 'instagram_url', 'whatsapp_url', 'description',
     'logo_path', 'accredited', 'visitors_welcome',
     'membership_enabled', 'accepts_applications',
@@ -371,6 +371,37 @@ class Organisation extends Model
             $this->town,
             $this->province?->getLabel(),
         ])->filter()->implode(', ') ?: '—';
+    }
+
+    /**
+     * Street address when the club has one, then town and province.
+     * Directory cards keep using {@see locationLabel()} so lists stay short.
+     */
+    public function addressLabel(): string
+    {
+        return collect([
+            $this->address,
+            $this->town,
+            $this->province?->getLabel(),
+        ])->filter()->implode(', ') ?: '—';
+    }
+
+    /**
+     * Google Maps search for the club's street address, falling back
+     * to name + town when no street address is stored. Clubs are not
+     * geocoded, so this never uses coordinates.
+     */
+    public function directionsUrl(): string
+    {
+        $query = collect([
+            $this->address,
+            filled($this->address) ? null : $this->name,
+            $this->town,
+            $this->province?->getLabel(),
+            'South Africa',
+        ])->filter()->implode(', ');
+
+        return 'https://www.google.com/maps/search/?api=1&query='.urlencode($query);
     }
 
     public function schemaId(): string

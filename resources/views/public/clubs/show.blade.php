@@ -42,6 +42,7 @@
             <div class="wrap">
                 @php
                     $clubMeta = collect([
+                        $organisation->address,
                         $organisation->town,
                         $organisation->province?->getLabel(),
                         $organisation->visitors_welcome ? 'Visitors welcome' : null,
@@ -49,6 +50,9 @@
                 @endphp
                 @if ($clubMeta->isNotEmpty())
                     <p class="meta" style="font-family:var(--f-mono);font-size:13px;color:var(--slate)">{{ $clubMeta->implode(' · ') }}</p>
+                @endif
+                @if (filled($organisation->address))
+                    <p><a class="label" href="{{ $organisation->directionsUrl() }}" rel="noopener noreferrer" target="_blank" style="border-bottom:1px solid var(--brass);text-decoration:none">Directions →</a></p>
                 @endif
                 @if ($organisation->website_url)
                     <p><a class="label" href="{{ $organisation->website_url }}" rel="noopener noreferrer" style="border-bottom:1px solid var(--brass);text-decoration:none">{{ parse_url($organisation->website_url, PHP_URL_HOST) }} →</a></p>
