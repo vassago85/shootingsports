@@ -286,6 +286,26 @@ class OrganisationForm
                             ->maxSize(3072)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']),
                     ]),
+
+                Section::make('Photos')
+                    ->columnSpanFull()
+                    ->description('Up to 5 photos of your club or clubhouse. The first one becomes the public club page banner. Drag to reorder.')
+                    ->schema([
+                        FileUpload::make('image_paths')
+                            ->label('Photos')
+                            ->disk('media')
+                            ->directory('organisation-photos')
+                            ->visibility('public')
+                            ->image()
+                            ->multiple()
+                            ->reorderable()
+                            ->appendFiles()
+                            ->panelLayout('grid')
+                            ->maxFiles(5)
+                            ->maxSize(4096)
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->helperText('JPEG, PNG, or WebP, up to 4 MB each.'),
+                    ]),
             ]);
     }
 }

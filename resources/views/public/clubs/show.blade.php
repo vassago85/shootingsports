@@ -7,7 +7,15 @@
 >
     <main id="main">
         @php
-            $headerImage = $commonRanges->first(fn ($range): bool => $range->imageUrls() !== [])?->imageUrls()[0] ?? null;
+            // Club's own first photo wins over the common-range fallback —
+            // a club that has uploaded a clubhouse shot should beat the
+            // generic range picture. Remaining photos drop into the
+            // gallery section further down.
+            $clubImages = $organisation->imageUrls();
+            $headerImage = $clubImages[0]
+                ?? $commonRanges->first(fn ($range): bool => $range->imageUrls() !== [])?->imageUrls()[0]
+                ?? null;
+            $galleryImages = array_slice($clubImages, 1);
         @endphp
         <section class="page-hero">
             <div @class(['wrap', 'page-hero-split' => filled($headerImage)])>
@@ -120,6 +128,27 @@
                                 @if ($range->town || $range->province)
                                     <span style="color:var(--slate);font-family:var(--f-mono);font-size:13px"> · {{ collect([$range->town, $range->province?->code()])->filter()->implode(' · ') }}</span>
                                 @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if ($galleryImages !== [])
+                    <div class="sec-head" style="margin-top:36px">
+                        <p class="label">Photos</p>
+                        <h2>At the club</h2>
+                    </div>
+                    <ul class="club-gallery" style="list-style:none;padding:0;margin:0 0 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+                        @foreach ($galleryImages as $index => $url)
+                            <li>
+                                <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="Open photo {{ $index + 2 }} of {{ $organisation->name }} in a new tab">
+                                    <img
+                                        src="{{ $url }}"
+                                        alt="Photo {{ $index + 2 }} of {{ $organisation->name }}"
+                                        loading="lazy"
+                                        style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block"
+                                    >
+                                </a>
                             </li>
                         @endforeach
                     </ul>

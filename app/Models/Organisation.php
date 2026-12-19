@@ -36,7 +36,7 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'slug', 'name', 'short_name', 'type', 'parent_id', 'province', 'town', 'address',
     'email', 'phone', 'private_contact', 'website_url', 'facebook_url', 'instagram_url', 'whatsapp_url', 'description',
-    'logo_path', 'accredited', 'visitors_welcome',
+    'logo_path', 'image_paths', 'accredited', 'visitors_welcome',
     'membership_enabled', 'accepts_applications',
     'membership_year_end_month', 'membership_year_end_day',
     'renewal_reminder_days', 'membership_online_payments', 'membership_eft_instructions',
@@ -62,6 +62,7 @@ class Organisation extends Model
             'province' => Province::class,
             'accredited' => 'boolean',
             'visitors_welcome' => 'boolean',
+            'image_paths' => 'array',
             'membership_enabled' => 'boolean',
             'accepts_applications' => 'boolean',
             'membership_year_end_month' => 'integer',
@@ -346,6 +347,23 @@ class Organisation extends Model
         }
 
         return Storage::disk('media')->url($this->logo_path);
+    }
+
+    /**
+     * Public URLs for every photo in `image_paths`, preserving the club
+     * admin's chosen order. The first photo wins as the public club
+     * page header image. Mirrors the shape of {@see Venue::imageUrls()}
+     * so the Blade partials can treat clubs and ranges the same way.
+     *
+     * @return list<string>
+     */
+    public function imageUrls(): array
+    {
+        return collect($this->image_paths)
+            ->filter(fn (mixed $path): bool => is_string($path) && $path !== '')
+            ->map(fn (string $path): string => Storage::disk('media')->url($path))
+            ->values()
+            ->all();
     }
 
     /**
