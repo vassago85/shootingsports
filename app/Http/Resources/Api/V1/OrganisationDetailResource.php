@@ -31,6 +31,7 @@ class OrganisationDetailResource extends JsonResource
             'province' => $this->province?->getLabel(),
             'province_slug' => $this->province?->urlSlug(),
             'town' => $this->town,
+            'address' => $this->address,
             'logo_url' => $this->logoUrl(),
             'url' => route('clubs.show', $this->slug),
             'group' => $this->isNationalBody() ? 'national' : 'regional',

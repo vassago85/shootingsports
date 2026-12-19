@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasSlug;
 use App\Support\Magazines\MagazineLinkMerger;
+use App\Support\VersionedAsset;
 use Database\Factories\MagazineIssueFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +13,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * A full-issue magazine (default publication: "Targets") that readers
@@ -141,7 +141,7 @@ class MagazineIssue extends Model
     public function pdfUrl(): ?string
     {
         return $this->pdf_path !== null
-            ? Storage::disk('media')->url($this->pdf_path)
+            ? VersionedAsset::mediaUrl($this->pdf_path)
             : null;
     }
 
@@ -157,7 +157,7 @@ class MagazineIssue extends Model
     public function coverUrl(): ?string
     {
         return $this->cover_path !== null
-            ? Storage::disk('media')->url($this->cover_path)
+            ? VersionedAsset::mediaUrl($this->cover_path)
             : null;
     }
 
@@ -220,7 +220,7 @@ class MagazineIssue extends Model
 
         foreach ($paths as $path) {
             if (is_string($path) && $path !== '') {
-                $urls[] = Storage::disk('media')->url($path);
+                $urls[] = VersionedAsset::mediaUrl($path);
             }
         }
 

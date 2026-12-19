@@ -12,10 +12,13 @@ use App\Models\User;
 use App\Services\Paystack\EventOrganiserFeeQuote;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Auth;
+use InvalidArgumentException;
 
 class EditEvent extends EditRecord
 {
@@ -66,10 +69,16 @@ class EditEvent extends EditRecord
     }
 
     /**
-     * Copies the event's reusable detail into a private draft the
-     * organiser then re-dates and re-submits. The original event is
-     * untouched — DuplicateEvent is the authorisation gatekeeper so
-     * the button is just UI candy for the real check.
+     * Copies the event's reusable detail into one or more private
+     * drafts. Two paths out of the same modal:
+     *
+     *   • No dates picked — the classic "clone it, I'll pick the date
+     *     on the edit screen" flow. One blank draft, lands on edit.
+     *   • Any dates picked — one draft per date, title/range/sport/
+     *     pricing inherited, each lands in Needs attention.
+     *
+     * DuplicateEvent is the single authorisation gatekeeper so the
+     * button is just UI candy for the real check.
      */
     private function duplicateAction(): Action
     {
@@ -77,9 +86,26 @@ class EditEvent extends EditRecord
             ->label('Duplicate event')
             ->icon('heroicon-o-document-duplicate')
             ->color('gray')
-            ->requiresConfirmation()
-            ->modalHeading('Duplicate this event?')
-            ->modalDescription('A private draft is created with the same details. Pick a new date before submitting it for approval. The original is not changed.')
+            ->modalHeading('Duplicate this match')
+            ->modalDescription('Leave the date list empty to clone the match into one draft you will date later. Add dates to clone it to each one at once — up to '.DuplicateEvent::MAX_DATES.' per batch.')
+            ->modalSubmitActionLabel('Create draft')
+            ->form([
+                Repeater::make('dates')
+                    ->label('Dates for the new drafts (optional)')
+                    ->addActionLabel('Add a date')
+                    ->minItems(0)
+                    ->maxItems(DuplicateEvent::MAX_DATES)
+                    ->defaultItems(0)
+                    ->helperText('Each draft inherits this match\'s host, range, discipline, flags and pricing. Tweak each draft before you submit it for approval.')
+                    ->schema([
+                        DatePicker::make('starts_on')
+                            ->label('Date')
+                            ->native(false)
+                            ->required()
+                            ->minDate(now()->startOfDay())
+                            ->distinct(),
+                    ]),
+            ])
             ->visible(function (): bool {
                 $event = $this->getRecord();
                 $user = Auth::user();
@@ -92,10 +118,18 @@ class EditEvent extends EditRecord
                     return true;
                 }
 
+                // Original submitter always keeps the ability to duplicate
+                // their own match, even if staff later re-hosted it to a
+                // different club during moderation. Mirrors the server-
+                // side DuplicateEvent::authorise() check.
+                if ($event->created_by === $user->id) {
+                    return true;
+                }
+
                 return $event->host_organisation_id !== null
                     && $user->organisations()->whereKey($event->host_organisation_id)->exists();
             })
-            ->action(function (): void {
+            ->action(function (array $data): void {
                 $event = $this->getRecord();
                 $user = Auth::user();
 
@@ -103,21 +137,44 @@ class EditEvent extends EditRecord
                     return;
                 }
 
+                $dates = collect($data['dates'] ?? [])
+                    ->pluck('starts_on')
+                    ->filter()
+                    ->values()
+                    ->all();
+
                 try {
-                    $draft = app(DuplicateEvent::class)($event, $user);
-                } catch (AuthorizationException $e) {
+                    if ($dates === []) {
+                        // Classic single-clone path — organiser picks the date on
+                        // the edit screen after landing.
+                        $first = app(DuplicateEvent::class)($event, $user);
+                        $count = 1;
+                        $body = 'Set a new date and submit the draft for approval.';
+                    } else {
+                        $drafts = app(DuplicateEvent::class)->forDates($event, $user, $dates);
+                        $first = $drafts->first();
+                        $count = $drafts->count();
+                        $body = $count === 1
+                            ? 'Review the draft and submit it for approval.'
+                            : 'Review each draft and submit them for approval. Opening the first one now.';
+                    }
+                } catch (AuthorizationException|InvalidArgumentException $e) {
                     Notification::make()->title($e->getMessage())->danger()->send();
 
                     return;
                 }
 
+                if (! $first instanceof Event) {
+                    return;
+                }
+
                 Notification::make()
-                    ->title('Draft created')
-                    ->body('Set a new date and submit the draft for approval.')
+                    ->title($count === 1 ? 'Draft created' : $count.' drafts created')
+                    ->body($body)
                     ->success()
                     ->send();
 
-                $this->redirect(EventResource::getUrl('edit', ['record' => $draft]));
+                $this->redirect(EventResource::getUrl('edit', ['record' => $first]));
             });
     }
 

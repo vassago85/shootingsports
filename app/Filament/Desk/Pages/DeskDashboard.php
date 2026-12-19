@@ -20,6 +20,7 @@ use App\Models\OrganisationUser;
 use App\Models\Placement;
 use App\Models\Provider;
 use App\Models\User;
+use App\Support\DeskBillingCards;
 use App\Support\DeskCapabilities;
 use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
@@ -226,6 +227,7 @@ class DeskDashboard extends Page
             'claimUrl' => ClaimListing::getUrl(),
             'createListingUrl' => OrganisationResource::getUrl('create'),
             'membership' => $this->membershipSnapshot($user),
+            'onlinePayments' => $user === null ? null : DeskBillingCards::onlinePaymentsCardFor($user),
         ];
     }
 

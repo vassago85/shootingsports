@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Jobs\ExtractMagazineLinks;
 use App\Jobs\ExtractMagazineText;
+use App\Jobs\RenderMagazinePages;
 use App\Models\MagazineIssue;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -30,7 +31,7 @@ class OnTargetAfricaSeeder extends Seeder
             unset($issue['slug']);
 
             $pdfPath = 'magazines/pdf/'.$slug.'.pdf';
-            $this->publishShippedPdf($slug, $pdfPath);
+            $pdfReplaced = $this->publishShippedPdf($slug, $pdfPath);
             if (Storage::disk('media')->exists($pdfPath)) {
                 $issue['pdf_path'] = $pdfPath;
             }
@@ -55,8 +56,12 @@ class OnTargetAfricaSeeder extends Seeder
                 if ($existing->cover_path === null && $coverPath !== null) {
                     $existing->cover_path = $coverPath;
                 }
+                if ($pdfReplaced) {
+                    $existing->pages_text = null;
+                    $existing->page_images = null;
+                }
                 $existing->save();
-                $this->extract($existing);
+                $this->extract($existing, $pdfReplaced);
 
                 continue;
             }
@@ -75,18 +80,22 @@ class OnTargetAfricaSeeder extends Seeder
      * The test suite fakes the media disk and must not parse the shipped
      * PDFs. A real seed fills text and links once they are missing.
      */
-    private function extract(MagazineIssue $issue): void
+    private function extract(MagazineIssue $issue, bool $force = false): void
     {
         if (app()->runningUnitTests() || $issue->pdf_path === null) {
             return;
         }
 
-        if (! $issue->hasReadableText()) {
+        if ($force || ! $issue->hasReadableText()) {
             ExtractMagazineText::dispatch($issue->id);
         }
 
-        if ($issue->hotspots()->whereIn('source', ['annotation', 'text'])->doesntExist()) {
+        if ($force || $issue->hotspots()->whereIn('source', ['annotation', 'text'])->doesntExist()) {
             ExtractMagazineLinks::dispatch($issue->id);
+        }
+
+        if ($force) {
+            RenderMagazinePages::dispatch($issue->id);
         }
     }
 
@@ -129,12 +138,12 @@ class OnTargetAfricaSeeder extends Seeder
      * The production media directory is a mounted volume, so the file
      * inside the image is not visible until this copy runs.
      */
-    private function publishShippedPdf(string $slug, string $pdfPath): void
+    private function publishShippedPdf(string $slug, string $pdfPath): bool
     {
         $shipped = database_path('seeders/assets/magazines/'.$slug.'.pdf');
 
         if (! is_file($shipped)) {
-            return;
+            return false;
         }
 
         $shippedSize = filesize($shipped);
@@ -142,13 +151,13 @@ class OnTargetAfricaSeeder extends Seeder
         $currentSize = $disk->exists($pdfPath) ? $disk->size($pdfPath) : null;
 
         if ($currentSize === $shippedSize) {
-            return;
+            return false;
         }
 
         $stream = fopen($shipped, 'rb');
 
         if ($stream === false) {
-            return;
+            return false;
         }
 
         $disk->put($pdfPath, $stream);
@@ -156,6 +165,8 @@ class OnTargetAfricaSeeder extends Seeder
         if (is_resource($stream)) {
             fclose($stream);
         }
+
+        return true;
     }
 
     /**

@@ -126,6 +126,10 @@ class OrganisationResource extends Resource
                         Select::make('province')
                             ->options(Province::class),
                         TextInput::make('town'),
+                        TextInput::make('address')
+                            ->label('Street address')
+                            ->maxLength(500)
+                            ->columnSpanFull(),
                         Select::make('status')
                             ->options(ListingStatus::class)
                             ->default(ListingStatus::Pending->value)
@@ -180,6 +184,25 @@ class OrganisationResource extends Resource
                             ->imageResizeTargetWidth(512)
                             ->imageResizeTargetHeight(512)
                             ->maxSize(3072)
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']),
+                    ]),
+
+                Section::make('Photos')
+                    ->columnSpanFull()
+                    ->description('Up to 5 photos. The first one wins as the public club page banner.')
+                    ->schema([
+                        FileUpload::make('image_paths')
+                            ->label('Photos')
+                            ->disk('media')
+                            ->directory('organisation-photos')
+                            ->visibility('public')
+                            ->image()
+                            ->multiple()
+                            ->reorderable()
+                            ->appendFiles()
+                            ->panelLayout('grid')
+                            ->maxFiles(5)
+                            ->maxSize(4096)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']),
                     ]),
 

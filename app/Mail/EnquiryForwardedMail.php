@@ -26,6 +26,7 @@ class EnquiryForwardedMail extends Mailable implements ShouldQueue
 
         return new Envelope(
             from: $this->shootingSportsFrom(),
+            replyTo: $this->enquirerReplyTo($this->enquiry),
             cc: $this->ccAddresses(),
             subject: '[Enquiry] '.$label.' — '.$this->enquiry->name,
         );

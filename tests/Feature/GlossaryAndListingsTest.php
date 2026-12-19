@@ -109,6 +109,19 @@ it('opens a stored On Target PDF in the on-site reader', function () {
         ->assertDontSee('yumpu.com', false);
 });
 
+it('replaces a shipped On Target PDF when the stored copy is a different size', function () {
+    Storage::fake('media');
+    User::factory()->staff()->create();
+    $this->seed(OnTargetAfricaSeeder::class);
+
+    Storage::disk('media')->put('magazines/pdf/on-target-africa-91.pdf', '%PDF-stale');
+
+    $this->seed(OnTargetAfricaSeeder::class);
+
+    expect(Storage::disk('media')->size('magazines/pdf/on-target-africa-91.pdf'))
+        ->toBe(filesize(database_path('seeders/assets/magazines/on-target-africa-91.pdf')));
+});
+
 it('keeps an uploaded On Target cover', function () {
     Storage::fake('media');
     User::factory()->staff()->create();

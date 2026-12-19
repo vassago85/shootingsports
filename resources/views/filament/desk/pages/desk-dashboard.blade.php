@@ -106,6 +106,22 @@
                 </div>
             @endif
 
+            @if (! empty($onlinePayments))
+                <div
+                    class="ss-card ss-mt"
+                    data-test="online-payments-card"
+                    data-variant="{{ $onlinePayments['variant'] }}"
+                >
+                    <h3>{{ $onlinePayments['title'] }}</h3>
+                    <div class="ss-row">
+                        <span class="ss-muted">{{ $onlinePayments['body'] }}</span>
+                        @if (! empty($onlinePayments['action']))
+                            <a class="ss-btn ss-btn-sm" href="{{ $onlinePayments['action']['url'] }}">{{ $onlinePayments['action']['label'] }}</a>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             <div class="ss-card ss-mt">
                 <h3>Upcoming events</h3>
                 @if (empty($upcomingEvents))

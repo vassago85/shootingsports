@@ -21,6 +21,7 @@ class EnquiryReceivedMail extends Mailable implements ShouldQueue
     {
         return new Envelope(
             from: $this->shootingSportsFrom(),
+            replyTo: $this->enquirerReplyTo($this->enquiry),
             subject: '[Enquiry] '.$this->enquiry->type->getLabel().' — '.$this->enquiry->name,
         );
     }

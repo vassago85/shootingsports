@@ -46,12 +46,21 @@ it('forwards an event enquiry to the organiser from shooting sports and keeps a 
         'form_loaded_at' => time() - 10,
     ])->assertRedirect(route('enquiries.thanks'));
 
-    Mail::assertQueued(EnquiryReceivedMail::class, fn (EnquiryReceivedMail $mail): bool => $mail->hasTo('staff@shootingsports.test'));
+    Mail::assertQueued(EnquiryReceivedMail::class, function (EnquiryReceivedMail $mail): bool {
+        $replyTo = $mail->envelope()->replyTo;
+
+        return $mail->hasTo('staff@shootingsports.test')
+            && count($replyTo) === 1
+            && $replyTo[0]->address === 'mark@example.test';
+    });
 
     Mail::assertQueued(EnquiryForwardedMail::class, function (EnquiryForwardedMail $mail): bool {
+        $replyTo = $mail->envelope()->replyTo;
+
         return $mail->hasTo('organiser@club.test')
             && $mail->envelope()->from->address === config('mail.from.address')
-            && $mail->envelope()->replyTo === []
+            && count($replyTo) === 1
+            && $replyTo[0]->address === 'mark@example.test'
             && $mail->envelope()->cc === []
             && $mail->copyEnquirer === false
             && str_contains($mail->render(), 'Can you send me a link for the entry please.')
@@ -86,10 +95,12 @@ it('lets staff resend an enquiry to the organiser with the enquirer copied', fun
 
     Mail::assertQueued(EnquiryForwardedMail::class, function (EnquiryForwardedMail $mail): bool {
         $cc = $mail->envelope()->cc;
+        $replyTo = $mail->envelope()->replyTo;
 
         return $mail->hasTo('organiser@club.test')
             && $mail->copyEnquirer === true
-            && $mail->envelope()->replyTo === []
+            && count($replyTo) === 1
+            && $replyTo[0]->address === 'mark@example.test'
             && count($cc) === 1
             && $cc[0]->address === 'mark@example.test'
             && str_contains($mail->render(), 'Mark Kalell is copied on this email');
@@ -426,12 +437,20 @@ it('sends a later reply to the club and back through shooting sports', function 
     app(RecordEnquiryReply::class)->fromEnquirer($enquiry, 'Here is the extra detail you asked for.');
 
     Mail::assertQueued(EnquiryFollowUpMail::class, function (EnquiryFollowUpMail $mail): bool {
+        $replyTo = $mail->envelope()->replyTo;
+
         return $mail->hasTo('secretary@club.test')
             && $mail->forStaff === false
-            && $mail->envelope()->replyTo === [];
+            && count($replyTo) === 1
+            && $replyTo[0]->address === 'mark@example.test';
     });
     Mail::assertQueued(EnquiryFollowUpMail::class, function (EnquiryFollowUpMail $mail): bool {
-        return $mail->hasTo('staff@shootingsports.test') && $mail->forStaff;
+        $replyTo = $mail->envelope()->replyTo;
+
+        return $mail->hasTo('staff@shootingsports.test')
+            && $mail->forStaff
+            && count($replyTo) === 1
+            && $replyTo[0]->address === 'mark@example.test';
     });
 });
 
