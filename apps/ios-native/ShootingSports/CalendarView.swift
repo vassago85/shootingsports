@@ -126,7 +126,9 @@ struct CalendarView: View {
                     Text("All").tag("all")
                     Text("Handgun").tag("handgun")
                     Text("Bolt-action rifle").tag("bolt-action-rifle")
+                    Text("Self-loading rifle").tag("self-loading-rifle")
                     Text("Rifle").tag("rifle")
+                    Text("Multigun").tag("multigun")
                     Text("Shotgun").tag("shotgun")
                     Text("Air rifle").tag("air-rifle")
                     Text("Airgun").tag("airgun")
@@ -193,7 +195,7 @@ struct CalendarView: View {
         loading = events.isEmpty
         error = nil
         let bounds = calendarDateBounds(filters.dateRange)
-        let query = EventQuery(
+        var query = EventQuery(
             family: filters.family == "all" ? nil : filters.family,
             discipline: filters.discipline,
             province: activeProvince,
@@ -203,6 +205,10 @@ struct CalendarView: View {
             from: bounds.from,
             to: bounds.to
         )
+        if filters.family == "multigun" {
+            query.family = nil
+            query.discipline = filters.discipline ?? "multigun"
+        }
         do {
             events = try await ShootingSportsAPI.events(filters: query).data
         } catch {
@@ -218,7 +224,7 @@ struct CalendarView: View {
     private func applyGuestInterest() {
         guard session.user == nil, let selected = interest.selected else { return }
         if filters.family == "all" || Interest(rawValue: filters.family) != nil {
-            filters.family = selected.queryFamily
+            filters.family = selected.rawValue
         }
     }
 

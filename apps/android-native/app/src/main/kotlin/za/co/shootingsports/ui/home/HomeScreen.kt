@@ -1,277 +1,273 @@
 package za.co.shootingsports.ui.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import za.co.shootingsports.R
 import za.co.shootingsports.data.dto.EventCardDto
+import za.co.shootingsports.domain.Interest
 import za.co.shootingsports.domain.Provinces
 import za.co.shootingsports.ui.components.BrandFilterChip
 import za.co.shootingsports.ui.components.EmptyState
 import za.co.shootingsports.ui.components.ErrorRow
-import za.co.shootingsports.ui.components.Eyebrow
 import za.co.shootingsports.ui.components.GhostButton
 import za.co.shootingsports.ui.components.HeroBand
 import za.co.shootingsports.ui.components.LoadingIndicator
 import za.co.shootingsports.ui.components.MatchRow
+import za.co.shootingsports.ui.components.PrimaryButton
 import za.co.shootingsports.ui.components.SectionTitle
-import kotlinx.coroutines.launch
+import za.co.shootingsports.ui.theme.Forest
+import za.co.shootingsports.ui.theme.Lime
 
-/**
- * M2 — Home, generic branch.
- *
- * `GET /api/v1/events?limit=60` (optionally scoped to the user's home
- * province) bucketed client-side into two carousels:
- *   • This weekend (Fri–Sun window, per App\Support\ThisWeekend)
- *   • Next 30 days (ex-weekend, so a match never shows in both)
- *
- * The personalised branch (M2e) is flag-gated per BUILD_SPEC §3.2 —
- * see FeatureFlags.HOME_PERSONALISED_FEED. When flipped on, add a
- * MeRepository.feed() call here and expose the "For you / What's on"
- * hero + reasons strips.
- */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     onOpenMatch: (slug: String) -> Unit,
     onOpenCalendar: (province: String?, date: String?) -> Unit,
+    onSignIn: () -> Unit,
     @Suppress("UNUSED_PARAMETER") onOpenFind: () -> Unit,
     vm: HomeViewModel = viewModel(factory = HomeViewModel.FACTORY)
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
-    var provinceSheetOpen by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState()
-    val scope = rememberCoroutineScope()
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        HeroBand(
-            eyebrow = "National calendar",
-            title = "Upcoming matches",
-            heroImageRes = R.drawable.hero_home
-        )
-
-        ProvinceRow(
-            selectedSlug = state.homeProvince,
-            onPickerClick = { provinceSheetOpen = true }
-        )
-
-        when {
-            state.loading -> LoadingIndicator("Loading matches")
-            state.error != null && state.events.isEmpty() -> {
-                Column(
-                    Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ErrorRow("Couldn't load matches. Pull to refresh, or open the full calendar.")
-                    GhostButton(
-                        label = "Browse the full calendar",
-                        onClick = { onOpenCalendar(state.homeProvince, null) },
-                        modifier = Modifier.fillMaxWidth()
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        if (state.signedIn) {
+            item {
+                HeroBand(
+                    eyebrow = "Your matches",
+                    title = state.shooterName ?: "Home",
+                    subtitle = "Saved matches, clubs and sports you follow, and events near you.",
+                    heroImageRes = R.drawable.hero_home,
+                    photoAlpha = 0.55f
+                )
+            }
+            if (state.loading && state.saved.isEmpty() && state.events.isEmpty()) {
+                item { LoadingIndicator("Loading your matches") }
+            } else if (state.error != null && state.saved.isEmpty() && state.events.isEmpty() && state.nearYou.isEmpty()) {
+                item {
+                    ErrorRow(
+                        "Couldn't load your matches. Pull to refresh.",
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
-            }
-            state.events.isEmpty() -> EmptyState(
-                icon = Icons.Outlined.CalendarMonth,
-                message = "No upcoming matches yet. Pull to refresh."
-            )
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                if (state.error != null) {
+            } else {
+                if (state.needsProvince) {
                     item {
                         ErrorRow(
-                            "Couldn't refresh. Showing matches from before.",
+                            "Set your home province on the website so sport follows can show matches near you.",
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                     }
                 }
-
-                section(
-                    title = "This weekend",
-                    events = state.buckets.weekend,
-                    onSeeAll = { onOpenCalendar(state.homeProvince, "this-weekend") },
-                    onPressEvent = onOpenMatch
-                )
-
-                section(
-                    title = "Next 30 days",
-                    events = state.buckets.next30,
-                    onSeeAll = { onOpenCalendar(state.homeProvince, "next-30") },
-                    onPressEvent = onOpenMatch
-                )
-
-                item {
-                    GhostButton(
-                        label = "Browse the full calendar",
-                        onClick = { onOpenCalendar(state.homeProvince, null) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                    )
+                if (!state.hasFollows && state.saved.isEmpty()) {
+                    item {
+                        Text(
+                            "Follow a club or sport, or save a match, and those events will show here.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                    }
+                }
+                eventSection("Saved", state.saved, onOpenMatch)
+                eventSection("This weekend", state.thisWeekend, onOpenMatch)
+                eventSection("Events happening near you", state.nearYou, onOpenMatch)
+                eventSection("Next 30 days", state.next30Days, onOpenMatch)
+                if (state.saved.isEmpty() && state.thisWeekend.isEmpty() && state.nearYou.isEmpty() && state.next30Days.isEmpty()) {
+                    eventSection("Upcoming matches", state.events, onOpenMatch)
                 }
             }
-        }
-    }
-
-    if (provinceSheetOpen) {
-        ModalBottomSheet(
-            onDismissRequest = { provinceSheetOpen = false },
-            sheetState = sheetState
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    "Where do you shoot?",
-                    style = MaterialTheme.typography.titleMedium
+        } else {
+            item {
+                HeroBand(
+                    eyebrow = "The SA register",
+                    title = "South Africa's shooting calendar",
+                    subtitle = "Matches, clubs and ranges from trap to PRS, in one place.",
+                    heroImageRes = R.drawable.hero_home,
+                    photoAlpha = 0.72f
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            }
+            item {
+                PrimaryButton(
+                    label = "Sign in",
+                    onClick = onSignIn,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+            item {
+                SectionTitle(
+                    text = "What are you interested in?",
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+            items(Interest.entries, key = { it.slug }) { interest ->
+                InterestCard(
+                    interest = interest,
+                    selected = state.interest == interest,
+                    onClick = { vm.chooseInterest(interest) }
+                )
+            }
+            item {
+                Row(
+                    modifier = Modifier
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     BrandFilterChip(
-                        label = "Anywhere in SA",
+                        label = "All provinces",
                         selected = state.homeProvince == null,
-                        onClick = {
-                            vm.setHomeProvince(null)
-                            scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                provinceSheetOpen = false
-                            }
-                        }
+                        onClick = { vm.setHomeProvince(null) }
                     )
-                    Provinces.ALL.forEach { p ->
+                    Provinces.ALL.forEach { province ->
                         BrandFilterChip(
-                            label = p.name,
-                            selected = state.homeProvince == p.slug,
-                            onClick = {
-                                vm.setHomeProvince(
-                                    if (state.homeProvince == p.slug) null else p.slug
-                                )
-                                scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                    provinceSheetOpen = false
-                                }
-                            },
-                            accessibilityLabel = p.name
+                            label = province.name,
+                            selected = state.homeProvince == province.slug,
+                            onClick = { vm.setHomeProvince(province.slug) }
                         )
                     }
                 }
             }
+            item {
+                SectionTitle(
+                    text = "Events happening near you",
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+            when {
+                state.loading && state.events.isEmpty() -> item { LoadingIndicator("Loading matches") }
+                state.error != null && state.events.isEmpty() -> item {
+                    ErrorRow(
+                        "Couldn't load matches. Pull to refresh, or open the full calendar.",
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+                state.events.isEmpty() -> item {
+                    EmptyState(
+                        icon = Icons.Outlined.CalendarMonth,
+                        message = "No upcoming matches yet. Pull to refresh."
+                    )
+                }
+                else -> items(state.events, key = { it.id }) { event ->
+                    MatchRow(
+                        event = event,
+                        onClick = { onOpenMatch(event.slug) },
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+            }
+        }
+
+        item {
+            GhostButton(
+                label = "Browse the full calendar",
+                onClick = { onOpenCalendar(state.homeProvince, null) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
         }
     }
 }
 
 @Composable
-private fun ProvinceRow(selectedSlug: String?, onPickerClick: () -> Unit) {
-    val label = selectedSlug?.let { Provinces.nameFromSlug(it) } ?: "Anywhere in SA"
-    Row(
+private fun InterestCard(interest: Interest, selected: Boolean, onClick: () -> Unit) {
+    Box(
         modifier = Modifier
+            .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+            .height(132.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .border(
+                width = if (selected) 3.dp else 0.dp,
+                color = if (selected) Lime else Color.Transparent,
+                shape = RoundedCornerShape(14.dp)
+            )
+            .clickable(onClick = onClick)
     ) {
-        Eyebrow("Shooting in")
+        Image(
+            painter = painterResource(interest.imageRes),
+            contentDescription = interest.label,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        1f to Forest.copy(alpha = 0.88f)
+                    )
+                )
+        )
         Row(
             modifier = Modifier
-                .background(
-                    color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(999.dp)
-                )
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(999.dp)
-                )
-                .clickable(onClick = onPickerClick)
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                Icons.Outlined.LocationOn,
-                null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(14.dp)
-            )
             Text(
-                label,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
+                interest.label.uppercase(),
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
             )
-            Icon(
-                Icons.Outlined.ExpandMore,
-                null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(14.dp)
-            )
+            if (selected) {
+                Text("SHOWING", style = MaterialTheme.typography.labelMedium, color = Lime)
+            }
         }
     }
 }
 
-private fun LazyListScope.section(
+private fun androidx.compose.foundation.lazy.LazyListScope.eventSection(
     title: String,
     events: List<EventCardDto>,
-    onSeeAll: () -> Unit,
-    onPressEvent: (slug: String) -> Unit
+    onOpenMatch: (String) -> Unit
 ) {
     if (events.isEmpty()) return
     item {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.Bottom
-        ) {
-            SectionTitle(text = title, modifier = Modifier.weight(1f))
-            GhostButton(label = "See all →", onClick = onSeeAll, compact = true)
-        }
-        Spacer(Modifier.height(8.dp))
+        SectionTitle(text = title, modifier = Modifier.padding(horizontal = 16.dp))
     }
-    items(events, key = { it.id }) { event ->
-        MatchRow(event = event, onClick = { onPressEvent(event.slug) })
+    items(events, key = { "$title-${it.id}" }) { event ->
+        MatchRow(
+            event = event,
+            onClick = { onOpenMatch(event.slug) },
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
     }
 }

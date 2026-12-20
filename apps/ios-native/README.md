@@ -10,7 +10,7 @@ The Expo app in `apps/mobile` is unchanged. This project does not use Expo.
 2. Choose an iPhone simulator.
 3. Press Run.
 
-The first launch loads upcoming matches from the live site. Sign in with an existing shootingsports.co.za account. Registration, password reset, and Pro upgrade open the website.
+Signed out, Home uses the website landing photo, the sport cards including Multigun, and events near the chosen province. Signed in, Home shows the personal feed from `/api/v1/me/feed`. Sign in with an existing shootingsports.co.za account. Registration, password reset, and Pro upgrade open the website.
 
 Debug builds use the bundle identifier `za.co.shootingsports.debug`, so this app can sit beside the Expo build. Release builds use `za.co.shootingsports`.
 

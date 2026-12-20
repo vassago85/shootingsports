@@ -6,6 +6,7 @@ struct HeroBand: View {
     var subtitle: String? = nil
     var imageName: String? = nil
     var imageURL: String? = nil
+    var photoOpacity: Double = 0.28
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -36,7 +37,7 @@ struct HeroBand: View {
                     Image(imageName)
                         .resizable()
                         .scaledToFill()
-                        .opacity(0.28)
+                        .opacity(photoOpacity)
                 }
             }
         }

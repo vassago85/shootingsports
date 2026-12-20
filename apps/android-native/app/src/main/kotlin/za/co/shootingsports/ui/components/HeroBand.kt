@@ -42,6 +42,7 @@ fun HeroBand(
     title: String,
     modifier: Modifier = Modifier,
     @DrawableRes heroImageRes: Int? = null,
+    photoAlpha: Float = 0.18f,
     subtitle: String? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
@@ -57,7 +58,7 @@ fun HeroBand(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .matchParentSize()
-                    .alpha(0.18f)
+                    .alpha(photoAlpha)
             )
             // Darken the lower band so text contrast stays above 4.5:1
             // even over the lightest page heroes (home.jpg).

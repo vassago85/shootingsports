@@ -6,77 +6,122 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import za.co.shootingsports.data.ServiceLocator
 import za.co.shootingsports.data.dto.EventCardDto
+import za.co.shootingsports.data.dto.asEventCard
 import za.co.shootingsports.data.net.ApiException
 import za.co.shootingsports.data.preferences.UserPreferences
+import za.co.shootingsports.data.repository.AuthRepository
 import za.co.shootingsports.data.repository.EventFilters
 import za.co.shootingsports.data.repository.EventsRepository
-import za.co.shootingsports.domain.EventBuckets
-import za.co.shootingsports.domain.bucketEvents
+import za.co.shootingsports.data.repository.MeRepository
+import za.co.shootingsports.domain.Interest
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val loading: Boolean = true,
-    val refreshing: Boolean = false,
+    val signedIn: Boolean = false,
     val events: List<EventCardDto> = emptyList(),
-    val buckets: EventBuckets = EventBuckets(emptyList(), emptyList(), emptyList()),
+    val saved: List<EventCardDto> = emptyList(),
+    val thisWeekend: List<EventCardDto> = emptyList(),
+    val nearYou: List<EventCardDto> = emptyList(),
+    val next30Days: List<EventCardDto> = emptyList(),
+    val hasFollows: Boolean = false,
+    val needsProvince: Boolean = false,
     val error: String? = null,
-    val homeProvince: String? = null
+    val homeProvince: String? = null,
+    val interest: Interest? = null,
+    val shooterName: String? = null
 )
 
-/**
- * Drives the generic Home branch. The personalised branch (M2e) is
- * flag-gated — see FeatureFlags.HOME_PERSONALISED_FEED — and not yet
- * wired on Android; when flipped on, add a MeRepository.feed() fetch
- * and expose a sealed HomeUiState (Generic / Personalised).
- */
 class HomeViewModel(
     private val events: EventsRepository,
+    private val me: MeRepository,
+    private val auth: AuthRepository,
     private val prefs: UserPreferences
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
 
-    val homeProvinceFlow: StateFlow<String?> = prefs.homeProvinceSlug
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
     init {
         viewModelScope.launch {
-            _state.value = _state.value.copy(homeProvince = prefs.homeProvinceSlug.first())
-            refresh()
+            combine(auth.tokenFlow, prefs.homeProvinceSlug, prefs.guestInterestSlug) { token, province, interest ->
+                Triple(token != null, province, Interest.fromSlug(interest))
+            }.collect { (signedIn, province, interest) ->
+                _state.value = _state.value.copy(
+                    signedIn = signedIn,
+                    homeProvince = province,
+                    interest = interest
+                )
+                refresh()
+            }
         }
     }
 
-    fun refresh(force: Boolean = false) {
+    fun refresh() {
         viewModelScope.launch {
+            val signedIn = auth.tokenFlow.value != null
             val province = prefs.homeProvinceSlug.first()
+            val interest = Interest.fromSlug(prefs.guestInterestSlug.first())
             _state.value = _state.value.copy(
-                loading = _state.value.events.isEmpty(),
-                refreshing = force,
+                loading = if (signedIn) _state.value.saved.isEmpty() && _state.value.thisWeekend.isEmpty() && _state.value.events.isEmpty() else _state.value.events.isEmpty(),
                 error = null,
-                homeProvince = province
+                signedIn = signedIn,
+                homeProvince = province,
+                interest = interest
             )
             try {
-                val list = events.list(EventFilters(limit = 60, province = province)).events
-                _state.value = _state.value.copy(
-                    loading = false,
-                    refreshing = false,
-                    events = list,
-                    buckets = bucketEvents(list),
-                    error = null
-                )
+                if (signedIn) {
+                    val feed = me.feed()
+                    val saved = feed.data.saved
+                    val weekend = feed.data.thisWeekend.map { it.asEventCard() }
+                    val near = feed.data.nearYou.map { it.asEventCard() }
+                    val next = feed.data.next30Days.map { it.asEventCard() }
+                    val personalEmpty = saved.isEmpty() && weekend.isEmpty() && near.isEmpty() && next.isEmpty()
+                    val fallback = if (personalEmpty) {
+                        events.list(EventFilters(limit = 60, province = province)).events
+                    } else {
+                        emptyList()
+                    }
+                    val name = runCatching { me.profile().name }.getOrNull()
+                    _state.value = _state.value.copy(
+                        loading = false,
+                        saved = saved,
+                        thisWeekend = weekend,
+                        nearYou = near,
+                        next30Days = next,
+                        events = fallback,
+                        hasFollows = feed.meta.hasFollows,
+                        needsProvince = feed.meta.needsProvince,
+                        shooterName = name,
+                        error = null
+                    )
+                } else {
+                    val list = events.list(
+                        EventFilters(
+                            limit = 60,
+                            province = province,
+                            family = interest?.queryFamily,
+                            discipline = interest?.queryDiscipline
+                        )
+                    ).events
+                    _state.value = _state.value.copy(
+                        loading = false,
+                        events = list,
+                        saved = emptyList(),
+                        thisWeekend = emptyList(),
+                        nearYou = emptyList(),
+                        next30Days = emptyList(),
+                        shooterName = null,
+                        error = null
+                    )
+                }
             } catch (e: ApiException) {
-                _state.value = _state.value.copy(
-                    loading = false,
-                    refreshing = false,
-                    error = e.message
-                )
+                _state.value = _state.value.copy(loading = false, error = e.message)
             }
         }
     }
@@ -84,7 +129,13 @@ class HomeViewModel(
     fun setHomeProvince(slug: String?) {
         viewModelScope.launch {
             prefs.setHomeProvince(slug)
-            refresh()
+        }
+    }
+
+    fun chooseInterest(interest: Interest) {
+        viewModelScope.launch {
+            val current = prefs.guestInterestSlug.first()
+            prefs.setGuestInterest(if (current == interest.slug) null else interest.slug)
         }
     }
 
@@ -94,6 +145,8 @@ class HomeViewModel(
                 @Suppress("UNCHECKED_CAST")
                 return HomeViewModel(
                     events = ServiceLocator.events,
+                    me = ServiceLocator.me,
+                    auth = ServiceLocator.auth,
                     prefs = ServiceLocator.userPreferences
                 ) as T
             }

@@ -236,6 +236,7 @@ private fun androidx.navigation.NavGraphBuilder.homeGraph(nav: NavHostController
             HomeScreen(
                 onOpenMatch = { slug -> nav.navigateMatch(slug) },
                 onOpenCalendar = { province, date -> nav.navigateCalendar(province, date) },
+                onSignIn = { nav.navigate(LOGIN_ROUTE) },
                 onOpenFind = { nav.navigate(FIND_TAB) }
             )
         }

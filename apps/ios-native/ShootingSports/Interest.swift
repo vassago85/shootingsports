@@ -3,8 +3,10 @@ import Foundation
 enum Interest: String, CaseIterable, Identifiable {
     case handgun
     case boltActionRifle = "bolt-action-rifle"
+    case selfLoadingRifle = "self-loading-rifle"
     case shotgun
     case airRifle = "air-rifle"
+    case multigun
 
     var id: String { rawValue }
 
@@ -12,8 +14,10 @@ enum Interest: String, CaseIterable, Identifiable {
         switch self {
         case .handgun: return "Handgun"
         case .boltActionRifle: return "Bolt-action rifle"
+        case .selfLoadingRifle: return "Self-loading rifle"
         case .shotgun: return "Shotgun"
         case .airRifle: return "Air rifle"
+        case .multigun: return "Multigun"
         }
     }
 
@@ -21,21 +25,38 @@ enum Interest: String, CaseIterable, Identifiable {
         switch self {
         case .handgun: return "InterestHandgun"
         case .boltActionRifle: return "InterestBoltAction"
+        case .selfLoadingRifle: return "InterestSelfLoading"
         case .shotgun: return "InterestShotgun"
         case .airRifle: return "InterestAirRifle"
+        case .multigun: return "InterestMultigun"
         }
     }
 
-    /// Passed as `family` on GET /api/v1/events. The API treats these
-    /// division slugs as the same filter the website calendar uses.
-    var queryFamily: String { rawValue }
+    /// Division slug for GET /api/v1/events?family=. Multigun is a
+    /// discipline, so that choice uses `queryDiscipline` instead.
+    var queryFamily: String? {
+        switch self {
+        case .multigun: return nil
+        case .handgun, .boltActionRifle, .selfLoadingRifle, .shotgun, .airRifle:
+            return rawValue
+        }
+    }
+
+    var queryDiscipline: String? {
+        switch self {
+        case .multigun: return "multigun"
+        case .handgun, .boltActionRifle, .selfLoadingRifle, .shotgun, .airRifle:
+            return nil
+        }
+    }
 
     var disciplineFamily: String {
         switch self {
         case .handgun: return "handgun"
-        case .boltActionRifle: return "rifle"
+        case .boltActionRifle, .selfLoadingRifle: return "rifle"
         case .shotgun: return "shotgun"
         case .airRifle: return "airgun"
+        case .multigun: return "multi"
         }
     }
 }
@@ -43,7 +64,6 @@ enum Interest: String, CaseIterable, Identifiable {
 @MainActor
 final class InterestStore: ObservableObject {
     @Published var slug: String?
-    @Published var isChoosing = false
 
     private static let key = "guestInterestSlug"
 
@@ -59,10 +79,10 @@ final class InterestStore: ObservableObject {
     func choose(_ interest: Interest) {
         slug = interest.rawValue
         UserDefaults.standard.set(interest.rawValue, forKey: Self.key)
-        isChoosing = false
     }
 
-    func askAgain() {
-        isChoosing = true
+    func clear() {
+        slug = nil
+        UserDefaults.standard.removeObject(forKey: Self.key)
     }
 }

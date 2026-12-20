@@ -108,13 +108,18 @@ final class NativeAppTests: XCTestCase {
 
         XCTAssertEqual(Interest.handgun.queryFamily, "handgun")
         XCTAssertEqual(Interest.boltActionRifle.queryFamily, "bolt-action-rifle")
+        XCTAssertEqual(Interest.selfLoadingRifle.queryFamily, "self-loading-rifle")
         XCTAssertEqual(Interest.shotgun.queryFamily, "shotgun")
         XCTAssertEqual(Interest.airRifle.queryFamily, "air-rifle")
+        XCTAssertEqual(Interest.multigun.queryDiscipline, "multigun")
+        XCTAssertNil(Interest.multigun.queryFamily)
         XCTAssertEqual(Interest.allCases.map(\.label), [
             "Handgun",
             "Bolt-action rifle",
+            "Self-loading rifle",
             "Shotgun",
             "Air rifle",
+            "Multigun",
         ])
 
         let bounds = calendarDateBounds(.thisWeekend)

@@ -236,6 +236,10 @@ enum ShootingSportsAPI {
         return envelope.data
     }
 
+    static func feed() async throws -> MeFeedEnvelope {
+        try await APIClient.shared.get("/api/v1/me/feed")
+    }
+
     static func capabilities() async throws -> [CapabilityCard] {
         let envelope: DataEnvelope<[CapabilityCard]> = try await APIClient.shared.get("/api/v1/me/capabilities")
         return envelope.data

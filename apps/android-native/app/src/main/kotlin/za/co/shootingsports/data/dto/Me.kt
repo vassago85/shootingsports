@@ -113,6 +113,26 @@ data class MeFeedMetaDto(
     @SerialName("has_home_venue") val hasHomeVenue: Boolean = true
 )
 
+fun FeedEntryDto.asEventCard(): EventCardDto = EventCardDto(
+    id = id,
+    slug = slug,
+    title = title,
+    startsAt = startsAt,
+    endsAt = endsAt,
+    allDay = allDay,
+    level = level,
+    status = status,
+    locationLabel = locationLabel,
+    bannerUrl = bannerUrl,
+    url = url,
+    noviceFriendly = noviceFriendly,
+    venue = venue,
+    host = host,
+    disciplines = disciplines,
+    lastMaterialChangeAt = lastMaterialChangeAt,
+    changed = changed
+)
+
 @Serializable
 data class FeedEntryDto(
     val id: Int,

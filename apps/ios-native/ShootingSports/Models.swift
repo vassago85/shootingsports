@@ -9,6 +9,44 @@ struct EventsEnvelope: Decodable {
     let meta: EventsMeta?
 }
 
+struct MeFeedEnvelope: Decodable {
+    let data: MeFeedData
+    let meta: MeFeedMeta
+}
+
+struct MeFeedData: Decodable {
+    let saved: [EventCard]
+    let thisWeekend: [EventCard]
+    let nearYou: [EventCard]
+    let next30Days: [EventCard]
+
+    enum CodingKeys: String, CodingKey {
+        case saved
+        case thisWeekend = "this_weekend"
+        case nearYou = "near_you"
+        case next30Days = "next_30_days"
+    }
+}
+
+struct MeFeedMeta: Decodable {
+    let hasFollows: Bool
+    let needsProvince: Bool
+    let hasHomeVenue: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case hasFollows = "has_follows"
+        case needsProvince = "needs_province"
+        case hasHomeVenue = "has_home_venue"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        hasFollows = try container.decodeIfPresent(Bool.self, forKey: .hasFollows) ?? false
+        needsProvince = try container.decodeIfPresent(Bool.self, forKey: .needsProvince) ?? false
+        hasHomeVenue = try container.decodeIfPresent(Bool.self, forKey: .hasHomeVenue) ?? false
+    }
+}
+
 struct EventsMeta: Decodable {
     let count: Int?
     let suggestion: FilterSuggestion?

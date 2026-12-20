@@ -2,7 +2,8 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var events: [EventCard] = []
-    @State private var buckets = EventBuckets(weekend: [], next30: [], all: [])
+    @State private var feed: MeFeedData?
+    @State private var feedMeta: MeFeedMeta?
     @State private var loading = true
     @State private var error: String?
     @State private var homeProvince = HomeProvinceStore.load()
@@ -13,68 +14,174 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HeroBand(eyebrow: "National calendar", title: "Upcoming matches", imageName: "HeroHome")
-
-                if session.user == nil, let selected = interest.selected {
-                    HStack {
-                        FilterChip(title: selected.label, selected: true) {
-                            interest.askAgain()
-                        }
-                        Spacer()
-                    }
-                    .padding(.horizontal, 20)
-                }
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack {
-                        FilterChip(title: "All provinces", selected: homeProvince == nil) {
-                            setProvince(nil)
-                        }
-                        ForEach(Provinces.all) { province in
-                            FilterChip(title: province.name, selected: homeProvince == province.slug) {
-                                setProvince(province.slug)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                }
-
-                if loading && events.isEmpty {
-                    ProgressView().frame(maxWidth: .infinity).padding(32)
-                } else if error != nil && events.isEmpty {
-                    ErrorRow(message: "Couldn't load matches. Pull to refresh, or open the full calendar.")
-                        .padding(.horizontal, 20)
-                    GhostButton(title: "Browse the full calendar") {
-                        navigation.tab = .calendar
-                    }
-                    .padding(.horizontal, 20)
-                } else if events.isEmpty {
-                    EmptyState(message: "No upcoming matches yet. Pull to refresh.")
+                if session.user == nil {
+                    signedOutLanding
                 } else {
-                    if error != nil {
-                        ErrorRow(message: "Couldn't refresh. Showing matches from before.")
-                            .padding(.horizontal, 20)
-                    }
-                    section("This weekend", buckets.weekend)
-                    section("Next 30 days", buckets.next30)
-                    section("All upcoming", buckets.all)
+                    signedInHome
                 }
-
-                GhostButton(title: "Browse the full calendar") {
-                    navigation.tab = .calendar
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
             }
         }
         .screenBackground()
         .navigationBarHidden(true)
         .refreshable { await load() }
-        .task(id: "\(session.user?.id ?? 0)-\(interest.slug ?? "")") { await load() }
+        .task(id: "\(session.user?.id ?? 0)-\(interest.slug ?? "")-\(homeProvince ?? "")") { await load() }
+    }
+
+    private var signedOutLanding: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HeroBand(
+                eyebrow: "The SA register",
+                title: "South Africa's shooting calendar",
+                subtitle: "Matches, clubs and ranges from trap to PRS, in one place.",
+                imageName: "HeroHome",
+                photoOpacity: 0.72
+            )
+
+            PrimaryButton(title: "Sign in") {
+                session.showLogin = true
+            }
+            .padding(.horizontal, 20)
+
+            Text("WHAT ARE YOU INTERESTED IN?")
+                .font(Brand.display(22))
+                .foregroundStyle(Brand.ink)
+                .padding(.horizontal, 20)
+
+            ForEach(Interest.allCases) { item in
+                Button {
+                    if interest.selected == item {
+                        interest.clear()
+                    } else {
+                        interest.choose(item)
+                    }
+                } label: {
+                    ZStack(alignment: .bottomLeading) {
+                        Image(item.imageName)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 132)
+                            .clipped()
+                        LinearGradient(
+                            colors: [.clear, Brand.forest.opacity(0.88)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        HStack {
+                            Text(item.label.uppercased())
+                                .font(Brand.display(28))
+                                .foregroundStyle(.white)
+                            Spacer()
+                            if interest.selected == item {
+                                Text("SHOWING")
+                                    .font(Brand.mono(11, semibold: true))
+                                    .foregroundStyle(Brand.lime)
+                            }
+                        }
+                        .padding(16)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14)
+                            .stroke(interest.selected == item ? Brand.lime : .clear, lineWidth: 3)
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(item.label)
+                .padding(.horizontal, 20)
+            }
+
+            provinceChips
+
+            eventsBlock(title: "Events happening near you")
+
+            GhostButton(title: "Browse the full calendar") {
+                navigation.tab = .calendar
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private var signedInHome: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HeroBand(
+                eyebrow: "Your matches",
+                title: session.user?.name ?? "Home",
+                subtitle: "Saved matches, clubs and sports you follow, and events near you.",
+                imageName: "HeroHome",
+                photoOpacity: 0.55
+            )
+
+            if loading && feed == nil {
+                ProgressView().frame(maxWidth: .infinity).padding(32)
+            } else if error != nil && feed == nil {
+                ErrorRow(message: "Couldn't load your matches. Pull to refresh.")
+                    .padding(.horizontal, 20)
+            } else if let feed {
+                if feedMeta?.needsProvince == true {
+                    ErrorRow(message: "Set your home province on the website so sport follows can show matches near you.")
+                        .padding(.horizontal, 20)
+                }
+                if feedMeta?.hasFollows == false && feed.saved.isEmpty {
+                    Text("Follow a club or sport, or save a match, and those events will show here.")
+                        .font(Brand.body(15))
+                        .foregroundStyle(Brand.muted)
+                        .padding(.horizontal, 20)
+                }
+                eventSection("Saved", feed.saved)
+                eventSection("This weekend", feed.thisWeekend)
+                eventSection("Events happening near you", feed.nearYou)
+                eventSection("Next 30 days", feed.next30Days)
+                if feed.saved.isEmpty && feed.thisWeekend.isEmpty && feed.nearYou.isEmpty && feed.next30Days.isEmpty {
+                    eventsBlock(title: "Upcoming matches")
+                }
+            }
+
+            GhostButton(title: "Browse the full calendar") {
+                navigation.tab = .calendar
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private var provinceChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack {
+                FilterChip(title: "All provinces", selected: homeProvince == nil) {
+                    setProvince(nil)
+                }
+                ForEach(Provinces.all) { province in
+                    FilterChip(title: province.name, selected: homeProvince == province.slug) {
+                        setProvince(province.slug)
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+        }
     }
 
     @ViewBuilder
-    private func section(_ title: String, _ rows: [EventCard]) -> some View {
+    private func eventsBlock(title: String) -> some View {
+        if loading && events.isEmpty {
+            ProgressView().frame(maxWidth: .infinity).padding(32)
+        } else if error != nil && events.isEmpty {
+            ErrorRow(message: "Couldn't load matches. Pull to refresh, or open the full calendar.")
+                .padding(.horizontal, 20)
+        } else if events.isEmpty {
+            EmptyState(message: "No upcoming matches yet. Pull to refresh.")
+        } else {
+            if error != nil {
+                ErrorRow(message: "Couldn't refresh. Showing matches from before.")
+                    .padding(.horizontal, 20)
+            }
+            eventSection(title, events)
+        }
+    }
+
+    @ViewBuilder
+    private func eventSection(_ title: String, _ rows: [EventCard]) -> some View {
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title.uppercased())
@@ -98,20 +205,43 @@ struct HomeView: View {
     }
 
     private func load() async {
-        if events.isEmpty { loading = true }
         error = nil
-        do {
-            var query = EventQuery()
-            query.province = homeProvince
-            if session.user == nil {
-                query.family = interest.selected?.queryFamily
+        if session.user != nil {
+            if feed == nil { loading = true }
+            do {
+                let response = try await ShootingSportsAPI.feed()
+                feed = response.data
+                feedMeta = response.meta
+                let personalEmpty = response.data.saved.isEmpty
+                    && response.data.thisWeekend.isEmpty
+                    && response.data.nearYou.isEmpty
+                    && response.data.next30Days.isEmpty
+                if personalEmpty {
+                    try await loadPublicEvents()
+                }
+            } catch {
+                self.error = error.localizedDescription
             }
-            let response = try await ShootingSportsAPI.events(limit: 60, filters: query)
-            events = response.data
-            buckets = EventBucketing.bucket(response.data)
+            loading = false
+            return
+        }
+
+        feed = nil
+        if events.isEmpty { loading = true }
+        do {
+            try await loadPublicEvents()
         } catch {
             self.error = error.localizedDescription
         }
         loading = false
+    }
+
+    private func loadPublicEvents() async throws {
+        var query = EventQuery()
+        query.province = homeProvince
+        query.family = interest.selected?.queryFamily
+        query.discipline = interest.selected?.queryDiscipline
+        let response = try await ShootingSportsAPI.events(limit: 60, filters: query)
+        events = response.data
     }
 }
