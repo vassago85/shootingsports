@@ -29,13 +29,14 @@ it('asks which division on the home page and links the month calendar', function
         ->toContain('images/divisions/bolt-action-rifle.jpg')
         ->toContain('images/divisions/self-loading-rifle.jpg')
         ->toContain('images/divisions/shotgun.jpg')
+        ->toContain('images/divisions/air-rifle.png')
         ->toContain('has-photo')
         ->toContain('href="'.route('divisions.show', 'bolt-action-rifle').'"')
         ->toContain('href="'.route('divisions.show', 'self-loading-rifle').'"')
         ->toContain('href="'.route('divisions.show', 'shotgun').'"')
+        ->toContain('href="'.route('divisions.show', 'air-rifle').'"')
         ->toContain('href="'.route('calendar').'"')
-        ->not->toContain('page="home"')
-        ->not->toContain('href="'.route('divisions.show', 'air-rifle').'"');
+        ->not->toContain('page="home"');
 });
 
 it('lists handgun sports on the handgun page and keeps precision rifle on bolt-action', function () {
@@ -83,8 +84,18 @@ it('lists 3-Gun under handgun, self-loading rifle, and shotgun', function () {
     }
 });
 
-it('returns 404 for the air rifle division while it is off', function () {
-    $this->get(route('divisions.show', 'air-rifle'))->assertNotFound();
+it('lists air rifle disciplines on the air rifle division page', function () {
+    Discipline::factory()->create([
+        'slug' => '10m-air-rifle',
+        'name' => '10m Air Rifle',
+        'family' => DisciplineFamily::Airgun,
+        'short_blurb' => 'ISSF 10-metre air rifle.',
+    ])->syncDivisions([Division::AirRifle]);
+
+    $this->get(route('divisions.show', 'air-rifle'))
+        ->assertOk()
+        ->assertSee('Air rifle')
+        ->assertSee('10m Air Rifle');
 });
 
 it('shows a youtube thumbnail only when a real youtube link was saved', function () {

@@ -46,6 +46,16 @@ if [ "$ROLE" = "app" ]; then
         php artisan db:seed --force --no-interaction --class=TridentSadpaTier2Seeder || true
         echo "[entrypoint] Publishing Port Elizabeth Rifle and Pistol Club..."
         php artisan db:seed --force --no-interaction --class=PortElizabethRiflePistolClubSeeder || true
+        echo "[entrypoint] Publishing SAARA and SAFTAA air rifle associations..."
+        php artisan db:seed --force --no-interaction --class=SaaraAndSaftaaSeeder || true
+        echo "[entrypoint] Publishing Pretoria East Airgun Club..."
+        php artisan db:seed --force --no-interaction --class=PretoriaEastAirgunClubSeeder || true
+        echo "[entrypoint] Publishing Northcliff Country Club Air Rifle..."
+        php artisan db:seed --force --no-interaction --class=NorthcliffAirRifleSeeder || true
+        echo "[entrypoint] Publishing Richards Bay Sport Shooting Club..."
+        php artisan db:seed --force --no-interaction --class=RichardsBaySportShootingClubSeeder || true
+        echo "[entrypoint] Publishing Falcon Firearm Academy..."
+        php artisan db:seed --force --no-interaction --class=FalconFirearmAcademySeeder || true
     fi
 
     echo "[entrypoint] Warming caches..."

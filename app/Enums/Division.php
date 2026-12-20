@@ -33,13 +33,13 @@ enum Division: string implements HasLabel
             self::BoltActionRifle => 'images/divisions/bolt-action-rifle.jpg',
             self::SelfLoadingRifle => 'images/divisions/self-loading-rifle.jpg',
             self::Shotgun => 'images/divisions/shotgun.jpg',
-            self::AirRifle => null,
+            self::AirRifle => 'images/divisions/air-rifle.png',
         };
     }
 
     public function isPublic(): bool
     {
-        return $this !== self::AirRifle;
+        return true;
     }
 
     /**

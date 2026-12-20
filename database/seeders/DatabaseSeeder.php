@@ -48,6 +48,11 @@ class DatabaseSeeder extends Seeder
             FalseBaySportsShootingClubSeeder::class,
             PortElizabethRiflePistolClubSeeder::class,
             TridentSadpaTier2Seeder::class,
+            SaaraAndSaftaaSeeder::class,
+            PretoriaEastAirgunClubSeeder::class,
+            NorthcliffAirRifleSeeder::class,
+            RichardsBaySportShootingClubSeeder::class,
+            FalconFirearmAcademySeeder::class,
         ]);
 
         if (! app()->environment('local')) {
