@@ -63,7 +63,7 @@ struct RootView: View {
             .tag(AppNavigation.Tab.me)
         }
         .environmentObject(navigation)
-        .tint(Brand.lime)
+        .tint(Brand.link)
         .onAppear(perform: styleTabBar)
         .fullScreenCover(isPresented: $session.showLogin) {
             LoginView()

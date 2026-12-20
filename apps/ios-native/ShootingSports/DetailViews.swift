@@ -29,7 +29,7 @@ struct MatchDetailView: View {
                         detailLine("Host", host)
                     }
                     if let description = detail.description, !description.isEmpty {
-                        Text(description).font(Brand.body(15)).padding(.horizontal, 20)
+                        Text(description).font(Brand.body(15)).foregroundStyle(Brand.ink).padding(.horizontal, 20)
                     }
                     if session.isSignedIn {
                         PrimaryButton(title: saved ? "Saved" : "Save match") {
@@ -96,7 +96,7 @@ struct MatchDetailView: View {
 
     private func detailLine(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label.uppercased()).font(Brand.mono(12, semibold: true)).foregroundStyle(Brand.link)
+            Text(label.uppercased()).font(Brand.mono(12, semibold: true)).foregroundStyle(Brand.muted)
             Text(value).font(Brand.body(16)).foregroundStyle(Brand.ink)
         }
         .padding(.horizontal, 20)
@@ -166,7 +166,7 @@ struct ClubDetailView: View {
                     LogoThumb(url: detail?.logoUrl, name: title)
                         .padding(.horizontal, 20)
                     ForEach(lines, id: \.self) { line in
-                        Text(line).font(Brand.body(15)).padding(.horizontal, 20)
+                        Text(line).font(Brand.body(15)).foregroundStyle(Brand.ink).padding(.horizontal, 20)
                     }
                     if let phone = detail?.phone, let url = URL(string: "tel:\(phone.filter { !$0.isWhitespace })") {
                         GhostButton(title: "Call") { UIApplication.shared.open(url) }
@@ -203,9 +203,9 @@ struct RangeDetailView: View {
                 if let detail {
                     HeroBand(eyebrow: "Range", title: detail.name, subtitle: [detail.town, detail.province].compactMap { $0 }.joined(separator: " · "), imageName: "HeroRanges", imageURL: detail.logoUrl)
                     if let summary = detail.description ?? detail.summary {
-                        Text(summary).font(Brand.body(15)).padding(.horizontal, 20)
+                        Text(summary).font(Brand.body(15)).foregroundStyle(Brand.ink).padding(.horizontal, 20)
                     }
-                    if let address = detail.address { Text(address).font(Brand.body(15)).padding(.horizontal, 20) }
+                    if let address = detail.address { Text(address).font(Brand.body(15)).foregroundStyle(Brand.ink).padding(.horizontal, 20) }
                     if detail.upcomingEvents.isEmpty {
                         EmptyState(message: "No upcoming matches at \(detail.name) yet.")
                     } else {
@@ -252,7 +252,7 @@ struct SupplierDetailView: View {
                 if let detail {
                     HeroBand(eyebrow: detail.categoryLabel ?? "Supplier", title: detail.name, subtitle: [detail.town, detail.province].compactMap { $0 }.joined(separator: " · "), imageName: "HeroIndustry", imageURL: detail.logoUrl)
                     if let description = detail.description ?? detail.tagline {
-                        Text(description).font(Brand.body(15)).padding(.horizontal, 20)
+                        Text(description).font(Brand.body(15)).foregroundStyle(Brand.ink).padding(.horizontal, 20)
                     }
                     if let phone = detail.phone, let url = URL(string: "tel:\(phone.filter { !$0.isWhitespace })") {
                         GhostButton(title: "Call") { UIApplication.shared.open(url) }

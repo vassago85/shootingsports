@@ -39,10 +39,23 @@ enum Brand {
 }
 
 struct ScreenBackground: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(Brand.ink)
+            .background(Brand.page)
+    }
+}
+
+struct BrandField: ViewModifier {
+    var invalid = false
 
     func body(content: Content) -> some View {
-        content.background(scheme == .dark ? Brand.nightBg : Brand.page)
+        content
+            .foregroundStyle(Brand.ink)
+            .tint(Brand.link)
+            .padding(12)
+            .background(Brand.card)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(invalid ? Brand.error : Brand.control, lineWidth: 1))
     }
 }
 

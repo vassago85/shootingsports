@@ -19,6 +19,7 @@ struct ShootingSportsApp: App {
                 .environmentObject(session)
                 .environmentObject(interest)
                 .tint(Brand.link)
+                .preferredColorScheme(.light)
         }
     }
 }

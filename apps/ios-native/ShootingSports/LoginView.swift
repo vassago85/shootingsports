@@ -29,21 +29,17 @@ struct LoginView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Email").font(Brand.body(14, weight: .medium))
-                        TextField("Email", text: $email)
+                        Text("Email").font(Brand.body(14, weight: .medium)).foregroundStyle(Brand.ink)
+                        TextField("Email", text: $email, prompt: Text("Email").foregroundStyle(Brand.muted))
                             .textContentType(.username)
                             .keyboardType(.emailAddress)
                             .textInputAutocapitalization(.never)
-                            .padding(12)
-                            .background(Brand.card)
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.control, lineWidth: 1))
+                            .modifier(BrandField())
 
-                        Text("Password").font(Brand.body(14, weight: .medium))
-                        SecureField("Password", text: $password)
+                        Text("Password").font(Brand.body(14, weight: .medium)).foregroundStyle(Brand.ink)
+                        SecureField("Password", text: $password, prompt: Text("Password").foregroundStyle(Brand.muted))
                             .textContentType(.password)
-                            .padding(12)
-                            .background(Brand.card)
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(error == nil ? Brand.control : Brand.error, lineWidth: 1))
+                            .modifier(BrandField(invalid: error != nil))
                     }
                     .padding(.horizontal, 20)
                     .disabled(submitting)
@@ -59,6 +55,7 @@ struct LoginView: View {
                         browserURL = URL(string: "https://shootingsports.co.za/forgot-password")
                     }
                     .font(Brand.body(15, weight: .medium))
+                    .foregroundStyle(Brand.link)
                     .padding(.horizontal, 20)
 
                     Button("New here? Register on the website") {

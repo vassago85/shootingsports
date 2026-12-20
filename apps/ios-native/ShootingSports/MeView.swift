@@ -30,11 +30,11 @@ struct MeView: View {
                             Text(error).font(Brand.body(13)).foregroundStyle(Brand.muted)
                         }
                         if !cards.isEmpty {
-                            Text("MANAGE").font(Brand.display(20))
+                            Text("MANAGE").font(Brand.display(20)).foregroundStyle(Brand.ink)
                             ForEach(cards) { card in
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(card.kind.uppercased()).font(Brand.mono(12, semibold: true)).foregroundStyle(Brand.link)
-                                    Text(card.title).font(Brand.body(16, weight: .semibold))
+                                    Text(card.title).font(Brand.body(16, weight: .semibold)).foregroundStyle(Brand.ink)
                                     Text(card.summary).font(Brand.body(14)).foregroundStyle(Brand.muted)
                                     GhostButton(title: card.primaryAction.label) {
                                         browserURL = URL(string: card.primaryAction.url)
@@ -45,7 +45,7 @@ struct MeView: View {
                                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.rule, lineWidth: 1))
                             }
                         }
-                        Text("SAVED MATCHES").font(Brand.display(20))
+                        Text("SAVED MATCHES").font(Brand.display(20)).foregroundStyle(Brand.ink)
                         if saved.isEmpty {
                             EmptyState(message: "Nothing saved yet. Open the calendar and save a match.")
                         } else {
