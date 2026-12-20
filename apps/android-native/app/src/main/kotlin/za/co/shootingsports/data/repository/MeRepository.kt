@@ -1,9 +1,13 @@
 package za.co.shootingsports.data.repository
 
 import za.co.shootingsports.data.api.ShootingSportsApi
+import za.co.shootingsports.data.dto.AttendanceConfirmationDto
 import za.co.shootingsports.data.dto.CapabilityCardDto
 import za.co.shootingsports.data.dto.DeviceTokenRequest
+import za.co.shootingsports.data.dto.DirectorEntryAlertsRequest
 import za.co.shootingsports.data.dto.EventCardDto
+import za.co.shootingsports.data.dto.ManagedEntriesPayloadDto
+import za.co.shootingsports.data.dto.ManagedEnquiryDto
 import za.co.shootingsports.data.dto.ManagedEventStatusRequest
 import za.co.shootingsports.data.dto.ManagedEventStatusResponse
 import za.co.shootingsports.data.dto.MeFeedResponseDto
@@ -19,6 +23,9 @@ import za.co.shootingsports.data.dto.SaveEventRequest
 class MeRepository(private val api: ShootingSportsApi) {
 
     suspend fun profile(): MeProfileDto = runApi("/me") { api.fetchMe().data }
+
+    suspend fun updateDirectorEntryAlerts(enabled: Boolean): MeProfileDto =
+        runApi("/me") { api.updateMe(DirectorEntryAlertsRequest(enabled)).data }
 
     suspend fun capabilities(): List<CapabilityCardDto> =
         runApi("/me/capabilities") { api.fetchCapabilities().data }
@@ -41,6 +48,20 @@ class MeRepository(private val api: ShootingSportsApi) {
         runApi("/me/events/$eventId/status") {
             api.updateManagedEventStatus(eventId, ManagedEventStatusRequest(status))
         }
+
+    suspend fun managedEntries(eventId: Int): ManagedEntriesPayloadDto =
+        runApi("/me/events/$eventId/entries") { api.listManagedEntries(eventId).data }
+
+    suspend fun confirmAttendance(eventId: Int, entryId: Int): AttendanceConfirmationDto =
+        runApi("/me/events/$eventId/entries/$entryId/attendance") {
+            api.confirmAttendance(eventId, entryId)
+        }
+
+    suspend fun managedEnquiries(): List<ManagedEnquiryDto> =
+        runApi("/me/enquiries") { api.listManagedEnquiries().data }
+
+    suspend fun markEnquiryRead(enquiryId: Int): Unit =
+        runApi("/me/enquiries/$enquiryId/read") { api.markEnquiryRead(enquiryId) }
 
     suspend fun registerDeviceToken(token: String): Unit =
         runApi("/me/device-tokens") {

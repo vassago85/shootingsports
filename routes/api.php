@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\DisciplineController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\ManagedEnquiryController;
 use App\Http\Controllers\Api\V1\ManagedEventController;
+use App\Http\Controllers\Api\V1\ManagedEventEntryController;
 use App\Http\Controllers\Api\V1\ManagedPlacementController;
 use App\Http\Controllers\Api\V1\MapController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -109,6 +110,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::patch('events/{eventId}/status', [ManagedEventController::class, 'updateStatus'])
             ->where('eventId', '[0-9]+')
             ->name('events.status');
+        Route::get('events/{eventId}/entries', [ManagedEventEntryController::class, 'index'])
+            ->where('eventId', '[0-9]+')
+            ->name('events.entries');
+        Route::post('events/{eventId}/entries/{entryId}/attendance', [ManagedEventEntryController::class, 'confirmAttendance'])
+            ->where(['eventId' => '[0-9]+', 'entryId' => '[0-9]+'])
+            ->name('events.entries.attendance');
 
         Route::get('enquiries', [ManagedEnquiryController::class, 'index'])->name('enquiries.index');
         Route::post('enquiries/{enquiryId}/read', [ManagedEnquiryController::class, 'markRead'])

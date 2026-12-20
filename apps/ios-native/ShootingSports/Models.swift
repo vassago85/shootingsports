@@ -497,6 +497,9 @@ struct MeProfile: Decodable {
     let trialDaysRemaining: Int
     let hasDeskAccess: Bool
     let homeProvinceSlug: String?
+    let clubEntriesAvailable: Bool
+    let directorEntryAlertsAvailable: Bool
+    let directorEntryAlertsEnabled: Bool
 
     enum CodingKeys: String, CodingKey {
         case id, name, email, plan
@@ -505,6 +508,9 @@ struct MeProfile: Decodable {
         case trialDaysRemaining = "trial_days_remaining"
         case hasDeskAccess = "has_desk_access"
         case homeProvinceSlug = "home_province_slug"
+        case clubEntriesAvailable = "club_entries_available"
+        case directorEntryAlertsAvailable = "director_entry_alerts_available"
+        case directorEntryAlertsEnabled = "director_entry_alerts_enabled"
     }
 
     init(from decoder: Decoder) throws {
@@ -518,6 +524,88 @@ struct MeProfile: Decodable {
         trialDaysRemaining = try container.decodeIfPresent(Int.self, forKey: .trialDaysRemaining) ?? 0
         hasDeskAccess = try container.decodeIfPresent(Bool.self, forKey: .hasDeskAccess) ?? false
         homeProvinceSlug = try container.decodeIfPresent(String.self, forKey: .homeProvinceSlug)
+        clubEntriesAvailable = try container.decodeIfPresent(Bool.self, forKey: .clubEntriesAvailable) ?? false
+        directorEntryAlertsAvailable = try container.decodeIfPresent(Bool.self, forKey: .directorEntryAlertsAvailable) ?? false
+        directorEntryAlertsEnabled = try container.decodeIfPresent(Bool.self, forKey: .directorEntryAlertsEnabled) ?? false
+    }
+}
+
+struct ManagedEntriesPayload: Decodable {
+    let eventId: Int
+    let title: String
+    let entries: [ManagedEntry]
+    let teamEntries: [ManagedTeamEntry]
+
+    enum CodingKeys: String, CodingKey {
+        case title, entries
+        case eventId = "event_id"
+        case teamEntries = "team_entries"
+    }
+}
+
+struct ManagedEntry: Decodable, Identifiable {
+    let id: Int
+    let shooterName: String?
+    let shooterEmail: String?
+    let division: String?
+    let statusLabel: String?
+    let paymentLabel: String?
+    let attendanceConfirmed: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id, division
+        case shooterName = "shooter_name"
+        case shooterEmail = "shooter_email"
+        case statusLabel = "status_label"
+        case paymentLabel = "payment_label"
+        case attendanceConfirmed = "attendance_confirmed"
+    }
+}
+
+struct ManagedTeamEntry: Decodable, Identifiable {
+    let id: Int
+    let teamName: String
+    let captainName: String?
+    let captainEmail: String?
+    let captainPhone: String?
+    let memberCount: Int
+    let hasProofOfPayment: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case teamName = "team_name"
+        case captainName = "captain_name"
+        case captainEmail = "captain_email"
+        case captainPhone = "captain_phone"
+        case memberCount = "member_count"
+        case hasProofOfPayment = "has_proof_of_payment"
+    }
+}
+
+struct AttendanceConfirmation: Decodable {
+    let id: Int
+    let attendanceConfirmed: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case attendanceConfirmed = "attendance_confirmed"
+    }
+}
+
+struct ManagedEnquiry: Decodable, Identifiable {
+    let id: Int
+    let fromName: String?
+    let fromEmail: String?
+    let subject: String?
+    let preview: String?
+    let status: String?
+    let readAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, subject, preview, status
+        case fromName = "from_name"
+        case fromEmail = "from_email"
+        case readAt = "read_at"
     }
 }
 

@@ -40,6 +40,8 @@ import za.co.shootingsports.ui.find.FindScreen
 import za.co.shootingsports.ui.home.HomeScreen
 import za.co.shootingsports.ui.login.LoginScreen
 import za.co.shootingsports.ui.match.MatchDetailScreen
+import za.co.shootingsports.ui.me.EnquiriesScreen
+import za.co.shootingsports.ui.me.ManagedEntriesScreen
 import za.co.shootingsports.ui.me.MeScreen
 import za.co.shootingsports.ui.range.RangeDetailScreen
 import za.co.shootingsports.ui.supplier.SupplierDetailScreen
@@ -298,8 +300,22 @@ private fun androidx.navigation.NavGraphBuilder.meGraph(nav: NavHostController) 
         composable(ME_ROOT) {
             MeScreen(
                 onSignIn = { nav.navigate(LOGIN_ROUTE) },
-                onOpenMatch = { slug -> nav.navigateMatch(slug) }
+                onOpenMatch = { slug -> nav.navigateMatch(slug) },
+                onOpenEntries = { eventId -> nav.navigate("me/entries/$eventId") },
+                onOpenEnquiries = { nav.navigate("me/enquiries") }
             )
+        }
+        composable(
+            route = "me/entries/{eventId}",
+            arguments = listOf(navArgument("eventId") { type = NavType.IntType })
+        ) { entry ->
+            ManagedEntriesScreen(
+                eventId = entry.arguments?.getInt("eventId") ?: 0,
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable("me/enquiries") {
+            EnquiriesScreen(onBack = { nav.popBackStack() })
         }
     }
 }

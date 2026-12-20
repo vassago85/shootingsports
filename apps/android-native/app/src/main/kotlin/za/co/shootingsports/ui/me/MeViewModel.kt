@@ -88,6 +88,17 @@ class MeViewModel(
         }
     }
 
+    fun setDirectorEntryAlerts(enabled: Boolean) {
+        viewModelScope.launch {
+            try {
+                val profile = me.updateDirectorEntryAlerts(enabled)
+                _state.update { it.copy(profile = profile, error = null) }
+            } catch (e: ApiException) {
+                _state.update { it.copy(error = e.message) }
+            }
+        }
+    }
+
     fun updateManagedStatus(eventId: Int, status: String) {
         viewModelScope.launch {
             try {

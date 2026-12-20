@@ -11,6 +11,11 @@ import za.co.shootingsports.data.dto.EventsListMetaDto
 import za.co.shootingsports.data.dto.LoginRequest
 import za.co.shootingsports.data.dto.LoginResponse
 import za.co.shootingsports.data.dto.MapPayloadDto
+import za.co.shootingsports.data.dto.AttendanceConfirmationDto
+import za.co.shootingsports.data.dto.DirectorEntryAlertsRequest
+import za.co.shootingsports.data.dto.EnquiryReadDto
+import za.co.shootingsports.data.dto.ManagedEntriesPayloadDto
+import za.co.shootingsports.data.dto.ManagedEnquiryDto
 import za.co.shootingsports.data.dto.ManagedEventStatusRequest
 import za.co.shootingsports.data.dto.ManagedEventStatusResponse
 import za.co.shootingsports.data.dto.MeFeedResponseDto
@@ -113,6 +118,9 @@ interface ShootingSportsApi {
     @GET("api/v1/me")
     suspend fun fetchMe(): DataEnvelope<MeProfileDto>
 
+    @PATCH("api/v1/me")
+    suspend fun updateMe(@Body body: DirectorEntryAlertsRequest): DataEnvelope<MeProfileDto>
+
     @GET("api/v1/me/capabilities")
     suspend fun fetchCapabilities(): DataEnvelope<List<CapabilityCardDto>>
 
@@ -142,4 +150,19 @@ interface ShootingSportsApi {
         @Path("eventId") eventId: Int,
         @Body body: ManagedEventStatusRequest
     ): ManagedEventStatusResponse
+
+    @GET("api/v1/me/events/{eventId}/entries")
+    suspend fun listManagedEntries(@Path("eventId") eventId: Int): DataEnvelope<ManagedEntriesPayloadDto>
+
+    @POST("api/v1/me/events/{eventId}/entries/{entryId}/attendance")
+    suspend fun confirmAttendance(
+        @Path("eventId") eventId: Int,
+        @Path("entryId") entryId: Int
+    ): AttendanceConfirmationDto
+
+    @GET("api/v1/me/enquiries")
+    suspend fun listManagedEnquiries(): DataEnvelope<List<ManagedEnquiryDto>>
+
+    @POST("api/v1/me/enquiries/{enquiryId}/read")
+    suspend fun markEnquiryRead(@Path("enquiryId") enquiryId: Int): EnquiryReadDto
 }

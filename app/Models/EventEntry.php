@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Enums\EntryPaymentStatus;
 use App\Enums\EntryStatus;
+use App\Observers\EventEntryObserver;
 use Database\Factories\EventEntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'event_id', 'user_id', 'status', 'division',
     'payment_status', 'amount_cents', 'payment_reference', 'paid_at',
 ])]
+#[ObservedBy([EventEntryObserver::class])]
 class EventEntry extends Model
 {
     /** @use HasFactory<EventEntryFactory> */

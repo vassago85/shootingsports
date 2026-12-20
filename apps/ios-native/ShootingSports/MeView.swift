@@ -11,6 +11,8 @@ struct MeView: View {
     @State private var browserURL: URL?
     @State private var statusEvent: EventCard?
     @State private var pendingCancel: EventCard?
+    @State private var alertsEnabled = false
+    @State private var savingAlerts = false
 
     var body: some View {
         Group {
@@ -50,9 +52,30 @@ struct MeView: View {
                                         GhostButton(title: "Change status") {
                                             statusEvent = event
                                         }
+                                        if profile?.clubEntriesAvailable == true {
+                                            NavigationLink(value: AppRoute.managedEntries(event.id, event.title)) {
+                                                Text("Entries")
+                                                    .font(Brand.body(15, weight: .semibold))
+                                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                                    .foregroundStyle(Brand.link)
+                                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.link, lineWidth: 1))
+                                            }
+                                            .buttonStyle(.plain)
+                                        }
                                     }
                                 }
                             }
+                            signupAlerts
+                        }
+                        if profile?.hasDeskAccess == true {
+                            NavigationLink(value: AppRoute.enquiries) {
+                                Text("Enquiries")
+                                    .font(Brand.body(15, weight: .semibold))
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .foregroundStyle(Brand.link)
+                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.link, lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
                         }
                         if !cards.isEmpty {
                             Text("MANAGE").font(Brand.display(20)).foregroundStyle(Brand.ink)
@@ -142,6 +165,34 @@ struct MeView: View {
         }
     }
 
+    @ViewBuilder
+    private var signupAlerts: some View {
+        if profile?.directorEntryAlertsAvailable == true {
+            Toggle(isOn: Binding(
+                get: { alertsEnabled },
+                set: { enabled in
+                    alertsEnabled = enabled
+                    Task { await saveAlerts(enabled) }
+                }
+            )) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Signup alerts")
+                        .font(Brand.body(16, weight: .semibold))
+                        .foregroundStyle(Brand.ink)
+                    Text("Email me when someone enters, withdraws, or sends a team entry.")
+                        .font(Brand.body(13))
+                        .foregroundStyle(Brand.muted)
+                }
+            }
+            .tint(Brand.link)
+            .disabled(savingAlerts)
+        } else if cards.contains(where: { $0.kind == "club" }) {
+            Text("Signup alerts and the entries list are part of the club subscription.")
+                .font(Brand.body(14))
+                .foregroundStyle(Brand.muted)
+        }
+    }
+
     private var planLabel: String? {
         guard let profile else { return nil }
         if profile.onTrial { return "Trial · \(profile.trialDaysRemaining) days left" }
@@ -158,6 +209,7 @@ struct MeView: View {
             async let capabilities = ShootingSportsAPI.capabilities()
             async let savedEvents = ShootingSportsAPI.savedEvents()
             profile = try await me
+            alertsEnabled = profile?.directorEntryAlertsEnabled ?? false
             cards = try await capabilities
             saved = try await savedEvents
             if cards.contains(where: { $0.kind == "club" }) {
@@ -195,6 +247,18 @@ struct MeView: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    private func saveAlerts(_ enabled: Bool) async {
+        savingAlerts = true
+        do {
+            profile = try await ShootingSportsAPI.updateDirectorEntryAlerts(enabled: enabled)
+            alertsEnabled = profile?.directorEntryAlertsEnabled ?? enabled
+        } catch {
+            alertsEnabled = !enabled
+            self.error = error.localizedDescription
+        }
+        savingAlerts = false
     }
 
     private func removeSaved(_ id: Int) async {

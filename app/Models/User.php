@@ -39,7 +39,7 @@ use Laravel\Sanctum\HasApiTokens;
     'plan_billing_cycle', 'plan_cancelled_at',
     'subscription_source', 'store_product_id', 'store_original_transaction_id',
     'emails_marketing_enabled', 'emails_match_alerts_enabled',
-    'emails_saved_change_alerts_enabled',
+    'emails_saved_change_alerts_enabled', 'director_entry_alerts_enabled',
     'emails_weekly_digest_enabled', 'emails_product_updates_enabled',
     'emails_trial_nudges_enabled', 'emails_dedicated_reminders_enabled',
     'dedicated_body', 'dedicated_membership_number', 'dedicated_status_number',
@@ -82,6 +82,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'emails_marketing_enabled' => 'boolean',
             'emails_match_alerts_enabled' => 'boolean',
             'emails_saved_change_alerts_enabled' => 'boolean',
+            'director_entry_alerts_enabled' => 'boolean',
             'emails_weekly_digest_enabled' => 'boolean',
             'last_weekly_digest_on' => 'date',
             'emails_product_updates_enabled' => 'boolean',
@@ -541,6 +542,24 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         }
 
         return $this->holdsOrganisationRole($organisation, OrganisationUserRole::canManageEvents());
+    }
+
+    /**
+     * Signup alerts and the phone entries list are club-subscription
+     * tools. The seat must be approved and able to run matches, and
+     * at least one of those clubs must be on a current subscription.
+     */
+    public function canUsePaidClubEntryTools(): bool
+    {
+        $roles = array_map(
+            fn (OrganisationUserRole $role): string => $role->value,
+            OrganisationUserRole::canManageEvents(),
+        );
+
+        return $this->managedOrganisations()
+            ->wherePivotIn('role', $roles)
+            ->get()
+            ->contains(fn (Organisation $organisation): bool => $organisation->allowsClubFeature('entry_alerts'));
     }
 
     public function canManageClubMembers(Organisation $organisation): bool

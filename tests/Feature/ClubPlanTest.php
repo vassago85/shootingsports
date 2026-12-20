@@ -11,6 +11,7 @@ it('starts a club on the free plan', function () {
         ->and($club->isPaid())->toBeFalse()
         ->and($club->allowsClubFeature('members'))->toBeFalse()
         ->and($club->allowsClubFeature('on_site_entries'))->toBeFalse()
+        ->and($club->allowsClubFeature('entry_alerts'))->toBeFalse()
         ->and($club->allowsClubFeature('embed'))->toBeFalse();
 });
 
@@ -26,7 +27,8 @@ it('treats an open club subscription as paid', function () {
         ->and($renewing->allowsClubFeature('members'))->toBeTrue()
         ->and($renewing->allowsClubFeature('invoices'))->toBeTrue()
         ->and($renewing->allowsClubFeature('guest_days'))->toBeTrue()
-        ->and($renewing->allowsClubFeature('reports'))->toBeTrue();
+        ->and($renewing->allowsClubFeature('reports'))->toBeTrue()
+        ->and($renewing->allowsClubFeature('entry_alerts'))->toBeTrue();
 });
 
 it('treats an expired club subscription as free', function () {

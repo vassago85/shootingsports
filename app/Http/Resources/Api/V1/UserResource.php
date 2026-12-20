@@ -125,6 +125,13 @@ class UserResource extends JsonResource
                 'weekly_digest' => (bool) $this->emails_weekly_digest_enabled,
                 'product_updates' => (bool) $this->emails_product_updates_enabled,
             ],
+
+            // Paid-club match tools. The apps show the signup-alert
+            // switch and the entries list from these flags, and the
+            // write endpoints enforce the same gate.
+            'club_entries_available' => $this->canUsePaidClubEntryTools(),
+            'director_entry_alerts_available' => $this->canUsePaidClubEntryTools(),
+            'director_entry_alerts_enabled' => (bool) $this->director_entry_alerts_enabled,
         ];
     }
 }

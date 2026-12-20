@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Observers\TeamEntryObserver;
 use Database\Factories\TeamEntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
     'event_id', 'team_name', 'captain_name', 'captain_email', 'captain_phone',
     'members', 'proof_of_payment_path', 'proof_of_payment_name', 'ip_address',
 ])]
+#[ObservedBy([TeamEntryObserver::class])]
 class TeamEntry extends Model
 {
     /** @use HasFactory<TeamEntryFactory> */

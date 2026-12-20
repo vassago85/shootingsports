@@ -27,7 +27,68 @@ data class MeProfileDto(
     val limits: MeLimitsDto = MeLimitsDto(),
     val usage: MeUsageDto = MeUsageDto(),
     val remaining: MeRemainingDto = MeRemainingDto(),
-    @SerialName("email_prefs") val emailPrefs: MeEmailPrefsDto = MeEmailPrefsDto()
+    @SerialName("email_prefs") val emailPrefs: MeEmailPrefsDto = MeEmailPrefsDto(),
+    @SerialName("club_entries_available") val clubEntriesAvailable: Boolean = false,
+    @SerialName("director_entry_alerts_available") val directorEntryAlertsAvailable: Boolean = false,
+    @SerialName("director_entry_alerts_enabled") val directorEntryAlertsEnabled: Boolean = false
+)
+
+@Serializable
+data class DirectorEntryAlertsRequest(
+    @SerialName("director_entry_alerts_enabled") val directorEntryAlertsEnabled: Boolean
+)
+
+@Serializable
+data class ManagedEntriesPayloadDto(
+    @SerialName("event_id") val eventId: Int,
+    val title: String,
+    val entries: List<ManagedEntryDto> = emptyList(),
+    @SerialName("team_entries") val teamEntries: List<ManagedTeamEntryDto> = emptyList()
+)
+
+@Serializable
+data class ManagedEntryDto(
+    val id: Int,
+    @SerialName("shooter_name") val shooterName: String? = null,
+    @SerialName("shooter_email") val shooterEmail: String? = null,
+    val division: String? = null,
+    @SerialName("status_label") val statusLabel: String? = null,
+    @SerialName("payment_label") val paymentLabel: String? = null,
+    @SerialName("attendance_confirmed") val attendanceConfirmed: Boolean = false
+)
+
+@Serializable
+data class ManagedTeamEntryDto(
+    val id: Int,
+    @SerialName("team_name") val teamName: String,
+    @SerialName("captain_name") val captainName: String? = null,
+    @SerialName("captain_email") val captainEmail: String? = null,
+    @SerialName("captain_phone") val captainPhone: String? = null,
+    @SerialName("member_count") val memberCount: Int = 0,
+    @SerialName("has_proof_of_payment") val hasProofOfPayment: Boolean = false
+)
+
+@Serializable
+data class AttendanceConfirmationDto(
+    val id: Int,
+    @SerialName("attendance_confirmed") val attendanceConfirmed: Boolean = false
+)
+
+@Serializable
+data class ManagedEnquiryDto(
+    val id: Int,
+    @SerialName("from_name") val fromName: String? = null,
+    @SerialName("from_email") val fromEmail: String? = null,
+    val subject: String? = null,
+    val preview: String? = null,
+    val status: String? = null,
+    @SerialName("read_at") val readAt: String? = null
+)
+
+@Serializable
+data class EnquiryReadDto(
+    val id: Int,
+    val status: String? = null
 )
 
 @Serializable

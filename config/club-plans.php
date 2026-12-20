@@ -31,6 +31,7 @@ return [
         'guest_days' => false,
         'reports' => false,
         'on_site_entries' => false,
+        'entry_alerts' => false,
         'embed' => false,
     ],
 
@@ -40,6 +41,7 @@ return [
         'guest_days' => true,
         'reports' => true,
         'on_site_entries' => true,
+        'entry_alerts' => true,
         'embed' => true,
     ],
 
@@ -58,7 +60,7 @@ return [
         'monthly' => [
             'amount_cents' => 50000,
             'display' => 'R500 / month',
-            'summary' => 'Members, invoices, guest days, reports, on-site entries, embed. Cancel any time.',
+            'summary' => 'Members, invoices, guest days, reports, on-site entries, signup alerts, embed. Cancel any time.',
         ],
     ],
 ];

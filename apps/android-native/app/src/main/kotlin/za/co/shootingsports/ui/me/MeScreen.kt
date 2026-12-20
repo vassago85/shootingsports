@@ -14,8 +14,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,6 +63,8 @@ import za.co.shootingsports.ui.util.openUrl
 fun MeScreen(
     onSignIn: () -> Unit,
     onOpenMatch: (slug: String) -> Unit,
+    onOpenEntries: (eventId: Int) -> Unit,
+    onOpenEnquiries: () -> Unit,
     vm: MeViewModel = viewModel(factory = MeViewModel.FACTORY)
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -85,9 +89,12 @@ fun MeScreen(
             profile = state.profile!!,
             state = state,
             onOpenMatch = onOpenMatch,
+            onOpenEntries = onOpenEntries,
+            onOpenEnquiries = onOpenEnquiries,
             onOpenUrl = { openUrl(context, it) },
             onRemoveSaved = vm::removeSaved,
             onChangeStatus = vm::updateManagedStatus,
+            onToggleAlerts = vm::setDirectorEntryAlerts,
             onLogout = vm::logout
         )
         else -> Spacer(Modifier.fillMaxSize())
@@ -124,9 +131,12 @@ private fun SignedIn(
     profile: MeProfileDto,
     state: MeUiState,
     onOpenMatch: (slug: String) -> Unit,
+    onOpenEntries: (eventId: Int) -> Unit,
+    onOpenEnquiries: () -> Unit,
     onOpenUrl: (String) -> Unit,
     onRemoveSaved: (Int) -> Unit,
     onChangeStatus: (Int, String) -> Unit,
+    onToggleAlerts: (Boolean) -> Unit,
     onLogout: () -> Unit
 ) {
     var statusEvent by remember { mutableStateOf<EventCardDto?>(null) }
@@ -187,8 +197,55 @@ private fun SignedIn(
                             label = "Change status",
                             onClick = { statusEvent = event }
                         )
+                        if (profile.clubEntriesAvailable) {
+                            GhostButton(
+                                label = "Entries",
+                                onClick = { onOpenEntries(event.id) }
+                            )
+                        }
                     }
                 }
+            }
+            item {
+                if (profile.directorEntryAlertsAvailable) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text("Signup alerts", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Email me when someone enters, withdraws, or sends a team entry.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = profile.directorEntryAlertsEnabled,
+                            onCheckedChange = onToggleAlerts
+                        )
+                    }
+                } else {
+                    Text(
+                        "Signup alerts and the entries list are part of the club subscription.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
+            }
+        }
+
+        if (profile.hasDeskAccess) {
+            item {
+                GhostButton(
+                    label = "Enquiries",
+                    onClick = onOpenEnquiries,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
             }
         }
 

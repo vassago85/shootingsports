@@ -270,6 +270,40 @@ enum ShootingSportsAPI {
     static func updateManagedEventStatus(eventId: Int, status: String) async throws -> ManagedEventStatus {
         try await APIClient.shared.patch("/api/v1/me/events/\(eventId)/status", body: ManagedEventStatusBody(status: status))
     }
+
+    static func updateDirectorEntryAlerts(enabled: Bool) async throws -> MeProfile {
+        let envelope: DataEnvelope<MeProfile> = try await APIClient.shared.patch(
+            "/api/v1/me",
+            body: DirectorEntryAlertsBody(directorEntryAlertsEnabled: enabled)
+        )
+        return envelope.data
+    }
+
+    static func managedEntries(eventId: Int) async throws -> ManagedEntriesPayload {
+        let envelope: DataEnvelope<ManagedEntriesPayload> = try await APIClient.shared.get("/api/v1/me/events/\(eventId)/entries")
+        return envelope.data
+    }
+
+    static func confirmAttendance(eventId: Int, entryId: Int) async throws -> AttendanceConfirmation {
+        try await APIClient.shared.post("/api/v1/me/events/\(eventId)/entries/\(entryId)/attendance", body: [String: String]())
+    }
+
+    static func managedEnquiries() async throws -> [ManagedEnquiry] {
+        let envelope: DataEnvelope<[ManagedEnquiry]> = try await APIClient.shared.get("/api/v1/me/enquiries")
+        return envelope.data
+    }
+
+    static func markEnquiryRead(id: Int) async throws {
+        try await APIClient.shared.postEmpty("/api/v1/me/enquiries/\(id)/read", body: [String: String]())
+    }
+}
+
+struct DirectorEntryAlertsBody: Encodable {
+    let directorEntryAlertsEnabled: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case directorEntryAlertsEnabled = "director_entry_alerts_enabled"
+    }
 }
 
 struct ManagedEventStatusBody: Encodable {

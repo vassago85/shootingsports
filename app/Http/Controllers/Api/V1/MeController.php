@@ -39,6 +39,7 @@ class MeController extends Controller
             // travel_radius_km to populate the Near-you bucket.
             'home_venue_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'home_venue_slug' => ['sometimes', 'nullable', 'string'],
+            'director_entry_alerts_enabled' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();
@@ -60,6 +61,16 @@ class MeController extends Controller
                 $data['home_venue_id'] ?? null,
                 $data['home_venue_slug'] ?? null,
             );
+        }
+
+        if (array_key_exists('director_entry_alerts_enabled', $data)) {
+            $enabled = (bool) $data['director_entry_alerts_enabled'];
+
+            if ($enabled && ! $user->canUsePaidClubEntryTools()) {
+                abort(422, 'Signup alerts need a paid club subscription.');
+            }
+
+            $user->director_entry_alerts_enabled = $enabled;
         }
 
         $user->save();
