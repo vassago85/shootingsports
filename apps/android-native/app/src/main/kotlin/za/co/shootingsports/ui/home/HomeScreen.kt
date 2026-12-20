@@ -24,6 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,6 +62,8 @@ fun HomeScreen(
     vm: HomeViewModel = viewModel(factory = HomeViewModel.FACTORY)
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    var expandedSections by remember { mutableStateOf(setOf<String>()) }
+    val eventCap = 10
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -102,12 +107,22 @@ fun HomeScreen(
                         )
                     }
                 }
-                eventSection("Saved", state.saved, onOpenMatch)
-                eventSection("This weekend", state.thisWeekend, onOpenMatch)
-                eventSection("Events happening near you", state.nearYou, onOpenMatch)
-                eventSection("Next 30 days", state.next30Days, onOpenMatch)
+                eventSection("Saved", state.saved, expandedSections, eventCap, onOpenMatch) {
+                    expandedSections = expandedSections + "Saved"
+                }
+                eventSection("This weekend", state.thisWeekend, expandedSections, eventCap, onOpenMatch) {
+                    expandedSections = expandedSections + "This weekend"
+                }
+                eventSection("Events happening near you", state.nearYou, expandedSections, eventCap, onOpenMatch) {
+                    expandedSections = expandedSections + "Events happening near you"
+                }
+                eventSection("Next 30 days", state.next30Days, expandedSections, eventCap, onOpenMatch) {
+                    expandedSections = expandedSections + "Next 30 days"
+                }
                 if (state.saved.isEmpty() && state.thisWeekend.isEmpty() && state.nearYou.isEmpty() && state.next30Days.isEmpty()) {
-                    eventSection("Upcoming matches", state.events, onOpenMatch)
+                    eventSection("Upcoming matches", state.events, expandedSections, eventCap, onOpenMatch) {
+                        expandedSections = expandedSections + "Upcoming matches"
+                    }
                 }
             }
         } else {
@@ -181,12 +196,27 @@ fun HomeScreen(
                         message = "No upcoming matches yet. Pull to refresh."
                     )
                 }
-                else -> items(state.events, key = { it.id }) { event ->
-                    MatchRow(
-                        event = event,
-                        onClick = { onOpenMatch(event.slug) },
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
+                else -> {
+                    val nearbyTitle = "Events happening near you"
+                    val visible = if (nearbyTitle in expandedSections) state.events else state.events.take(eventCap)
+                    items(visible, key = { it.id }) { event ->
+                        MatchRow(
+                            event = event,
+                            onClick = { onOpenMatch(event.slug) },
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                    }
+                    if (state.events.size > eventCap && nearbyTitle !in expandedSections) {
+                        item {
+                            GhostButton(
+                                label = "See more",
+                                onClick = { expandedSections = expandedSections + nearbyTitle },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -257,17 +287,32 @@ private fun InterestCard(interest: Interest, selected: Boolean, onClick: () -> U
 private fun androidx.compose.foundation.lazy.LazyListScope.eventSection(
     title: String,
     events: List<EventCardDto>,
-    onOpenMatch: (String) -> Unit
+    expandedSections: Set<String>,
+    eventCap: Int,
+    onOpenMatch: (String) -> Unit,
+    onSeeMore: () -> Unit
 ) {
     if (events.isEmpty()) return
+    val visible = if (title in expandedSections) events else events.take(eventCap)
     item {
         SectionTitle(text = title, modifier = Modifier.padding(horizontal = 16.dp))
     }
-    items(events, key = { "$title-${it.id}" }) { event ->
+    items(visible, key = { "$title-${it.id}" }) { event ->
         MatchRow(
             event = event,
             onClick = { onOpenMatch(event.slug) },
             modifier = Modifier.padding(horizontal = 16.dp)
         )
+    }
+    if (events.size > eventCap && title !in expandedSections) {
+        item {
+            GhostButton(
+                label = "See more",
+                onClick = onSeeMore,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
+        }
     }
 }

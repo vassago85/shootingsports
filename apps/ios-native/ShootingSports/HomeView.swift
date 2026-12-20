@@ -7,6 +7,8 @@ struct HomeView: View {
     @State private var loading = true
     @State private var error: String?
     @State private var homeProvince = HomeProvinceStore.load()
+    @State private var expandedSections: Set<String> = []
+    private let eventCap = 10
     @EnvironmentObject private var navigation: AppNavigation
     @EnvironmentObject private var session: Session
     @EnvironmentObject private var interest: InterestStore
@@ -187,20 +189,33 @@ struct HomeView: View {
                 Text(title.uppercased())
                     .font(Brand.display(20))
                     .foregroundStyle(Brand.ink)
-                ForEach(rows) { event in
+                ForEach(visibleEvents(title, rows)) { event in
                     NavigationLink(value: AppRoute.match(event.slug)) {
                         MatchRow(event: event)
                     }
                     .buttonStyle(.plain)
+                }
+                if rows.count > eventCap && !expandedSections.contains(title) {
+                    GhostButton(title: "See more") {
+                        expandedSections.insert(title)
+                    }
                 }
             }
             .padding(.horizontal, 20)
         }
     }
 
+    private func visibleEvents(_ title: String, _ rows: [EventCard]) -> [EventCard] {
+        if expandedSections.contains(title) || rows.count <= eventCap {
+            return rows
+        }
+        return Array(rows.prefix(eventCap))
+    }
+
     private func setProvince(_ slug: String?) {
         homeProvince = slug
         HomeProvinceStore.save(slug)
+        expandedSections.removeAll()
         Task { await load() }
     }
 
