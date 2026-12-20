@@ -1,7 +1,7 @@
 # Native iPhone app — SwiftUI
 
 **Date:** 2026-12-20
-**Status:** Design approved in conversation. Implementation has not started.
+**Status:** Design approved. Native SwiftUI project lives in `apps/ios-native`.
 
 ## Goal
 

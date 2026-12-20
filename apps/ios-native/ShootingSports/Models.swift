@@ -1,0 +1,481 @@
+import Foundation
+
+struct DataEnvelope<T: Decodable>: Decodable {
+    let data: T
+}
+
+struct EventsEnvelope: Decodable {
+    let data: [EventCard]
+    let meta: EventsMeta?
+}
+
+struct EventsMeta: Decodable {
+    let count: Int?
+    let suggestion: FilterSuggestion?
+}
+
+struct FilterSuggestion: Decodable {
+    let filter: String
+    let wouldShow: Int
+
+    enum CodingKeys: String, CodingKey {
+        case filter
+        case wouldShow = "would_show"
+    }
+}
+
+struct NamedRef: Decodable, Hashable {
+    let slug: String
+    let name: String
+}
+
+struct VenueSummary: Decodable, Hashable {
+    let slug: String
+    let name: String
+    let town: String?
+    let province: String?
+    let provinceSlug: String?
+    let lat: Double?
+    let lng: Double?
+
+    enum CodingKeys: String, CodingKey {
+        case slug, name, town, province, lat, lng
+        case provinceSlug = "province_slug"
+    }
+}
+
+struct HostOrganisation: Decodable, Hashable {
+    let slug: String
+    let name: String
+    let shortName: String?
+
+    enum CodingKeys: String, CodingKey {
+        case slug, name
+        case shortName = "short_name"
+    }
+}
+
+struct EventHost: Decodable, Hashable {
+    let name: String
+    let organisation: HostOrganisation?
+}
+
+struct EventDiscipline: Decodable, Hashable {
+    let slug: String
+    let name: String
+    let displayName: String?
+    let family: String?
+
+    enum CodingKeys: String, CodingKey {
+        case slug, name, family
+        case displayName = "display_name"
+    }
+}
+
+struct EventCard: Decodable, Identifiable, Hashable {
+    let id: Int
+    let slug: String
+    let title: String
+    let startsAt: String?
+    let endsAt: String?
+    let locationLabel: String
+    let url: String
+    let noviceFriendly: Bool?
+    let venue: VenueSummary?
+    let host: EventHost?
+    let disciplines: [EventDiscipline]
+
+    enum CodingKeys: String, CodingKey {
+        case id, slug, title, url, venue, host, disciplines
+        case startsAt = "starts_at"
+        case endsAt = "ends_at"
+        case locationLabel = "location_label"
+        case noviceFriendly = "novice_friendly"
+    }
+
+    init(
+        id: Int,
+        slug: String,
+        title: String,
+        startsAt: String?,
+        endsAt: String? = nil,
+        locationLabel: String = "",
+        url: String = "",
+        noviceFriendly: Bool? = nil,
+        venue: VenueSummary? = nil,
+        host: EventHost? = nil,
+        disciplines: [EventDiscipline] = []
+    ) {
+        self.id = id
+        self.slug = slug
+        self.title = title
+        self.startsAt = startsAt
+        self.endsAt = endsAt
+        self.locationLabel = locationLabel
+        self.url = url
+        self.noviceFriendly = noviceFriendly
+        self.venue = venue
+        self.host = host
+        self.disciplines = disciplines
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        slug = try container.decode(String.self, forKey: .slug)
+        title = try container.decode(String.self, forKey: .title)
+        startsAt = try container.decodeIfPresent(String.self, forKey: .startsAt)
+        endsAt = try container.decodeIfPresent(String.self, forKey: .endsAt)
+        locationLabel = try container.decodeIfPresent(String.self, forKey: .locationLabel) ?? ""
+        url = try container.decodeIfPresent(String.self, forKey: .url) ?? ""
+        noviceFriendly = try container.decodeIfPresent(Bool.self, forKey: .noviceFriendly)
+        venue = try container.decodeIfPresent(VenueSummary.self, forKey: .venue)
+        host = try container.decodeIfPresent(EventHost.self, forKey: .host)
+        disciplines = try container.decodeIfPresent([EventDiscipline].self, forKey: .disciplines) ?? []
+    }
+
+    var disciplineLabel: String {
+        disciplines.first?.displayName ?? disciplines.first?.name ?? ""
+    }
+
+    var hostLabel: String {
+        host?.organisation?.shortName ?? host?.name ?? ""
+    }
+}
+
+struct EventDetail: Decodable {
+    let id: Int
+    let slug: String
+    let title: String
+    let startsAt: String?
+    let endsAt: String?
+    let locationLabel: String
+    let url: String
+    let description: String?
+    let entryUrl: String?
+    let venue: VenueSummary?
+    let host: EventHost?
+    let disciplines: [EventDiscipline]
+
+    enum CodingKeys: String, CodingKey {
+        case id, slug, title, url, description, venue, host, disciplines
+        case startsAt = "starts_at"
+        case endsAt = "ends_at"
+        case locationLabel = "location_label"
+        case entryUrl = "entry_url"
+    }
+}
+
+struct MapPayload: Decodable {
+    let pins: [MapPin]
+    let totalMatches: Int
+
+    enum CodingKeys: String, CodingKey {
+        case pins
+        case totalMatches = "total_matches"
+    }
+}
+
+struct MapPin: Decodable, Identifiable, Hashable {
+    var id: String { slug }
+    let slug: String
+    let name: String
+    let town: String?
+    let province: String?
+    let provinceSlug: String?
+    let lat: Double
+    let lng: Double
+    let count: Int
+
+    enum CodingKeys: String, CodingKey {
+        case slug, name, town, province, lat, lng, count
+        case provinceSlug = "province_slug"
+    }
+}
+
+struct Organisation: Decodable, Identifiable, Hashable {
+    let id: Int
+    let slug: String
+    let name: String
+    let town: String?
+    let province: String?
+    let provinceSlug: String?
+    let group: String?
+    let visitorsWelcome: Bool?
+    let disciplines: [NamedRef]
+
+    enum CodingKeys: String, CodingKey {
+        case id, slug, name, town, province, group, disciplines
+        case provinceSlug = "province_slug"
+        case visitorsWelcome = "visitors_welcome"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        slug = try container.decode(String.self, forKey: .slug)
+        name = try container.decode(String.self, forKey: .name)
+        town = try container.decodeIfPresent(String.self, forKey: .town)
+        province = try container.decodeIfPresent(String.self, forKey: .province)
+        provinceSlug = try container.decodeIfPresent(String.self, forKey: .provinceSlug)
+        group = try container.decodeIfPresent(String.self, forKey: .group)
+        visitorsWelcome = try container.decodeIfPresent(Bool.self, forKey: .visitorsWelcome)
+        disciplines = try container.decodeIfPresent([NamedRef].self, forKey: .disciplines) ?? []
+    }
+}
+
+struct OrganisationDetail: Decodable {
+    let slug: String
+    let name: String
+    let typeLabel: String?
+    let town: String?
+    let province: String?
+    let description: String?
+    let phone: String?
+    let email: String?
+    let websiteUrl: String?
+    let facebookUrl: String?
+    let instagramUrl: String?
+    let url: String
+    let disciplines: [NamedRef]
+
+    enum CodingKeys: String, CodingKey {
+        case slug, name, town, province, description, phone, email, url, disciplines
+        case typeLabel = "type_label"
+        case websiteUrl = "website_url"
+        case facebookUrl = "facebook_url"
+        case instagramUrl = "instagram_url"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        slug = try container.decode(String.self, forKey: .slug)
+        name = try container.decode(String.self, forKey: .name)
+        typeLabel = try container.decodeIfPresent(String.self, forKey: .typeLabel)
+        town = try container.decodeIfPresent(String.self, forKey: .town)
+        province = try container.decodeIfPresent(String.self, forKey: .province)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        phone = try container.decodeIfPresent(String.self, forKey: .phone)
+        email = try container.decodeIfPresent(String.self, forKey: .email)
+        websiteUrl = try container.decodeIfPresent(String.self, forKey: .websiteUrl)
+        facebookUrl = try container.decodeIfPresent(String.self, forKey: .facebookUrl)
+        instagramUrl = try container.decodeIfPresent(String.self, forKey: .instagramUrl)
+        url = try container.decodeIfPresent(String.self, forKey: .url) ?? ""
+        disciplines = try container.decodeIfPresent([NamedRef].self, forKey: .disciplines) ?? []
+    }
+}
+
+struct Venue: Decodable, Identifiable, Hashable {
+    let id: Int
+    let slug: String
+    let name: String
+    let town: String?
+    let province: String?
+    let provinceSlug: String?
+    let summary: String?
+    let upcomingCount: Int
+    let lat: Double?
+    let lng: Double?
+
+    enum CodingKeys: String, CodingKey {
+        case id, slug, name, town, province, summary, lat, lng
+        case provinceSlug = "province_slug"
+        case upcomingCount = "upcoming_count"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        slug = try container.decode(String.self, forKey: .slug)
+        name = try container.decode(String.self, forKey: .name)
+        town = try container.decodeIfPresent(String.self, forKey: .town)
+        province = try container.decodeIfPresent(String.self, forKey: .province)
+        provinceSlug = try container.decodeIfPresent(String.self, forKey: .provinceSlug)
+        summary = try container.decodeIfPresent(String.self, forKey: .summary)
+        upcomingCount = try container.decodeIfPresent(Int.self, forKey: .upcomingCount) ?? 0
+        lat = try container.decodeIfPresent(Double.self, forKey: .lat)
+        lng = try container.decodeIfPresent(Double.self, forKey: .lng)
+    }
+}
+
+struct VenueDetail: Decodable {
+    let slug: String
+    let name: String
+    let town: String?
+    let province: String?
+    let address: String?
+    let summary: String?
+    let description: String?
+    let url: String
+    let lat: Double?
+    let lng: Double?
+    let upcomingCount: Int?
+    let upcomingEvents: [EventCard]
+
+    enum CodingKeys: String, CodingKey {
+        case slug, name, town, province, address, summary, description, url, lat, lng
+        case upcomingCount = "upcoming_count"
+        case upcomingEvents = "upcoming_events"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        slug = try container.decode(String.self, forKey: .slug)
+        name = try container.decode(String.self, forKey: .name)
+        town = try container.decodeIfPresent(String.self, forKey: .town)
+        province = try container.decodeIfPresent(String.self, forKey: .province)
+        address = try container.decodeIfPresent(String.self, forKey: .address)
+        summary = try container.decodeIfPresent(String.self, forKey: .summary)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        url = try container.decodeIfPresent(String.self, forKey: .url) ?? ""
+        lat = try container.decodeIfPresent(Double.self, forKey: .lat)
+        lng = try container.decodeIfPresent(Double.self, forKey: .lng)
+        upcomingCount = try container.decodeIfPresent(Int.self, forKey: .upcomingCount)
+        upcomingEvents = try container.decodeIfPresent([EventCard].self, forKey: .upcomingEvents) ?? []
+    }
+}
+
+struct Provider: Decodable, Identifiable, Hashable {
+    let id: Int
+    let slug: String
+    let name: String
+    let category: String?
+    let categoryLabel: String?
+    let town: String?
+    let province: String?
+    let tagline: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, slug, name, category, town, province, tagline
+        case categoryLabel = "category_label"
+    }
+}
+
+struct ProviderDetail: Decodable {
+    let slug: String
+    let name: String
+    let categoryLabel: String?
+    let town: String?
+    let province: String?
+    let tagline: String?
+    let description: String?
+    let phone: String?
+    let email: String?
+    let websiteUrl: String?
+    let url: String
+    let lat: Double?
+    let lng: Double?
+
+    enum CodingKeys: String, CodingKey {
+        case slug, name, town, province, tagline, description, phone, email, url, lat, lng
+        case categoryLabel = "category_label"
+        case websiteUrl = "website_url"
+    }
+}
+
+struct Discipline: Decodable, Identifiable, Hashable {
+    let id: Int
+    let slug: String
+    let name: String
+    let displayName: String
+    let family: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, slug, name, family
+        case displayName = "display_name"
+    }
+}
+
+struct LoginResponse: Decodable {
+    let token: String
+    let user: LoginUser
+}
+
+struct LoginUser: Decodable {
+    let data: StoredUser?
+    let id: Int?
+    let name: String?
+    let email: String?
+
+    func resolved() -> StoredUser {
+        data ?? StoredUser(id: id ?? 0, name: name ?? "", email: email ?? "")
+    }
+}
+
+struct StoredUser: Codable, Hashable {
+    let id: Int
+    let name: String
+    let email: String
+}
+
+struct MeProfile: Decodable {
+    let id: Int
+    let name: String
+    let email: String
+    let plan: String?
+    let isPro: Bool
+    let onTrial: Bool
+    let trialDaysRemaining: Int
+    let hasDeskAccess: Bool
+    let homeProvinceSlug: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, email, plan
+        case isPro = "is_pro"
+        case onTrial = "on_trial"
+        case trialDaysRemaining = "trial_days_remaining"
+        case hasDeskAccess = "has_desk_access"
+        case homeProvinceSlug = "home_province_slug"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        email = try container.decode(String.self, forKey: .email)
+        plan = try container.decodeIfPresent(String.self, forKey: .plan)
+        isPro = try container.decodeIfPresent(Bool.self, forKey: .isPro) ?? false
+        onTrial = try container.decodeIfPresent(Bool.self, forKey: .onTrial) ?? false
+        trialDaysRemaining = try container.decodeIfPresent(Int.self, forKey: .trialDaysRemaining) ?? 0
+        hasDeskAccess = try container.decodeIfPresent(Bool.self, forKey: .hasDeskAccess) ?? false
+        homeProvinceSlug = try container.decodeIfPresent(String.self, forKey: .homeProvinceSlug)
+    }
+}
+
+struct CapabilityCard: Decodable, Identifiable {
+    var id: String { kind + title }
+    let kind: String
+    let title: String
+    let summary: String
+    let items: [CapabilityItem]
+    let primaryAction: CapabilityAction
+
+    enum CodingKeys: String, CodingKey {
+        case kind, title, summary, items
+        case primaryAction = "primary_action"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        kind = try container.decode(String.self, forKey: .kind)
+        title = try container.decode(String.self, forKey: .title)
+        summary = try container.decodeIfPresent(String.self, forKey: .summary) ?? ""
+        items = try container.decodeIfPresent([CapabilityItem].self, forKey: .items) ?? []
+        primaryAction = try container.decode(CapabilityAction.self, forKey: .primaryAction)
+    }
+}
+
+struct CapabilityItem: Decodable, Hashable {
+    let name: String
+    let url: String
+}
+
+struct CapabilityAction: Decodable, Hashable {
+    let label: String
+    let url: String
+}
+
+struct LaravelErrorBody: Decodable {
+    let message: String?
+    let errors: [String: [String]]?
+}

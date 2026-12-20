@@ -1,0 +1,388 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		0123456789AB0C1D2E3F4051 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1B2C3D4E5F60718293A4B5C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B2C3D4E5F60718293A4B5C6D;
+			remoteInfo = ShootingSports;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		D4E5F60718293A4B5C6D7E8F /* ShootingSports.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShootingSports.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E5F60718293A4B5C6D7E8F90 /* ShootingSportsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShootingSportsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		18293A4B5C6D7E8F90123456 /* Exceptions for "ShootingSports" folder in "ShootingSports" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B2C3D4E5F60718293A4B5C6D /* ShootingSports */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		F60718293A4B5C6D7E8F9012 /* ShootingSports */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				18293A4B5C6D7E8F90123456 /* Exceptions for "ShootingSports" folder in "ShootingSports" target */,
+			);
+			path = ShootingSports;
+			sourceTree = "<group>";
+		};
+		0718293A4B5C6D7E8F901234 /* ShootingSportsTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ShootingSportsTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5C6D7E8F90123456789AB0C1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8F90123456789AB0C1D2E3F4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		293A4B5C6D7E8F9012345678 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D4E5F60718293A4B5C6D7E8F /* ShootingSports.app */,
+				E5F60718293A4B5C6D7E8F90 /* ShootingSportsTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3A4B5C6D7E8F90123456789A = {
+			isa = PBXGroup;
+			children = (
+				F60718293A4B5C6D7E8F9012 /* ShootingSports */,
+				0718293A4B5C6D7E8F901234 /* ShootingSportsTests */,
+				293A4B5C6D7E8F9012345678 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B2C3D4E5F60718293A4B5C6D /* ShootingSports */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56789AB0C1D2E3F405162738 /* Build configuration list for PBXNativeTarget "ShootingSports" */;
+			buildPhases = (
+				4B5C6D7E8F90123456789AB0 /* Sources */,
+				5C6D7E8F90123456789AB0C1 /* Frameworks */,
+				6D7E8F90123456789AB0C1D2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F60718293A4B5C6D7E8F9012 /* ShootingSports */,
+			);
+			name = ShootingSports;
+			packageProductDependencies = (
+			);
+			productName = ShootingSports;
+			productReference = D4E5F60718293A4B5C6D7E8F /* ShootingSports.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C3D4E5F60718293A4B5C6D7E /* ShootingSportsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 89AB0C1D2E3F40516273849A /* Build configuration list for PBXNativeTarget "ShootingSportsTests" */;
+			buildPhases = (
+				7E8F90123456789AB0C1D2E3 /* Sources */,
+				8F90123456789AB0C1D2E3F4 /* Frameworks */,
+				90123456789AB0C1D2E3F405 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				123456789AB0C1D2E3F40516 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0718293A4B5C6D7E8F901234 /* ShootingSportsTests */,
+			);
+			name = ShootingSportsTests;
+			packageProductDependencies = (
+			);
+			productName = ShootingSportsTests;
+			productReference = E5F60718293A4B5C6D7E8F90 /* ShootingSportsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1B2C3D4E5F60718293A4B5C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					B2C3D4E5F60718293A4B5C6D = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					C3D4E5F60718293A4B5C6D7E = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = B2C3D4E5F60718293A4B5C6D;
+					};
+				};
+			};
+			buildConfigurationList = 23456789AB0C1D2E3F405162 /* Build configuration list for PBXProject "ShootingSports" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 3A4B5C6D7E8F90123456789A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 293A4B5C6D7E8F9012345678 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B2C3D4E5F60718293A4B5C6D /* ShootingSports */,
+				C3D4E5F60718293A4B5C6D7E /* ShootingSportsTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6D7E8F90123456789AB0C1D2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		90123456789AB0C1D2E3F405 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4B5C6D7E8F90123456789AB0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E8F90123456789AB0C1D2E3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		123456789AB0C1D2E3F40516 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B2C3D4E5F60718293A4B5C6D /* ShootingSports */;
+			targetProxy = 0123456789AB0C1D2E3F4051 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3456789AB0C1D2E3F4051627 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		456789AB0C1D2E3F40516273 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6789AB0C1D2E3F4051627384 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShootingSports/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = za.co.shootingsports.debug;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		789AB0C1D2E3F40516273849 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShootingSports/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = za.co.shootingsports;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9AB0C1D2E3F40516273849AB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = za.co.shootingsports.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShootingSports.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ShootingSports";
+			};
+			name = Debug;
+		};
+		AB0C1D2E3F40516273849ABC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = za.co.shootingsports.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShootingSports.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ShootingSports";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		23456789AB0C1D2E3F405162 /* Build configuration list for PBXProject "ShootingSports" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3456789AB0C1D2E3F4051627 /* Debug */,
+				456789AB0C1D2E3F40516273 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		56789AB0C1D2E3F405162738 /* Build configuration list for PBXNativeTarget "ShootingSports" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6789AB0C1D2E3F4051627384 /* Debug */,
+				789AB0C1D2E3F40516273849 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		89AB0C1D2E3F40516273849A /* Build configuration list for PBXNativeTarget "ShootingSportsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9AB0C1D2E3F40516273849AB /* Debug */,
+				AB0C1D2E3F40516273849ABC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A1B2C3D4E5F60718293A4B5C /* Project object */;
+}
