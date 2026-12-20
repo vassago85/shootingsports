@@ -44,10 +44,8 @@ struct MatchDetailView: View {
                         .padding(.horizontal, 20)
                     }
                     if let venue = detail.venue, let lat = venue.lat, let lng = venue.lng {
-                        GhostButton(title: "Directions to \(venue.name)") {
-                            browserURL = URL(string: "https://maps.apple.com/?daddr=\(lat),\(lng)")
-                        }
-                        .padding(.horizontal, 20)
+                        DirectionsButton(venueName: venue.name, latitude: lat, longitude: lng)
+                            .padding(.horizontal, 20)
                     }
                     if let entry = detail.entryUrl, !entry.isEmpty {
                         GhostButton(title: "Enter on the website") {
@@ -206,6 +204,10 @@ struct RangeDetailView: View {
                         Text(summary).font(Brand.body(15)).foregroundStyle(Brand.ink).padding(.horizontal, 20)
                     }
                     if let address = detail.address { Text(address).font(Brand.body(15)).foregroundStyle(Brand.ink).padding(.horizontal, 20) }
+                    if let lat = detail.lat, let lng = detail.lng {
+                        DirectionsButton(venueName: detail.name, latitude: lat, longitude: lng)
+                            .padding(.horizontal, 20)
+                    }
                     if detail.upcomingEvents.isEmpty {
                         EmptyState(message: "No upcoming matches at \(detail.name) yet.")
                     } else {
@@ -260,6 +262,10 @@ struct SupplierDetailView: View {
                     }
                     if let email = detail.email, let url = URL(string: "mailto:\(email)") {
                         GhostButton(title: "Email") { UIApplication.shared.open(url) }
+                            .padding(.horizontal, 20)
+                    }
+                    if let lat = detail.lat, let lng = detail.lng {
+                        DirectionsButton(venueName: detail.name, latitude: lat, longitude: lng)
                             .padding(.horizontal, 20)
                     }
                     GhostButton(title: "Open supplier page") { browserURL = URL(string: detail.websiteUrl ?? detail.url) }

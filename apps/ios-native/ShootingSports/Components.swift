@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct HeroBand: View {
     let eyebrow: String
@@ -180,6 +181,72 @@ struct MatchRow: View {
         .background(Brand.card)
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.rule, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+struct DirectionsButton: View {
+    let venueName: String
+    let latitude: Double
+    let longitude: Double
+    var style: Style = .ghost
+
+    enum Style { case primary, ghost }
+
+    @State private var showChoices = false
+
+    var body: some View {
+        Group {
+            switch style {
+            case .primary:
+                PrimaryButton(title: "Directions to \(venueName)") { showChoices = true }
+            case .ghost:
+                GhostButton(title: "Directions to \(venueName)") { showChoices = true }
+            }
+        }
+        .confirmationDialog("Open directions in", isPresented: $showChoices, titleVisibility: .visible) {
+            Button("Apple Maps") { open(MapApp.apple.url(name: venueName, lat: latitude, lng: longitude)) }
+            if MapApp.google.isInstalled {
+                Button("Google Maps") { open(MapApp.google.url(name: venueName, lat: latitude, lng: longitude)) }
+            }
+            if MapApp.waze.isInstalled {
+                Button("Waze") { open(MapApp.waze.url(name: venueName, lat: latitude, lng: longitude)) }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    private func open(_ url: URL?) {
+        guard let url else { return }
+        UIApplication.shared.open(url)
+    }
+}
+
+enum MapApp {
+    case apple, google, waze
+
+    var isInstalled: Bool {
+        guard let probe = probeURL else { return false }
+        return UIApplication.shared.canOpenURL(probe)
+    }
+
+    private var probeURL: URL? {
+        switch self {
+        case .apple: return URL(string: "maps://")
+        case .google: return URL(string: "comgooglemaps://")
+        case .waze: return URL(string: "waze://")
+        }
+    }
+
+    func url(name: String, lat: Double, lng: Double) -> URL? {
+        let encoded = name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? name
+        switch self {
+        case .apple:
+            return URL(string: "https://maps.apple.com/?daddr=\(lat),\(lng)&q=\(encoded)")
+        case .google:
+            return URL(string: "comgooglemaps://?daddr=\(lat),\(lng)&directionsmode=driving")
+        case .waze:
+            return URL(string: "waze://?ll=\(lat),\(lng)&navigate=yes")
+        }
     }
 }
 
