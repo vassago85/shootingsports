@@ -609,6 +609,78 @@ struct ManagedEnquiry: Decodable, Identifiable {
     }
 }
 
+/// One row in the shooter attendance log — matches
+/// `App\Http\Resources\Api\V1\AttendedEventResource`. All string
+/// fields are nullable because the log keeps history even after the
+/// linked event or discipline is gone.
+struct AttendedEvent: Decodable, Identifiable {
+    let id: Int
+    let eventDate: String?
+    let eventName: String?
+    let eventSlug: String?
+    let disciplineName: String?
+    let hostName: String?
+    let venueName: String?
+    let division: String?
+    let classification: String?
+    let placing: Int?
+    let fieldSize: Int?
+    let score: String?
+    let directorConfirmed: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id, division, classification, placing, score
+        case eventDate = "event_date"
+        case eventName = "event_name"
+        case eventSlug = "event_slug"
+        case disciplineName = "discipline_name"
+        case hostName = "host_name"
+        case venueName = "venue_name"
+        case fieldSize = "field_size"
+        case directorConfirmed = "director_confirmed"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        eventDate = try c.decodeIfPresent(String.self, forKey: .eventDate)
+        eventName = try c.decodeIfPresent(String.self, forKey: .eventName)
+        eventSlug = try c.decodeIfPresent(String.self, forKey: .eventSlug)
+        disciplineName = try c.decodeIfPresent(String.self, forKey: .disciplineName)
+        hostName = try c.decodeIfPresent(String.self, forKey: .hostName)
+        venueName = try c.decodeIfPresent(String.self, forKey: .venueName)
+        division = try c.decodeIfPresent(String.self, forKey: .division)
+        classification = try c.decodeIfPresent(String.self, forKey: .classification)
+        placing = try c.decodeIfPresent(Int.self, forKey: .placing)
+        fieldSize = try c.decodeIfPresent(Int.self, forKey: .fieldSize)
+        score = try c.decodeIfPresent(String.self, forKey: .score)
+        directorConfirmed = try c.decodeIfPresent(Bool.self, forKey: .directorConfirmed) ?? false
+    }
+}
+
+struct MeLogMeta: Decodable {
+    let years: [Int]
+    let currentYear: Int
+    let count: Int
+
+    enum CodingKeys: String, CodingKey {
+        case years, count
+        case currentYear = "current_year"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        years = try c.decodeIfPresent([Int].self, forKey: .years) ?? []
+        currentYear = try c.decodeIfPresent(Int.self, forKey: .currentYear) ?? 0
+        count = try c.decodeIfPresent(Int.self, forKey: .count) ?? 0
+    }
+}
+
+struct MeLogResponse: Decodable {
+    let data: [AttendedEvent]
+    let meta: MeLogMeta
+}
+
 struct CapabilityCard: Decodable, Identifiable {
     var id: String { kind + title }
     let kind: String

@@ -107,6 +107,14 @@ struct MeView: View {
                                 }
                             }
                         }
+                        NavigationLink(value: AppRoute.attendanceLog) {
+                            Text("Attendance log")
+                                .font(Brand.body(15, weight: .semibold))
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .foregroundStyle(Brand.link)
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.link, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
                         if profile?.plan == "free" || (profile?.isPro == false && profile?.onTrial == false) {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("PRO").font(Brand.mono(12, semibold: true)).foregroundStyle(Brand.lime)

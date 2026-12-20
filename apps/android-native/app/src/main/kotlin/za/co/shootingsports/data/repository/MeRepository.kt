@@ -11,6 +11,7 @@ import za.co.shootingsports.data.dto.ManagedEnquiryDto
 import za.co.shootingsports.data.dto.ManagedEventStatusRequest
 import za.co.shootingsports.data.dto.ManagedEventStatusResponse
 import za.co.shootingsports.data.dto.MeFeedResponseDto
+import za.co.shootingsports.data.dto.MeLogResponseDto
 import za.co.shootingsports.data.dto.MeProfileDto
 import za.co.shootingsports.data.dto.SaveEventRequest
 
@@ -62,6 +63,9 @@ class MeRepository(private val api: ShootingSportsApi) {
 
     suspend fun markEnquiryRead(enquiryId: Int): Unit =
         runApi("/me/enquiries/$enquiryId/read") { api.markEnquiryRead(enquiryId) }
+
+    suspend fun attendanceLog(year: Int? = null): MeLogResponseDto =
+        runApi("/me/log") { api.listAttendanceLog(year) }
 
     suspend fun registerDeviceToken(token: String): Unit =
         runApi("/me/device-tokens") {

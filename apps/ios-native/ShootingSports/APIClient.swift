@@ -296,6 +296,12 @@ enum ShootingSportsAPI {
     static func markEnquiryRead(id: Int) async throws {
         try await APIClient.shared.postEmpty("/api/v1/me/enquiries/\(id)/read", body: [String: String]())
     }
+
+    static func attendanceLog(year: Int? = nil) async throws -> MeLogResponse {
+        var query: [String: String] = [:]
+        if let year { query["year"] = String(year) }
+        return try await APIClient.shared.get("/api/v1/me/log", query: query)
+    }
 }
 
 struct DirectorEntryAlertsBody: Encodable {

@@ -91,6 +91,37 @@ data class EnquiryReadDto(
     val status: String? = null
 )
 
+/** One row in the shooter attendance log (GET /api/v1/me/log). */
+@Serializable
+data class AttendedEventDto(
+    val id: Int,
+    @SerialName("event_date") val eventDate: String? = null,
+    @SerialName("event_name") val eventName: String? = null,
+    @SerialName("event_slug") val eventSlug: String? = null,
+    @SerialName("discipline_name") val disciplineName: String? = null,
+    @SerialName("host_name") val hostName: String? = null,
+    @SerialName("venue_name") val venueName: String? = null,
+    val division: String? = null,
+    val classification: String? = null,
+    val placing: Int? = null,
+    @SerialName("field_size") val fieldSize: Int? = null,
+    val score: String? = null,
+    @SerialName("director_confirmed") val directorConfirmed: Boolean = false
+)
+
+@Serializable
+data class MeLogMetaDto(
+    val years: List<Int> = emptyList(),
+    @SerialName("current_year") val currentYear: Int = 0,
+    val count: Int = 0
+)
+
+@Serializable
+data class MeLogResponseDto(
+    val data: List<AttendedEventDto> = emptyList(),
+    val meta: MeLogMetaDto = MeLogMetaDto()
+)
+
 @Serializable
 data class SubscriptionInfoDto(
     val source: String? = null,

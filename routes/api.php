@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MeFeedController;
 use App\Http\Controllers\Api\V1\MeFollowController;
 use App\Http\Controllers\Api\V1\MeFollowSuggestionController;
+use App\Http\Controllers\Api\V1\MeLogController;
 use App\Http\Controllers\Api\V1\MobileBootstrapController;
 use App\Http\Controllers\Api\V1\OrganisationController;
 use App\Http\Controllers\Api\V1\ProviderController;
@@ -121,6 +122,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('enquiries/{enquiryId}/read', [ManagedEnquiryController::class, 'markRead'])
             ->where('enquiryId', '[0-9]+')
             ->name('enquiries.read');
+
+        // Read-only mirror of the web /me/log page. Exports (CSV, SAPS
+        // dedicated PDF) stay on the website for now — they are
+        // Pro-gated and session-authed, which the bearer-token API
+        // shape doesn't wrap yet.
+        Route::get('log', [MeLogController::class, 'index'])->name('log.index');
 
         Route::get('placements', [ManagedPlacementController::class, 'index'])->name('placements.index');
     });

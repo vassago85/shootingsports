@@ -65,6 +65,7 @@ fun MeScreen(
     onOpenMatch: (slug: String) -> Unit,
     onOpenEntries: (eventId: Int) -> Unit,
     onOpenEnquiries: () -> Unit,
+    onOpenLog: () -> Unit,
     vm: MeViewModel = viewModel(factory = MeViewModel.FACTORY)
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -91,6 +92,7 @@ fun MeScreen(
             onOpenMatch = onOpenMatch,
             onOpenEntries = onOpenEntries,
             onOpenEnquiries = onOpenEnquiries,
+            onOpenLog = onOpenLog,
             onOpenUrl = { openUrl(context, it) },
             onRemoveSaved = vm::removeSaved,
             onChangeStatus = vm::updateManagedStatus,
@@ -133,6 +135,7 @@ private fun SignedIn(
     onOpenMatch: (slug: String) -> Unit,
     onOpenEntries: (eventId: Int) -> Unit,
     onOpenEnquiries: () -> Unit,
+    onOpenLog: () -> Unit,
     onOpenUrl: (String) -> Unit,
     onRemoveSaved: (Int) -> Unit,
     onChangeStatus: (Int, String) -> Unit,
@@ -297,6 +300,16 @@ private fun SignedIn(
                     )
                 }
             }
+        }
+
+        // Attendance log — the shooter's personal match history. Lives
+        // next to Saved matches because both are "my matches" views.
+        item {
+            GhostButton(
+                label = "Attendance log",
+                onClick = onOpenLog,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
         }
 
         if (!profile.isPro && !profile.onTrial) {

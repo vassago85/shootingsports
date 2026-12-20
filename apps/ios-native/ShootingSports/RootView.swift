@@ -8,6 +8,7 @@ enum AppRoute: Hashable {
     case supplier(String)
     case managedEntries(Int, String)
     case enquiries
+    case attendanceLog
 }
 
 struct CalendarHandoff: Equatable {
@@ -89,6 +90,8 @@ struct RootView: View {
             ManagedEntriesView(eventId: eventId, title: title)
         case .enquiries:
             EnquiriesView()
+        case .attendanceLog:
+            AttendanceLogView()
         }
     }
 

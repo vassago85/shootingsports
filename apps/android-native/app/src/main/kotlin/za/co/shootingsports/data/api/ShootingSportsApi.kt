@@ -19,6 +19,7 @@ import za.co.shootingsports.data.dto.ManagedEnquiryDto
 import za.co.shootingsports.data.dto.ManagedEventStatusRequest
 import za.co.shootingsports.data.dto.ManagedEventStatusResponse
 import za.co.shootingsports.data.dto.MeFeedResponseDto
+import za.co.shootingsports.data.dto.MeLogResponseDto
 import za.co.shootingsports.data.dto.MeProfileDto
 import za.co.shootingsports.data.dto.MobileBootstrapDto
 import za.co.shootingsports.data.dto.OrganisationDetailDto
@@ -165,4 +166,7 @@ interface ShootingSportsApi {
 
     @POST("api/v1/me/enquiries/{enquiryId}/read")
     suspend fun markEnquiryRead(@Path("enquiryId") enquiryId: Int): EnquiryReadDto
+
+    @GET("api/v1/me/log")
+    suspend fun listAttendanceLog(@Query("year") year: Int? = null): MeLogResponseDto
 }
