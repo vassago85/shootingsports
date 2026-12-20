@@ -109,6 +109,7 @@ class DisciplineSeeder extends Seeder
 
         foreach ([
             ['benchrest', 'Benchrest', 'Precision from the bench, group or score.', '100–300 m'],
+            ['rimfire-benchrest', 'Rimfire Benchrest', 'Rimfire .22 from the bench at 50 m — the SAPSSF International Sporter, Light Varmint and Heavy Varmint classes shot to WRABF rules.', '50 m'],
             ['service-rifle', 'Service Rifle', 'Issue-pattern or service-style rifle courses.', '100–600 m'],
             ['combat-rifle', 'Combat Rifle', 'Practical rifle on timed stages.', '25–300 m'],
             ['hunting-rifle', 'Hunting Rifle', 'Field-position hunting rifle matches.', '100–400 m'],

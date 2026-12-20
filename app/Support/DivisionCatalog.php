@@ -158,6 +158,7 @@ final class DivisionCatalog
             'target-rifle' => [$bolt],
             'f-sporting' => [$bolt],
             'benchrest' => [$bolt],
+            'rimfire-benchrest' => [$bolt],
             'hunting-rifle' => [$bolt],
             'nrl-hunter' => [$bolt],
             'gong-shooting' => [$bolt],

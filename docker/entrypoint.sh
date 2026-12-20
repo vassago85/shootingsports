@@ -38,6 +38,8 @@ if [ "$ROLE" = "app" ]; then
     if [ "${APP_RUN_MIGRATIONS_ON_BOOT:-true}" = "true" ]; then
         echo "[entrypoint] Running migrations..."
         php artisan migrate --force --no-interaction || true
+        echo "[entrypoint] Upserting disciplines catalogue..."
+        php artisan db:seed --force --no-interaction --class=DisciplineSeeder || true
         echo "[entrypoint] Publishing On Target Africa issues..."
         php artisan db:seed --force --no-interaction --class=OnTargetAfricaSeeder || true
         echo "[entrypoint] Publishing PPRC December 2026 year-end matches..."
@@ -56,6 +58,8 @@ if [ "$ROLE" = "app" ]; then
         php artisan db:seed --force --no-interaction --class=RichardsBaySportShootingClubSeeder || true
         echo "[entrypoint] Publishing Falcon Firearm Academy..."
         php artisan db:seed --force --no-interaction --class=FalconFirearmAcademySeeder || true
+        echo "[entrypoint] Publishing SAPSSF, FSBSA and Excalibur Shooting Club..."
+        php artisan db:seed --force --no-interaction --class=PrecisionBenchrestSeeder || true
     fi
 
     echo "[entrypoint] Warming caches..."

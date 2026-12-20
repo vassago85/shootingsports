@@ -53,6 +53,7 @@ class DatabaseSeeder extends Seeder
             NorthcliffAirRifleSeeder::class,
             RichardsBaySportShootingClubSeeder::class,
             FalconFirearmAcademySeeder::class,
+            PrecisionBenchrestSeeder::class,
         ]);
 
         if (! app()->environment('local')) {
