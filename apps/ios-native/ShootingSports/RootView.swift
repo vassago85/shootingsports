@@ -29,7 +29,12 @@ final class AppNavigation: ObservableObject {
 
 struct RootView: View {
     @EnvironmentObject private var session: Session
+    @EnvironmentObject private var interest: InterestStore
     @StateObject private var navigation = AppNavigation()
+
+    private var showInterestPicker: Bool {
+        session.user == nil && (interest.slug == nil || interest.isChoosing)
+    }
 
     var body: some View {
         TabView(selection: $navigation.tab) {
@@ -64,6 +69,16 @@ struct RootView: View {
         .environmentObject(navigation)
         .tint(Brand.lime)
         .onAppear(perform: styleTabBar)
+        .fullScreenCover(isPresented: Binding(
+            get: { showInterestPicker },
+            set: { presented in
+                if !presented { interest.isChoosing = false }
+            }
+        )) {
+            InterestView()
+                .environmentObject(session)
+                .environmentObject(interest)
+        }
         .fullScreenCover(isPresented: $session.showLogin) {
             LoginView()
                 .environmentObject(session)

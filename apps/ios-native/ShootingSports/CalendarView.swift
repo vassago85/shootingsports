@@ -10,6 +10,8 @@ struct CalendarFilters: Equatable {
 
 struct CalendarView: View {
     @EnvironmentObject private var navigation: AppNavigation
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var interest: InterestStore
     @State private var filters = CalendarFilters()
     @State private var events: [EventCard] = []
     @State private var disciplines: [Discipline] = []
@@ -86,11 +88,16 @@ struct CalendarView: View {
         .navigationBarHidden(true)
         .sheet(isPresented: $sheetOpen) { filterSheet }
         .task {
+            applyGuestInterest()
             await loadDisciplines()
             await load()
         }
         .onChange(of: filters) { _, _ in Task { await load() } }
         .onChange(of: navigation.calendarHandoff) { _, _ in Task { await load() } }
+        .onChange(of: interest.slug) { _, _ in
+            applyGuestInterest()
+            Task { await load() }
+        }
     }
 
     private var grouped: [(month: String, events: [EventCard])] {
@@ -117,9 +124,11 @@ struct CalendarView: View {
             Form {
                 Picker("Sport", selection: $filters.family) {
                     Text("All").tag("all")
-                    Text("Rifle").tag("rifle")
                     Text("Handgun").tag("handgun")
+                    Text("Bolt-action rifle").tag("bolt-action-rifle")
+                    Text("Rifle").tag("rifle")
                     Text("Shotgun").tag("shotgun")
+                    Text("Air rifle").tag("air-rifle")
                     Text("Airgun").tag("airgun")
                     Text("Multi").tag("multi")
                 }
@@ -128,7 +137,7 @@ struct CalendarView: View {
                     set: { filters.discipline = $0.isEmpty ? nil : $0 }
                 )) {
                     Text("Any discipline").tag("")
-                    ForEach(disciplines.filter { filters.family == "all" || $0.family == filters.family }) { discipline in
+                    ForEach(disciplines.filter { disciplineMatches($0) }) { discipline in
                         Text(discipline.displayName).tag(discipline.slug)
                     }
                 }
@@ -204,5 +213,20 @@ struct CalendarView: View {
 
     private func loadDisciplines() async {
         disciplines = (try? await ShootingSportsAPI.disciplines()) ?? []
+    }
+
+    private func applyGuestInterest() {
+        guard session.user == nil, let selected = interest.selected else { return }
+        if filters.family == "all" || Interest(rawValue: filters.family) != nil {
+            filters.family = selected.queryFamily
+        }
+    }
+
+    private func disciplineMatches(_ discipline: Discipline) -> Bool {
+        if filters.family == "all" { return true }
+        if let interest = Interest(rawValue: filters.family) {
+            return discipline.family == interest.disciplineFamily
+        }
+        return discipline.family == filters.family
     }
 }

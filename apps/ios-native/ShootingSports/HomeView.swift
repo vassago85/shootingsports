@@ -7,11 +7,23 @@ struct HomeView: View {
     @State private var error: String?
     @State private var homeProvince = HomeProvinceStore.load()
     @EnvironmentObject private var navigation: AppNavigation
+    @EnvironmentObject private var session: Session
+    @EnvironmentObject private var interest: InterestStore
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HeroBand(eyebrow: "National calendar", title: "Upcoming matches", imageName: "HeroHome")
+
+                if session.user == nil, let selected = interest.selected {
+                    HStack {
+                        FilterChip(title: selected.label, selected: true) {
+                            interest.askAgain()
+                        }
+                        Spacer()
+                    }
+                    .padding(.horizontal, 20)
+                }
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
@@ -58,7 +70,7 @@ struct HomeView: View {
         .screenBackground()
         .navigationBarHidden(true)
         .refreshable { await load() }
-        .task { await load() }
+        .task(id: "\(session.user?.id ?? 0)-\(interest.slug ?? "")") { await load() }
     }
 
     @ViewBuilder
@@ -91,6 +103,9 @@ struct HomeView: View {
         do {
             var query = EventQuery()
             query.province = homeProvince
+            if session.user == nil {
+                query.family = interest.selected?.queryFamily
+            }
             let response = try await ShootingSportsAPI.events(limit: 60, filters: query)
             events = response.data
             buckets = EventBucketing.bucket(response.data)

@@ -106,6 +106,17 @@ final class NativeAppTests: XCTestCase {
             "to": "2027-01-19",
         ])
 
+        XCTAssertEqual(Interest.handgun.queryFamily, "handgun")
+        XCTAssertEqual(Interest.boltActionRifle.queryFamily, "bolt-action-rifle")
+        XCTAssertEqual(Interest.shotgun.queryFamily, "shotgun")
+        XCTAssertEqual(Interest.airRifle.queryFamily, "air-rifle")
+        XCTAssertEqual(Interest.allCases.map(\.label), [
+            "Handgun",
+            "Bolt-action rifle",
+            "Shotgun",
+            "Air rifle",
+        ])
+
         let bounds = calendarDateBounds(.thisWeekend)
         XCTAssertTrue(bounds.weekend)
         XCTAssertNil(bounds.from)
