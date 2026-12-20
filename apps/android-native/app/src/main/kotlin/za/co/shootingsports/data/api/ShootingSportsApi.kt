@@ -11,6 +11,8 @@ import za.co.shootingsports.data.dto.EventsListMetaDto
 import za.co.shootingsports.data.dto.LoginRequest
 import za.co.shootingsports.data.dto.LoginResponse
 import za.co.shootingsports.data.dto.MapPayloadDto
+import za.co.shootingsports.data.dto.ManagedEventStatusRequest
+import za.co.shootingsports.data.dto.ManagedEventStatusResponse
 import za.co.shootingsports.data.dto.MeFeedResponseDto
 import za.co.shootingsports.data.dto.MeProfileDto
 import za.co.shootingsports.data.dto.MobileBootstrapDto
@@ -24,6 +26,7 @@ import za.co.shootingsports.data.dto.VenueDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -130,4 +133,13 @@ interface ShootingSportsApi {
 
     @retrofit2.http.HTTP(method = "DELETE", path = "api/v1/me/device-tokens", hasBody = true)
     suspend fun unregisterDeviceToken(@Body body: DeviceTokenRequest)
+
+    @GET("api/v1/me/events")
+    suspend fun listManagedEvents(): DataEnvelope<List<EventCardDto>>
+
+    @PATCH("api/v1/me/events/{eventId}/status")
+    suspend fun updateManagedEventStatus(
+        @Path("eventId") eventId: Int,
+        @Body body: ManagedEventStatusRequest
+    ): ManagedEventStatusResponse
 }

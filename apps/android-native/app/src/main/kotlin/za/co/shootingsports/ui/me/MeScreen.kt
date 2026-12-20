@@ -14,16 +14,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import za.co.shootingsports.data.dto.EventCardDto
 import za.co.shootingsports.data.dto.MeProfileDto
 import za.co.shootingsports.ui.components.CapabilityCard
 import za.co.shootingsports.ui.components.EmptyState
@@ -81,6 +87,7 @@ fun MeScreen(
             onOpenMatch = onOpenMatch,
             onOpenUrl = { openUrl(context, it) },
             onRemoveSaved = vm::removeSaved,
+            onChangeStatus = vm::updateManagedStatus,
             onLogout = vm::logout
         )
         else -> Spacer(Modifier.fillMaxSize())
@@ -119,8 +126,11 @@ private fun SignedIn(
     onOpenMatch: (slug: String) -> Unit,
     onOpenUrl: (String) -> Unit,
     onRemoveSaved: (Int) -> Unit,
+    onChangeStatus: (Int, String) -> Unit,
     onLogout: () -> Unit
 ) {
+    var statusEvent by remember { mutableStateOf<EventCardDto?>(null) }
+    var pendingCancel by remember { mutableStateOf<EventCardDto?>(null) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 32.dp)
@@ -139,6 +149,46 @@ private fun SignedIn(
                     "Couldn't refresh. Showing what we had.",
                     modifier = Modifier.padding(16.dp)
                 )
+            }
+        }
+
+        if (profile.capabilities.contains("club")) {
+            item {
+                SectionTitle(text = "Your matches", modifier = Modifier.padding(start = 16.dp, top = 20.dp))
+                Text(
+                    "Matches for the clubs you run. Change the status here. Dates, venues, and new matches stay on the desk.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)
+                )
+            }
+            if (state.managed.isEmpty()) {
+                item {
+                    EmptyState(
+                        icon = Icons.Outlined.Bookmark,
+                        message = "No upcoming matches for the clubs you manage."
+                    )
+                }
+            } else {
+                items(state.managed, key = { "managed-${it.id}" }) { event ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        MatchCard(event = event, onClick = { onOpenMatch(event.slug) })
+                        Text(
+                            managedStatusLabel(event.status),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        GhostButton(
+                            label = "Change status",
+                            onClick = { statusEvent = event }
+                        )
+                    }
+                }
             }
         }
 
@@ -220,4 +270,64 @@ private fun SignedIn(
             )
         }
     }
+
+    statusEvent?.let { event ->
+        AlertDialog(
+            onDismissRequest = { statusEvent = null },
+            title = { Text("Change status") },
+            text = {
+                Column {
+                    managedStatuses.forEach { (value, label) ->
+                        TextButton(
+                            onClick = {
+                                statusEvent = null
+                                if (value == "cancelled") {
+                                    pendingCancel = event
+                                } else {
+                                    onChangeStatus(event.id, value)
+                                }
+                            }
+                        ) { Text(label) }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { statusEvent = null }) { Text("Keep current status") }
+            }
+        )
+    }
+
+    pendingCancel?.let { event ->
+        AlertDialog(
+            onDismissRequest = { pendingCancel = null },
+            title = { Text("Cancel this match?") },
+            text = { Text(event.title) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingCancel = null
+                        onChangeStatus(event.id, "cancelled")
+                    }
+                ) { Text("Cancel match") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingCancel = null }) { Text("Keep match") }
+            }
+        )
+    }
+}
+
+private val managedStatuses = listOf(
+    "planned" to "Planned",
+    "confirmed" to "Confirmed",
+    "entries_open" to "Entries open",
+    "full" to "Full",
+    "postponed" to "Postponed",
+    "cancelled" to "Cancelled"
+)
+
+private fun managedStatusLabel(status: String?): String {
+    return managedStatuses.firstOrNull { it.first == status }?.second
+        ?: status?.replace('_', ' ')?.replaceFirstChar { it.uppercase() }
+        ?: "Status"
 }

@@ -60,6 +60,14 @@ final class NativeAppTests: XCTestCase {
         XCTAssertEqual(envelope.meta?.count, 1)
     }
 
+    func testManagedMatchStatusLabels() {
+        XCTAssertEqual(ManagedMatchStatus.label(for: "entries_open"), "Entries open")
+        XCTAssertEqual(ManagedMatchStatus.label(for: "cancelled"), "Cancelled")
+        XCTAssertEqual(ManagedMatchStatus.allCases.map(\.rawValue), [
+            "planned", "confirmed", "entries_open", "full", "postponed", "cancelled",
+        ])
+    }
+
     func testHomeBucketingSeparatesWeekendAndNextThirtyDays() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = EventBucketing.johannesburg

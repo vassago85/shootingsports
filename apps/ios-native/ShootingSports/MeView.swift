@@ -5,9 +5,12 @@ struct MeView: View {
     @State private var profile: MeProfile?
     @State private var cards: [CapabilityCard] = []
     @State private var saved: [EventCard] = []
+    @State private var managed: [EventCard] = []
     @State private var loading = false
     @State private var error: String?
     @State private var browserURL: URL?
+    @State private var statusEvent: EventCard?
+    @State private var pendingCancel: EventCard?
 
     var body: some View {
         Group {
@@ -28,6 +31,28 @@ struct MeView: View {
                         if let error {
                             ErrorRow(message: "Couldn't load your home. Try again.")
                             Text(error).font(Brand.body(13)).foregroundStyle(Brand.muted)
+                        }
+                        if cards.contains(where: { $0.kind == "club" }) {
+                            Text("YOUR MATCHES").font(Brand.display(20)).foregroundStyle(Brand.ink)
+                            Text("Matches for the clubs you run. Change the status here. Dates, venues, and new matches stay on the desk.")
+                                .font(Brand.body(14))
+                                .foregroundStyle(Brand.muted)
+                            if managed.isEmpty {
+                                EmptyState(message: "No upcoming matches for the clubs you manage.")
+                            } else {
+                                ForEach(managed) { event in
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        NavigationLink(value: AppRoute.match(event.slug)) { MatchRow(event: event) }
+                                            .buttonStyle(.plain)
+                                        Text(ManagedMatchStatus.label(for: event.status))
+                                            .font(Brand.mono(12, semibold: true))
+                                            .foregroundStyle(Brand.muted)
+                                        GhostButton(title: "Change status") {
+                                            statusEvent = event
+                                        }
+                                    }
+                                }
+                            }
                         }
                         if !cards.isEmpty {
                             Text("MANAGE").font(Brand.display(20)).foregroundStyle(Brand.ink)
@@ -87,6 +112,34 @@ struct MeView: View {
         .sheet(item: Binding(get: { browserURL.map(IdentifiedURL.init) }, set: { browserURL = $0?.url })) { item in
             SafariView(url: item.url)
         }
+        .confirmationDialog("Change status", isPresented: Binding(
+            get: { statusEvent != nil },
+            set: { if !$0 { statusEvent = nil } }
+        ), titleVisibility: .visible) {
+            ForEach(ManagedMatchStatus.allCases) { status in
+                Button(status.label) {
+                    guard let event = statusEvent else { return }
+                    statusEvent = nil
+                    if status == .cancelled {
+                        pendingCancel = event
+                    } else {
+                        Task { await setStatus(event, status) }
+                    }
+                }
+            }
+            Button("Keep current status", role: .cancel) { statusEvent = nil }
+        }
+        .confirmationDialog("Cancel this match?", isPresented: Binding(
+            get: { pendingCancel != nil },
+            set: { if !$0 { pendingCancel = nil } }
+        ), titleVisibility: .visible) {
+            Button("Cancel match", role: .destructive) {
+                guard let event = pendingCancel else { return }
+                pendingCancel = nil
+                Task { await setStatus(event, .cancelled) }
+            }
+            Button("Keep match", role: .cancel) { pendingCancel = nil }
+        }
     }
 
     private var planLabel: String? {
@@ -107,10 +160,41 @@ struct MeView: View {
             profile = try await me
             cards = try await capabilities
             saved = try await savedEvents
+            if cards.contains(where: { $0.kind == "club" }) {
+                managed = (try? await ShootingSportsAPI.managedEvents()) ?? []
+            } else {
+                managed = []
+            }
         } catch {
             self.error = error.localizedDescription
         }
         loading = false
+    }
+
+    private func setStatus(_ event: EventCard, _ status: ManagedMatchStatus) async {
+        do {
+            let updated = try await ShootingSportsAPI.updateManagedEventStatus(eventId: event.id, status: status.rawValue)
+            managed = managed.map { current in
+                guard current.id == event.id else { return current }
+                return EventCard(
+                    id: current.id,
+                    slug: current.slug,
+                    title: current.title,
+                    startsAt: current.startsAt,
+                    endsAt: current.endsAt,
+                    locationLabel: current.locationLabel,
+                    url: current.url,
+                    noviceFriendly: current.noviceFriendly,
+                    venue: current.venue,
+                    host: current.host,
+                    disciplines: current.disciplines,
+                    bannerUrl: current.bannerUrl,
+                    status: updated.status
+                )
+            }
+        } catch {
+            self.error = error.localizedDescription
+        }
     }
 
     private func removeSaved(_ id: Int) async {

@@ -75,6 +75,10 @@ final class APIClient {
         let _: EmptyResponse = try await send(path: path, method: "DELETE", query: [:], body: Optional<Data>.none, allowEmpty: true)
     }
 
+    func patch<T: Decodable, B: Encodable>(_ path: String, body: B) async throws -> T {
+        try await send(path: path, method: "PATCH", query: [:], body: body)
+    }
+
     private func send<T: Decodable, B: Encodable>(
         path: String,
         method: String,
@@ -256,6 +260,60 @@ enum ShootingSportsAPI {
 
     static func unsave(eventId: Int) async throws {
         try await APIClient.shared.delete("/api/v1/me/saved-events/\(eventId)")
+    }
+
+    static func managedEvents() async throws -> [EventCard] {
+        let envelope: DataEnvelope<[EventCard]> = try await APIClient.shared.get("/api/v1/me/events")
+        return envelope.data
+    }
+
+    static func updateManagedEventStatus(eventId: Int, status: String) async throws -> ManagedEventStatus {
+        try await APIClient.shared.patch("/api/v1/me/events/\(eventId)/status", body: ManagedEventStatusBody(status: status))
+    }
+}
+
+struct ManagedEventStatusBody: Encodable {
+    let status: String
+}
+
+struct ManagedEventStatus: Decodable {
+    let eventId: Int
+    let status: String
+    let statusLabel: String
+
+    enum CodingKeys: String, CodingKey {
+        case status
+        case eventId = "event_id"
+        case statusLabel = "status_label"
+    }
+}
+
+enum ManagedMatchStatus: String, CaseIterable, Identifiable {
+    case planned
+    case confirmed
+    case entriesOpen = "entries_open"
+    case full
+    case postponed
+    case cancelled
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .planned: return "Planned"
+        case .confirmed: return "Confirmed"
+        case .entriesOpen: return "Entries open"
+        case .full: return "Full"
+        case .postponed: return "Postponed"
+        case .cancelled: return "Cancelled"
+        }
+    }
+
+    static func label(for raw: String?) -> String {
+        guard let raw, let status = ManagedMatchStatus(rawValue: raw) else {
+            return raw?.replacingOccurrences(of: "_", with: " ").capitalized ?? "Status"
+        }
+        return status.label
     }
 }
 

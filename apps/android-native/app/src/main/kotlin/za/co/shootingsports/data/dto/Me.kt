@@ -91,6 +91,16 @@ data class CapabilityActionDto(val label: String, val url: String)
 @Serializable
 data class SaveEventRequest(@SerialName("event_id") val eventId: Int)
 
+@Serializable
+data class ManagedEventStatusRequest(val status: String)
+
+@Serializable
+data class ManagedEventStatusResponse(
+    @SerialName("event_id") val eventId: Int,
+    val status: String,
+    @SerialName("status_label") val statusLabel: String
+)
+
 /** Personalised feed (GET /api/v1/me/feed). */
 @Serializable
 data class MeFeedResponseDto(

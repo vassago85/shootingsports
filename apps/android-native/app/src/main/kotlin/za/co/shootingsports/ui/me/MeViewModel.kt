@@ -30,6 +30,7 @@ data class MeUiState(
     val profile: MeProfileDto? = null,
     val capabilities: List<CapabilityCardDto> = emptyList(),
     val saved: List<EventCardDto> = emptyList(),
+    val managed: List<EventCardDto> = emptyList(),
     val error: String? = null
 )
 
@@ -58,6 +59,11 @@ class MeViewModel(
                 val profile = me.profile()
                 val capabilities = if (profile.hasDeskAccess) me.capabilities() else emptyList()
                 val saved = me.savedEvents()
+                val managed = if (profile.capabilities.contains("club")) {
+                    runCatching { me.managedEvents() }.getOrDefault(emptyList())
+                } else {
+                    emptyList()
+                }
                 _state.update {
                     it.copy(
                         loading = false,
@@ -65,6 +71,7 @@ class MeViewModel(
                         profile = profile,
                         capabilities = capabilities,
                         saved = saved,
+                        managed = managed,
                         error = null
                     )
                 }
@@ -81,6 +88,24 @@ class MeViewModel(
         }
     }
 
+    fun updateManagedStatus(eventId: Int, status: String) {
+        viewModelScope.launch {
+            try {
+                val updated = me.updateManagedEventStatus(eventId, status)
+                _state.update { current ->
+                    current.copy(
+                        managed = current.managed.map { event ->
+                            if (event.id == eventId) event.copy(status = updated.status) else event
+                        },
+                        error = null
+                    )
+                }
+            } catch (e: ApiException) {
+                _state.update { it.copy(error = e.message) }
+            }
+        }
+    }
+
     fun logout() {
         viewModelScope.launch {
             auth.logout()
@@ -94,6 +119,7 @@ class MeViewModel(
                 profile = null,
                 capabilities = emptyList(),
                 saved = emptyList(),
+                managed = emptyList(),
                 error = null
             )
         }

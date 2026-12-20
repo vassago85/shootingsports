@@ -4,6 +4,8 @@ import za.co.shootingsports.data.api.ShootingSportsApi
 import za.co.shootingsports.data.dto.CapabilityCardDto
 import za.co.shootingsports.data.dto.DeviceTokenRequest
 import za.co.shootingsports.data.dto.EventCardDto
+import za.co.shootingsports.data.dto.ManagedEventStatusRequest
+import za.co.shootingsports.data.dto.ManagedEventStatusResponse
 import za.co.shootingsports.data.dto.MeFeedResponseDto
 import za.co.shootingsports.data.dto.MeProfileDto
 import za.co.shootingsports.data.dto.SaveEventRequest
@@ -31,6 +33,14 @@ class MeRepository(private val api: ShootingSportsApi) {
 
     suspend fun unsaveEvent(eventId: Int): Unit =
         runApi("/me/saved-events/$eventId") { api.unsaveEvent(eventId) }
+
+    suspend fun managedEvents(): List<EventCardDto> =
+        runApi("/me/events") { api.listManagedEvents().data }
+
+    suspend fun updateManagedEventStatus(eventId: Int, status: String): ManagedEventStatusResponse =
+        runApi("/me/events/$eventId/status") {
+            api.updateManagedEventStatus(eventId, ManagedEventStatusRequest(status))
+        }
 
     suspend fun registerDeviceToken(token: String): Unit =
         runApi("/me/device-tokens") {

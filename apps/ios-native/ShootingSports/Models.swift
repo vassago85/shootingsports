@@ -127,9 +127,10 @@ struct EventCard: Decodable, Identifiable, Hashable {
     let host: EventHost?
     let disciplines: [EventDiscipline]
     let bannerUrl: String?
+    let status: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, slug, title, url, venue, host, disciplines
+        case id, slug, title, url, venue, host, disciplines, status
         case startsAt = "starts_at"
         case endsAt = "ends_at"
         case locationLabel = "location_label"
@@ -149,7 +150,8 @@ struct EventCard: Decodable, Identifiable, Hashable {
         venue: VenueSummary? = nil,
         host: EventHost? = nil,
         disciplines: [EventDiscipline] = [],
-        bannerUrl: String? = nil
+        bannerUrl: String? = nil,
+        status: String? = nil
     ) {
         self.id = id
         self.slug = slug
@@ -163,6 +165,7 @@ struct EventCard: Decodable, Identifiable, Hashable {
         self.host = host
         self.disciplines = disciplines
         self.bannerUrl = bannerUrl
+        self.status = status
     }
 
     init(from decoder: Decoder) throws {
@@ -179,6 +182,7 @@ struct EventCard: Decodable, Identifiable, Hashable {
         host = try container.decodeIfPresent(EventHost.self, forKey: .host)
         disciplines = try container.decodeIfPresent([EventDiscipline].self, forKey: .disciplines) ?? []
         bannerUrl = try container.decodeIfPresent(String.self, forKey: .bannerUrl)
+        status = try container.decodeIfPresent(String.self, forKey: .status)
     }
 
     var photoURL: String? {
