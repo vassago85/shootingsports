@@ -33,7 +33,7 @@ struct RootView: View {
     @StateObject private var navigation = AppNavigation()
 
     private var showInterestPicker: Bool {
-        session.user == nil && (interest.slug == nil || interest.isChoosing)
+        session.user == nil && !session.showLogin && (interest.slug == nil || interest.isChoosing)
     }
 
     var body: some View {
