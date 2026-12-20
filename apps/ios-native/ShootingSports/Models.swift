@@ -48,10 +48,12 @@ struct HostOrganisation: Decodable, Hashable {
     let slug: String
     let name: String
     let shortName: String?
+    let logoUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case slug, name
         case shortName = "short_name"
+        case logoUrl = "logo_url"
     }
 }
 
@@ -65,10 +67,12 @@ struct EventDiscipline: Decodable, Hashable {
     let name: String
     let displayName: String?
     let family: String?
+    let photoUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case slug, name, family
         case displayName = "display_name"
+        case photoUrl = "photo_url"
     }
 }
 
@@ -84,6 +88,7 @@ struct EventCard: Decodable, Identifiable, Hashable {
     let venue: VenueSummary?
     let host: EventHost?
     let disciplines: [EventDiscipline]
+    let bannerUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case id, slug, title, url, venue, host, disciplines
@@ -91,6 +96,7 @@ struct EventCard: Decodable, Identifiable, Hashable {
         case endsAt = "ends_at"
         case locationLabel = "location_label"
         case noviceFriendly = "novice_friendly"
+        case bannerUrl = "banner_url"
     }
 
     init(
@@ -104,7 +110,8 @@ struct EventCard: Decodable, Identifiable, Hashable {
         noviceFriendly: Bool? = nil,
         venue: VenueSummary? = nil,
         host: EventHost? = nil,
-        disciplines: [EventDiscipline] = []
+        disciplines: [EventDiscipline] = [],
+        bannerUrl: String? = nil
     ) {
         self.id = id
         self.slug = slug
@@ -117,6 +124,7 @@ struct EventCard: Decodable, Identifiable, Hashable {
         self.venue = venue
         self.host = host
         self.disciplines = disciplines
+        self.bannerUrl = bannerUrl
     }
 
     init(from decoder: Decoder) throws {
@@ -132,6 +140,12 @@ struct EventCard: Decodable, Identifiable, Hashable {
         venue = try container.decodeIfPresent(VenueSummary.self, forKey: .venue)
         host = try container.decodeIfPresent(EventHost.self, forKey: .host)
         disciplines = try container.decodeIfPresent([EventDiscipline].self, forKey: .disciplines) ?? []
+        bannerUrl = try container.decodeIfPresent(String.self, forKey: .bannerUrl)
+    }
+
+    var photoURL: String? {
+        if let bannerUrl, !bannerUrl.isEmpty { return bannerUrl }
+        return disciplines.first?.photoUrl
     }
 
     var disciplineLabel: String {
@@ -156,6 +170,7 @@ struct EventDetail: Decodable {
     let venue: VenueSummary?
     let host: EventHost?
     let disciplines: [EventDiscipline]
+    let bannerUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case id, slug, title, url, description, venue, host, disciplines
@@ -163,6 +178,12 @@ struct EventDetail: Decodable {
         case endsAt = "ends_at"
         case locationLabel = "location_label"
         case entryUrl = "entry_url"
+        case bannerUrl = "banner_url"
+    }
+
+    var photoURL: String? {
+        if let bannerUrl, !bannerUrl.isEmpty { return bannerUrl }
+        return disciplines.first?.photoUrl
     }
 }
 
@@ -203,11 +224,13 @@ struct Organisation: Decodable, Identifiable, Hashable {
     let group: String?
     let visitorsWelcome: Bool?
     let disciplines: [NamedRef]
+    let logoUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case id, slug, name, town, province, group, disciplines
         case provinceSlug = "province_slug"
         case visitorsWelcome = "visitors_welcome"
+        case logoUrl = "logo_url"
     }
 
     init(from decoder: Decoder) throws {
@@ -221,6 +244,7 @@ struct Organisation: Decodable, Identifiable, Hashable {
         group = try container.decodeIfPresent(String.self, forKey: .group)
         visitorsWelcome = try container.decodeIfPresent(Bool.self, forKey: .visitorsWelcome)
         disciplines = try container.decodeIfPresent([NamedRef].self, forKey: .disciplines) ?? []
+        logoUrl = try container.decodeIfPresent(String.self, forKey: .logoUrl)
     }
 }
 
@@ -238,6 +262,7 @@ struct OrganisationDetail: Decodable {
     let instagramUrl: String?
     let url: String
     let disciplines: [NamedRef]
+    let logoUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case slug, name, town, province, description, phone, email, url, disciplines
@@ -245,6 +270,7 @@ struct OrganisationDetail: Decodable {
         case websiteUrl = "website_url"
         case facebookUrl = "facebook_url"
         case instagramUrl = "instagram_url"
+        case logoUrl = "logo_url"
     }
 
     init(from decoder: Decoder) throws {
@@ -262,6 +288,7 @@ struct OrganisationDetail: Decodable {
         instagramUrl = try container.decodeIfPresent(String.self, forKey: .instagramUrl)
         url = try container.decodeIfPresent(String.self, forKey: .url) ?? ""
         disciplines = try container.decodeIfPresent([NamedRef].self, forKey: .disciplines) ?? []
+        logoUrl = try container.decodeIfPresent(String.self, forKey: .logoUrl)
     }
 }
 
@@ -276,11 +303,13 @@ struct Venue: Decodable, Identifiable, Hashable {
     let upcomingCount: Int
     let lat: Double?
     let lng: Double?
+    let logoUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case id, slug, name, town, province, summary, lat, lng
         case provinceSlug = "province_slug"
         case upcomingCount = "upcoming_count"
+        case logoUrl = "logo_url"
     }
 
     init(from decoder: Decoder) throws {
@@ -295,6 +324,7 @@ struct Venue: Decodable, Identifiable, Hashable {
         upcomingCount = try container.decodeIfPresent(Int.self, forKey: .upcomingCount) ?? 0
         lat = try container.decodeIfPresent(Double.self, forKey: .lat)
         lng = try container.decodeIfPresent(Double.self, forKey: .lng)
+        logoUrl = try container.decodeIfPresent(String.self, forKey: .logoUrl)
     }
 }
 
@@ -311,11 +341,13 @@ struct VenueDetail: Decodable {
     let lng: Double?
     let upcomingCount: Int?
     let upcomingEvents: [EventCard]
+    let logoUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case slug, name, town, province, address, summary, description, url, lat, lng
         case upcomingCount = "upcoming_count"
         case upcomingEvents = "upcoming_events"
+        case logoUrl = "logo_url"
     }
 
     init(from decoder: Decoder) throws {
@@ -332,6 +364,7 @@ struct VenueDetail: Decodable {
         lng = try container.decodeIfPresent(Double.self, forKey: .lng)
         upcomingCount = try container.decodeIfPresent(Int.self, forKey: .upcomingCount)
         upcomingEvents = try container.decodeIfPresent([EventCard].self, forKey: .upcomingEvents) ?? []
+        logoUrl = try container.decodeIfPresent(String.self, forKey: .logoUrl)
     }
 }
 
@@ -344,10 +377,12 @@ struct Provider: Decodable, Identifiable, Hashable {
     let town: String?
     let province: String?
     let tagline: String?
+    let logoUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case id, slug, name, category, town, province, tagline
         case categoryLabel = "category_label"
+        case logoUrl = "logo_url"
     }
 }
 
@@ -365,11 +400,13 @@ struct ProviderDetail: Decodable {
     let url: String
     let lat: Double?
     let lng: Double?
+    let logoUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case slug, name, town, province, tagline, description, phone, email, url, lat, lng
         case categoryLabel = "category_label"
         case websiteUrl = "website_url"
+        case logoUrl = "logo_url"
     }
 }
 

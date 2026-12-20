@@ -19,7 +19,7 @@ struct CalendarView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HeroBand(eyebrow: "National calendar", title: "Calendar")
+            HeroBand(eyebrow: "National calendar", title: "Calendar", imageName: "HeroSports")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
                     FilterChip(title: filterChipTitle, selected: hasActiveFilters) {

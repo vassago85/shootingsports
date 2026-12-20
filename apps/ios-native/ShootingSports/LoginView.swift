@@ -20,7 +20,8 @@ struct LoginView: View {
                     HeroBand(
                         eyebrow: "Welcome",
                         title: "Sign in",
-                        subtitle: "Signed-in shooters save matches, follow sports, and manage their clubs or business."
+                        subtitle: "Signed-in shooters save matches, follow sports, and manage their clubs or business.",
+                        imageName: "HeroHome"
                     )
 
                     if let error {

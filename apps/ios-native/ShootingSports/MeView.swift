@@ -13,7 +13,7 @@ struct MeView: View {
         Group {
             if !session.isSignedIn {
                 VStack(spacing: 16) {
-                    HeroBand(eyebrow: "My home", title: "Me")
+                    HeroBand(eyebrow: "My home", title: "Me", imageName: "HeroHome")
                     EmptyState(message: "Sign in to see your home, save matches, and manage your clubs or business.")
                     PrimaryButton(title: "Sign in") { session.showLogin = true }
                         .padding(.horizontal, 20)
@@ -24,7 +24,7 @@ struct MeView: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        HeroBand(eyebrow: "My home", title: profile?.name ?? session.user?.name ?? "Me", subtitle: planLabel)
+                        HeroBand(eyebrow: "My home", title: profile?.name ?? session.user?.name ?? "Me", subtitle: planLabel, imageName: "HeroHome")
                         if let error {
                             ErrorRow(message: "Couldn't load your home. Try again.")
                             Text(error).font(Brand.body(13)).foregroundStyle(Brand.muted)

@@ -4,6 +4,8 @@ struct HeroBand: View {
     let eyebrow: String
     let title: String
     var subtitle: String? = nil
+    var imageName: String? = nil
+    var imageURL: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -24,7 +26,60 @@ struct HeroBand: View {
         .padding(.horizontal, 20)
         .padding(.top, 12)
         .padding(.bottom, 18)
-        .background(Brand.forest)
+        .background {
+            ZStack {
+                Brand.forest
+                if let imageURL {
+                    RemoteImage(url: imageURL)
+                        .opacity(0.45)
+                } else if let imageName {
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFill()
+                        .opacity(0.28)
+                }
+            }
+        }
+        .clipped()
+    }
+}
+
+struct RemoteImage: View {
+    let url: String?
+
+    var body: some View {
+        if let url, let parsed = URL(string: url) {
+            AsyncImage(url: parsed) { phase in
+                switch phase {
+                case .success(let image):
+                    image.resizable().scaledToFill()
+                case .failure, .empty:
+                    Color.clear
+                @unknown default:
+                    Color.clear
+                }
+            }
+        }
+    }
+}
+
+struct LogoThumb: View {
+    let url: String?
+    let name: String
+
+    var body: some View {
+        ZStack {
+            Brand.tint
+            if let url, !url.isEmpty {
+                RemoteImage(url: url)
+            } else {
+                Text(String(name.prefix(2)).uppercased())
+                    .font(Brand.display(16))
+                    .foregroundStyle(Brand.link)
+            }
+        }
+        .frame(width: 48, height: 48)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
 
@@ -114,6 +169,11 @@ struct MatchRow: View {
                     .foregroundStyle(Brand.muted)
             }
             Spacer(minLength: 0)
+            if let photo = event.photoURL {
+                RemoteImage(url: photo)
+                    .frame(width: 56, height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
         }
         .padding(12)
         .background(Brand.card)

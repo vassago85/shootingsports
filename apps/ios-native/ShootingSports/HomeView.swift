@@ -11,7 +11,7 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HeroBand(eyebrow: "National calendar", title: "Upcoming matches")
+                HeroBand(eyebrow: "National calendar", title: "Upcoming matches", imageName: "HeroHome")
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {

@@ -17,7 +17,8 @@ struct MatchDetailView: View {
                     HeroBand(
                         eyebrow: detail.disciplines.first?.displayName ?? "Match",
                         title: detail.title,
-                        subtitle: detail.locationLabel
+                        subtitle: detail.locationLabel,
+                        imageURL: detail.photoURL
                     )
                     detailLine("Date", formattedDate(detail.startsAt))
                     detailLine("Range", detail.venue?.name ?? detail.locationLabel)
@@ -161,7 +162,9 @@ struct ClubDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let title {
-                    HeroBand(eyebrow: "Club", title: title)
+                    HeroBand(eyebrow: "Club", title: title, imageName: "HeroClubs")
+                    LogoThumb(url: detail?.logoUrl, name: title)
+                        .padding(.horizontal, 20)
                     ForEach(lines, id: \.self) { line in
                         Text(line).font(Brand.body(15)).padding(.horizontal, 20)
                     }
@@ -198,7 +201,7 @@ struct RangeDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let detail {
-                    HeroBand(eyebrow: "Range", title: detail.name, subtitle: [detail.town, detail.province].compactMap { $0 }.joined(separator: " · "))
+                    HeroBand(eyebrow: "Range", title: detail.name, subtitle: [detail.town, detail.province].compactMap { $0 }.joined(separator: " · "), imageName: "HeroRanges", imageURL: detail.logoUrl)
                     if let summary = detail.description ?? detail.summary {
                         Text(summary).font(Brand.body(15)).padding(.horizontal, 20)
                     }
@@ -247,7 +250,7 @@ struct SupplierDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let detail {
-                    HeroBand(eyebrow: detail.categoryLabel ?? "Supplier", title: detail.name, subtitle: [detail.town, detail.province].compactMap { $0 }.joined(separator: " · "))
+                    HeroBand(eyebrow: detail.categoryLabel ?? "Supplier", title: detail.name, subtitle: [detail.town, detail.province].compactMap { $0 }.joined(separator: " · "), imageName: "HeroIndustry", imageURL: detail.logoUrl)
                     if let description = detail.description ?? detail.tagline {
                         Text(description).font(Brand.body(15)).padding(.horizontal, 20)
                     }

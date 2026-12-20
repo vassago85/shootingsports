@@ -56,6 +56,7 @@ final class NativeAppTests: XCTestCase {
         XCTAssertEqual(envelope.data[0].slug, "club-match")
         XCTAssertEqual(envelope.data[0].hostLabel, "FBSSC")
         XCTAssertEqual(envelope.data[0].disciplineLabel, "Trap")
+        XCTAssertEqual(envelope.data[0].photoURL, "https://example.test/trap.jpg")
         XCTAssertEqual(envelope.meta?.count, 1)
     }
 

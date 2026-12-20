@@ -30,7 +30,7 @@ struct FindView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HeroBand(eyebrow: "Discover", title: "Find")
+            HeroBand(eyebrow: "Discover", title: "Find", imageName: "HeroSearch")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
                     ForEach(FindMode.allCases) { item in
@@ -120,21 +120,21 @@ struct FindView: View {
                 case .clubs:
                     ForEach(clubs) { club in
                         NavigationLink(value: AppRoute.club(club.slug)) {
-                            placeRow(club.name, [club.town, club.province].compactMap { $0 }.joined(separator: " · "))
+                            placeRow(club.name, [club.town, club.province].compactMap { $0 }.joined(separator: " · "), logo: club.logoUrl)
                         }
                         .buttonStyle(.plain)
                     }
                 case .ranges:
                     ForEach(ranges) { range in
                         NavigationLink(value: AppRoute.range(range.slug)) {
-                            placeRow(range.name, [range.town, range.province].compactMap { $0 }.joined(separator: " · "))
+                            placeRow(range.name, [range.town, range.province].compactMap { $0 }.joined(separator: " · "), logo: range.logoUrl)
                         }
                         .buttonStyle(.plain)
                     }
                 case .shops:
                     ForEach(shops) { shop in
                         NavigationLink(value: AppRoute.supplier(shop.slug)) {
-                            placeRow(shop.name, [shop.categoryLabel, shop.town, shop.province].compactMap { $0 }.joined(separator: " · "))
+                            placeRow(shop.name, [shop.categoryLabel, shop.town, shop.province].compactMap { $0 }.joined(separator: " · "), logo: shop.logoUrl)
                         }
                         .buttonStyle(.plain)
                     }
@@ -156,12 +156,16 @@ struct FindView: View {
         }
     }
 
-    private func placeRow(_ title: String, _ subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(Brand.body(16, weight: .semibold)).foregroundStyle(Brand.ink)
-            if !subtitle.isEmpty {
-                Text(subtitle).font(Brand.body(14)).foregroundStyle(Brand.muted)
+    private func placeRow(_ title: String, _ subtitle: String, logo: String?) -> some View {
+        HStack(spacing: 12) {
+            LogoThumb(url: logo, name: title)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(Brand.body(16, weight: .semibold)).foregroundStyle(Brand.ink)
+                if !subtitle.isEmpty {
+                    Text(subtitle).font(Brand.body(14)).foregroundStyle(Brand.muted)
+                }
             }
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
