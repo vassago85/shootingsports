@@ -36,6 +36,25 @@ enum Brand {
     static func mono(_ size: CGFloat, semibold: Bool = false) -> Font {
         .custom(semibold ? "IBMPlexMono-SemiBold" : "IBMPlexMono-Regular", size: size)
     }
+
+    /// One accent colour per discipline family so pins, chips and row
+    /// badges carry the sport at a glance (Muuvlink pattern). The
+    /// strings match `DisciplineFamily` on the backend
+    /// (handgun/rifle/shotgun/airgun/multi).
+    static func sport(_ family: String?) -> Color {
+        switch family?.lowercased() {
+        case "handgun": return Color(red: 217 / 255, green: 119 / 255, blue: 6 / 255)
+        case "rifle": return Color(red: 37 / 255, green: 99 / 255, blue: 235 / 255)
+        case "shotgun": return Color(red: 185 / 255, green: 28 / 255, blue: 28 / 255)
+        case "airgun": return Color(red: 13 / 255, green: 148 / 255, blue: 136 / 255)
+        case "multi": return Color(red: 124 / 255, green: 58 / 255, blue: 237 / 255)
+        default: return Brand.forest
+        }
+    }
+
+    static func sportTint(_ family: String?) -> Color {
+        sport(family).opacity(0.14)
+    }
 }
 
 struct ScreenBackground: ViewModifier {

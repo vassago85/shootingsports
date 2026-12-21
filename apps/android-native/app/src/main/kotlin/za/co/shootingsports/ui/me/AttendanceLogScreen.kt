@@ -44,8 +44,10 @@ import za.co.shootingsports.ui.components.ErrorRow
 import za.co.shootingsports.ui.components.LoadingIndicator
 import za.co.shootingsports.ui.components.SectionTitle
 import za.co.shootingsports.ui.theme.ChipBorder
+import za.co.shootingsports.ui.theme.Forest
 import za.co.shootingsports.ui.theme.Lime
 import za.co.shootingsports.ui.theme.Link
+import za.co.shootingsports.ui.theme.OnForest
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -111,10 +113,9 @@ fun AttendanceLogScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     item {
-                        SectionTitle(
-                            text = "Attendance log",
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
+                        HeroStats(entries = entries, totalCount = response?.meta?.count ?: entries.size)
+                    }
+                    item {
                         Text(
                             "Every match you've attended. Taps open the match page when it's still on the site. Exports and the SAPS activity record stay on the website.",
                             style = MaterialTheme.typography.bodyMedium,
@@ -276,6 +277,65 @@ private fun ConfirmedPill() {
             text = "CONFIRMED",
             style = MaterialTheme.typography.labelSmall,
             color = Link
+        )
+    }
+}
+
+/**
+ * Strava-style hero at the top of the Me → Attendance log: a huge
+ * total count with three small cells underneath for Confirmed matches,
+ * unique ranges and unique disciplines. Values are derived locally from
+ * the entries list the backend already returned so we don't need a new
+ * endpoint.
+ */
+@Composable
+private fun HeroStats(entries: List<AttendedEventDto>, totalCount: Int) {
+    val confirmed = entries.count { it.directorConfirmed }
+    val ranges = entries.mapNotNull { it.venueName?.takeIf { v -> v.isNotBlank() } }.toSet().size
+    val disciplines = entries.mapNotNull { it.disciplineName?.takeIf { d -> d.isNotBlank() } }.toSet().size
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .background(Forest, RoundedCornerShape(16.dp))
+            .padding(horizontal = 18.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.Start
+    ) {
+        Text(
+            "MATCHES ATTENDED",
+            style = MaterialTheme.typography.labelMedium,
+            color = Lime
+        )
+        Text(
+            totalCount.toString(),
+            style = MaterialTheme.typography.displayLarge,
+            color = OnForest
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            HeroStatCell(label = "Confirmed", value = confirmed.toString())
+            HeroStatCell(label = "Ranges", value = ranges.toString())
+            HeroStatCell(label = "Disciplines", value = disciplines.toString())
+        }
+    }
+}
+
+@Composable
+private fun HeroStatCell(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.Start) {
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineSmall,
+            color = OnForest
+        )
+        Text(
+            label.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = OnForest.copy(alpha = 0.75f)
         )
     }
 }

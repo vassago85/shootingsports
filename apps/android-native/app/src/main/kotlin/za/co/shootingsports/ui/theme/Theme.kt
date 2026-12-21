@@ -3,7 +3,9 @@ package za.co.shootingsports.ui.theme
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -87,6 +89,7 @@ private val DarkColours = darkColorScheme(
     scrim = ForestNightDeep
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ShootingSportsTheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),
@@ -97,10 +100,16 @@ fun ShootingSportsTheme(
         statusBar = Forest, // HeroBand is always forest in both modes
         navigationBar = if (useDarkTheme) InkNightBg else Page
     )
-    MaterialTheme(
+    // Material 3 Expressive theme: enables the Expressive motion scheme
+    // (springy, ever-so-slightly over-shooting transitions) and
+    // Expressive component shapes across the whole app with a single
+    // opt-in — the 2026 M3 refresh the Material team ships as the
+    // modern Android default.
+    MaterialExpressiveTheme(
         colorScheme = colours,
         typography = ShootingSportsTypography,
         shapes = ShootingSportsShapes,
+        motionScheme = MotionScheme.expressive(),
         content = content
     )
 }

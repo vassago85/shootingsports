@@ -29,6 +29,9 @@ struct AttendanceLogView: View {
                 }
 
                 if let payload {
+                    if !payload.data.isEmpty {
+                        heroStats(for: payload)
+                    }
                     if !payload.meta.years.isEmpty {
                         yearChipStrip(payload.meta.years)
                     }
@@ -49,6 +52,55 @@ struct AttendanceLogView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await load(year: nil) }
         .refreshable { await load(year: selectedYear) }
+    }
+
+    /// Post-activity hero: Strava / Nike Run Club pattern. One big
+    /// number tells the shooter what they achieved this year, with a
+    /// small stat grid for the supporting data (confirmed, distinct
+    /// ranges, disciplines).
+    @ViewBuilder
+    private func heroStats(for payload: MeLogResponse) -> some View {
+        let entries = payload.data
+        let total = entries.count
+        let confirmed = entries.filter { $0.directorConfirmed }.count
+        let venues = Set(entries.compactMap { $0.venueName?.lowercased() }.filter { !$0.isEmpty }).count
+        let disciplines = Set(entries.compactMap { $0.disciplineName?.lowercased() }.filter { !$0.isEmpty }).count
+
+        VStack(alignment: .leading, spacing: 10) {
+            Text("MATCHES SHOT")
+                .font(Brand.mono(12, semibold: true))
+                .tracking(1.4)
+                .foregroundStyle(Brand.lime)
+            Text(String(total))
+                .font(Brand.display(72))
+                .foregroundStyle(.white)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+            HStack(spacing: 0) {
+                heroStatCell("Confirmed", String(confirmed))
+                Rectangle().fill(Color.white.opacity(0.18)).frame(width: 1, height: 36)
+                heroStatCell("Ranges", String(venues))
+                Rectangle().fill(Color.white.opacity(0.18)).frame(width: 1, height: 36)
+                heroStatCell("Disciplines", String(disciplines))
+            }
+            .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(Brand.forest)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+    }
+
+    private func heroStatCell(_ label: String, _ value: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(Brand.display(20))
+                .foregroundStyle(.white)
+            Text(label.uppercased())
+                .font(Brand.mono(10, semibold: true))
+                .foregroundStyle(Color.white.opacity(0.7))
+        }
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder

@@ -213,14 +213,51 @@ struct EventDetail: Decodable {
     let host: EventHost?
     let disciplines: [EventDiscipline]
     let bannerUrl: String?
+    let level: String?
+    let entryFeeCents: Int?
+    let memberFeeCents: Int?
+    let roundCount: Int?
+    let stageCount: Int?
+    let targetCount: Int?
+    let noviceFriendly: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case id, slug, title, url, description, venue, host, disciplines
+        case id, slug, title, url, description, venue, host, disciplines, level
         case startsAt = "starts_at"
         case endsAt = "ends_at"
         case locationLabel = "location_label"
         case entryUrl = "entry_url"
         case bannerUrl = "banner_url"
+        case entryFeeCents = "entry_fee_cents"
+        case memberFeeCents = "member_fee_cents"
+        case roundCount = "round_count"
+        case stageCount = "stage_count"
+        case targetCount = "target_count"
+        case noviceFriendly = "novice_friendly"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        slug = try container.decode(String.self, forKey: .slug)
+        title = try container.decode(String.self, forKey: .title)
+        startsAt = try container.decodeIfPresent(String.self, forKey: .startsAt)
+        endsAt = try container.decodeIfPresent(String.self, forKey: .endsAt)
+        locationLabel = try container.decodeIfPresent(String.self, forKey: .locationLabel) ?? ""
+        url = try container.decode(String.self, forKey: .url)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        entryUrl = try container.decodeIfPresent(String.self, forKey: .entryUrl)
+        venue = try container.decodeIfPresent(VenueSummary.self, forKey: .venue)
+        host = try container.decodeIfPresent(EventHost.self, forKey: .host)
+        disciplines = try container.decodeIfPresent([EventDiscipline].self, forKey: .disciplines) ?? []
+        bannerUrl = try container.decodeIfPresent(String.self, forKey: .bannerUrl)
+        level = try container.decodeIfPresent(String.self, forKey: .level)
+        entryFeeCents = try container.decodeIfPresent(Int.self, forKey: .entryFeeCents)
+        memberFeeCents = try container.decodeIfPresent(Int.self, forKey: .memberFeeCents)
+        roundCount = try container.decodeIfPresent(Int.self, forKey: .roundCount)
+        stageCount = try container.decodeIfPresent(Int.self, forKey: .stageCount)
+        targetCount = try container.decodeIfPresent(Int.self, forKey: .targetCount)
+        noviceFriendly = try container.decodeIfPresent(Bool.self, forKey: .noviceFriendly)
     }
 
     var photoURL: String? {

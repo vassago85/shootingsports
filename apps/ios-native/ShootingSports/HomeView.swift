@@ -143,10 +143,10 @@ struct HomeView: View {
                     ErrorRow(message: "Set your home province on the website so sport follows can show matches near you.")
                         .padding(.horizontal, 20)
                 }
-                eventSection("Saved", feed.saved)
-                eventSection("This weekend", feed.thisWeekend)
-                eventSection("Events happening near you", feed.nearYou)
-                eventSection("Next 30 days", feed.next30Days)
+                savedCarousel(feed.saved)
+                eventSectionWithHero("This weekend", feed.thisWeekend)
+                eventSectionWithHero("Events happening near you", feed.nearYou)
+                eventSectionWithHero("Next 30 days", feed.next30Days)
             }
 
             GhostButton(title: "Browse the full calendar") {
@@ -154,6 +154,64 @@ struct HomeView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+        }
+    }
+
+    /// Full-width horizontal carousel for saved matches. Each tile is
+    /// a MatchHeroCard, which gives saves the biggest visual weight on
+    /// Home (DICE / Racemappr pattern).
+    @ViewBuilder
+    private func savedCarousel(_ events: [EventCard]) -> some View {
+        if !events.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("SAVED")
+                    .font(Brand.display(20))
+                    .foregroundStyle(Brand.ink)
+                    .padding(.horizontal, 20)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(events) { event in
+                            NavigationLink(value: AppRoute.match(event.slug)) {
+                                MatchHeroCard(event: event)
+                                    .frame(width: UIScreen.main.bounds.width - 60)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                }
+            }
+        }
+    }
+
+    /// Variant of eventSection where the first card renders as a
+    /// MatchHeroCard poster and the rest stay as compact MatchRows.
+    /// Gives each personalised section one "hero moment".
+    @ViewBuilder
+    private func eventSectionWithHero(_ title: String, _ rows: [EventCard]) -> some View {
+        if !rows.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(title.uppercased())
+                    .font(Brand.display(20))
+                    .foregroundStyle(Brand.ink)
+                let visible = visibleEvents(title, rows)
+                ForEach(Array(visible.enumerated()), id: \.element.id) { index, event in
+                    NavigationLink(value: AppRoute.match(event.slug)) {
+                        if index == 0 {
+                            MatchHeroCard(event: event)
+                        } else {
+                            MatchRow(event: event)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                if rows.count > eventCap && !expandedSections.contains(title) {
+                    GhostButton(title: "See more") {
+                        expandedSections.insert(title)
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
         }
     }
 

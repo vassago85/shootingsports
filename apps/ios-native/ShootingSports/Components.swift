@@ -154,13 +154,15 @@ struct MatchRow: View {
 
     var body: some View {
         let stamp = EventBucketing.dayMonth(event.startsAt)
+        let family = event.disciplines.first?.family
+        let sport = Brand.sport(family)
         HStack(alignment: .top, spacing: 12) {
             VStack(spacing: 2) {
-                Text(stamp.day).font(Brand.display(22)).foregroundStyle(Brand.ink)
-                Text(stamp.month).font(Brand.mono(11, semibold: true)).foregroundStyle(Brand.link)
+                Text(stamp.day).font(Brand.display(22)).foregroundStyle(sport)
+                Text(stamp.month).font(Brand.mono(11, semibold: true)).foregroundStyle(sport)
             }
             .frame(width: 52, height: 56)
-            .background(Brand.tint)
+            .background(Brand.sportTint(family))
             .clipShape(RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 3) {
@@ -247,6 +249,138 @@ enum MapApp {
         case .waze:
             return URL(string: "waze://?ll=\(lat),\(lng)&navigate=yes")
         }
+    }
+}
+
+/// Full-height upsell sheet shown when a free shooter taps a
+/// Pro-gated action. Replaces a plain alert with a benefit-led panel
+/// (DICE / Fever style): hero eyebrow, three concrete benefits, one
+/// primary action to see the pricing page.
+struct ProUpsellSheet: View {
+    let onSeePro: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("PRO SHOOTER")
+                    .font(Brand.mono(12, semibold: true))
+                    .tracking(1.6)
+                    .foregroundStyle(Brand.lime)
+                Text("Get more out of every match.")
+                    .font(Brand.display(28))
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background(Brand.forest)
+            .clipShape(RoundedRectangle(cornerRadius: 18))
+
+            VStack(spacing: 14) {
+                benefit(
+                    icon: "calendar.badge.plus",
+                    title: "Save matches to your phone",
+                    body: "One tap sends a match to your iPhone calendar with reminders, so you never miss a sign-up."
+                )
+                benefit(
+                    icon: "bell.badge",
+                    title: "Follow clubs and sports",
+                    body: "Get push alerts the moment matches you'd shoot are published or change."
+                )
+                benefit(
+                    icon: "square.and.arrow.down",
+                    title: "Unlimited saves and attendance log",
+                    body: "Keep every match you've entered — results, clubs, totals — in one place."
+                )
+            }
+
+            PrimaryButton(title: "See Pro") {
+                onSeePro()
+            }
+
+            Button(action: onDismiss) {
+                Text("Not now")
+                    .font(Brand.body(14, weight: .semibold))
+                    .foregroundStyle(Brand.muted)
+                    .frame(maxWidth: .infinity, minHeight: 36)
+            }
+        }
+        .padding(20)
+        .screenBackground()
+    }
+
+    private func benefit(icon: String, title: String, body: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(Brand.link)
+                .frame(width: 32, height: 32)
+                .padding(10)
+                .background(Brand.tint)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(Brand.body(16, weight: .semibold))
+                    .foregroundStyle(Brand.ink)
+                Text(body)
+                    .font(Brand.body(14))
+                    .foregroundStyle(Brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+/// Poster-size variant of MatchRow used for the first card in a
+/// featured section (This weekend, Saved). Follows the DICE pattern:
+/// full-width banner, title + date overlay, sport-coloured eyebrow.
+struct MatchHeroCard: View {
+    let event: EventCard
+
+    var body: some View {
+        let stamp = EventBucketing.dayMonth(event.startsAt)
+        let family = event.disciplines.first?.family
+        let sport = Brand.sport(family)
+        ZStack(alignment: .bottomLeading) {
+            ZStack {
+                Brand.forest
+                if let photo = event.photoURL {
+                    RemoteImage(url: photo)
+                        .opacity(0.72)
+                }
+                LinearGradient(
+                    colors: [.clear, .black.opacity(0.65)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Text((event.disciplineLabel.isEmpty ? "Match" : event.disciplineLabel).uppercased())
+                        .font(Brand.mono(11, semibold: true))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(sport)
+                        .clipShape(Capsule())
+                    Text("\(stamp.day) \(stamp.month)".uppercased())
+                        .font(Brand.mono(11, semibold: true))
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+                Text(event.title)
+                    .font(Brand.display(26))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                Text(event.locationLabel)
+                    .font(Brand.body(14, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.9))
+            }
+            .padding(16)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 220)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
     }
 }
 

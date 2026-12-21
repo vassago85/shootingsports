@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 enum AppRoute: Hashable {
     case match(String)
@@ -66,8 +65,7 @@ struct RootView: View {
             .tag(AppNavigation.Tab.me)
         }
         .environmentObject(navigation)
-        .tint(Brand.link)
-        .onAppear(perform: styleTabBar)
+        .tint(Brand.lime)
         .fullScreenCover(isPresented: $session.showLogin) {
             LoginView()
                 .environmentObject(session)
@@ -126,17 +124,4 @@ struct RootView: View {
         }
     }
 
-    private func styleTabBar() {
-        let appearance = UITabBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = UIColor(red: 14 / 255, green: 51 / 255, blue: 40 / 255, alpha: 1)
-        let lime = UIColor(red: 197 / 255, green: 224 / 255, blue: 122 / 255, alpha: 1)
-        let muted = UIColor.white.withAlphaComponent(0.72)
-        appearance.stackedLayoutAppearance.selected.iconColor = lime
-        appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: lime]
-        appearance.stackedLayoutAppearance.normal.iconColor = muted
-        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: muted]
-        UITabBar.appearance().standardAppearance = appearance
-        UITabBar.appearance().scrollEdgeAppearance = appearance
-    }
 }

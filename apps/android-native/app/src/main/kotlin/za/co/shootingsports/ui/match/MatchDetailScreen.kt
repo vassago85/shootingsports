@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
@@ -26,8 +27,9 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.WorkspacePremium
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,15 +54,21 @@ import coil3.compose.AsyncImage
 import za.co.shootingsports.data.dto.EventDetailDto
 import za.co.shootingsports.domain.formatMatchDateFull
 import za.co.shootingsports.domain.formatLocalTime
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import za.co.shootingsports.ui.components.Eyebrow
 import za.co.shootingsports.ui.components.GhostButton
 import za.co.shootingsports.ui.components.LoadingIndicator
 import za.co.shootingsports.ui.components.MetaText
 import za.co.shootingsports.ui.components.MonoChip
 import za.co.shootingsports.ui.components.PrimaryButton
+import za.co.shootingsports.ui.components.ProUpsellSheet
 import za.co.shootingsports.ui.components.SectionTitle
 import za.co.shootingsports.ui.theme.Forest
+import za.co.shootingsports.ui.theme.Lime
 import za.co.shootingsports.ui.theme.OnForest
+import za.co.shootingsports.ui.theme.sportColour
 import za.co.shootingsports.ui.util.openMaps
 import za.co.shootingsports.ui.util.openUrl
 import za.co.shootingsports.ui.util.saveToPhoneCalendar
@@ -171,24 +179,13 @@ private fun DetailBody(
 ) {
     var showCalendarPaywall by remember { mutableStateOf(false) }
     if (showCalendarPaywall) {
-        AlertDialog(
-            onDismissRequest = { showCalendarPaywall = false },
-            icon = { Icon(Icons.Outlined.WorkspacePremium, contentDescription = null) },
-            title = { Text("Save to calendar is a Pro feature") },
-            text = {
-                Text(
-                    "Pro shooters can push any match straight to their phone calendar, with reminders and travel time."
-                )
+        ProUpsellSheet(
+            headline = "Go Pro to save matches to your calendar",
+            onSeePro = {
+                showCalendarPaywall = false
+                onOpenUrl("https://shootingsports.co.za/pro")
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    showCalendarPaywall = false
-                    onOpenUrl("https://shootingsports.co.za/pro")
-                }) { Text("See Pro") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCalendarPaywall = false }) { Text("Not now") }
-            }
+            onDismiss = { showCalendarPaywall = false }
         )
     }
     LazyColumn(
@@ -331,6 +328,14 @@ private fun DetailBody(
         }
 
         item {
+            StatBand(detail = detail, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
+
+        if (detail.level != null) {
+            item { DifficultyTag(level = detail.level, modifier = Modifier.padding(horizontal = 16.dp)) }
+        }
+
+        item {
             SectionTitle(text = "Details", modifier = Modifier.padding(start = 16.dp, top = 8.dp))
             Spacer(Modifier.height(10.dp))
         }
@@ -402,13 +407,9 @@ private fun DetailBody(
 
         detail.description?.let { description ->
             item {
-                SectionTitle(text = "About", modifier = Modifier.padding(start = 16.dp, top = 24.dp))
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    description,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                CollapsibleAbout(
+                    description = description,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                 )
             }
         }
@@ -425,6 +426,150 @@ private fun DetailBody(
                 )
             }
         }
+    }
+}
+
+/**
+ * 4-column stat strip shown directly under the hero image. Each cell
+ * is a tiny eyebrow + value pair (Date, Level, Entry, Stages). Values
+ * that aren't set render as "—" so the band keeps its shape.
+ */
+@Composable
+private fun StatBand(detail: EventDetailDto, modifier: Modifier = Modifier) {
+    val date = formatMatchDateFull(detail.startsAt, detail.endsAt)
+    val level = detail.level ?: "—"
+    val entry = detail.entryFeeCents?.let { "R${(it / 100)}" } ?: "—"
+    val stages = detail.stageCount?.toString() ?: detail.roundCount?.toString() ?: "—"
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+            .padding(vertical = 12.dp, horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        StatCell(label = "Date", value = date.split(",").firstOrNull() ?: date, modifier = Modifier.weight(1f))
+        VerticalDivider()
+        StatCell(label = "Level", value = level, modifier = Modifier.weight(1f))
+        VerticalDivider()
+        StatCell(label = "Entry", value = entry, modifier = Modifier.weight(1f))
+        VerticalDivider()
+        StatCell(label = "Stages", value = stages, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun StatCell(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            label.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            value,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun VerticalDivider() {
+    Box(
+        modifier = Modifier
+            .width(1.dp)
+            .height(28.dp)
+            .background(MaterialTheme.colorScheme.outline)
+    )
+}
+
+/**
+ * Pill that tells a shooter at a glance how serious a match is. Colour
+ * and label come from the backend `level` string (Club → neutral,
+ * Regional → amber, National → red, International → purple). Mirrors
+ * the iOS `difficultyTag` helper so a Racemappr-style "reasons" chip
+ * language is consistent between the apps.
+ */
+@Composable
+private fun DifficultyTag(level: String, modifier: Modifier = Modifier) {
+    val lowered = level.lowercase()
+    val (label, colour) = when {
+        lowered.contains("international") -> "International" to Color(0xFF7C3AED)
+        lowered.contains("national") -> "National" to Color(0xFFB91C1C)
+        lowered.contains("regional") -> "Regional" to Color(0xFFD97706)
+        lowered.contains("novice") || lowered.contains("beginner") -> "Beginner-friendly" to Color(0xFF0D9488)
+        else -> "Club match" to Forest
+    }
+    val prose = when (label) {
+        "International" -> "Top-tier match. Expect international shooters and tight cuts."
+        "National" -> "Serious field, large squads and national-standard stages."
+        "Regional" -> "Competitive but welcoming — great goal match for the season."
+        "Beginner-friendly" -> "Newcomers welcome. Stages built so first-timers can shoot safely and finish."
+        else -> "Relaxed club day. Perfect practice and a reason to burn some ammo."
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
+        Box(
+            modifier = Modifier
+                .background(colour.copy(alpha = 0.12f), RoundedCornerShape(999.dp))
+                .border(1.dp, colour.copy(alpha = 0.6f), RoundedCornerShape(999.dp))
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+        ) {
+            Text(
+                label.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = colour
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            prose,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/**
+ * Collapsible "About this match" block. The first paragraph is always
+ * visible, with a chevron to expand the rest. Mirrors iOS
+ * `collapsibleAbout` so the detail screen doesn't open at a wall of text.
+ */
+@Composable
+private fun CollapsibleAbout(description: String, modifier: Modifier = Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "ABOUT THIS MATCH",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                contentDescription = if (expanded) "Collapse" else "Expand",
+                tint = MaterialTheme.colorScheme.secondary
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        val visible = if (expanded) description else description.take(220).let {
+            if (description.length > 220) "$it…" else it
+        }
+        Text(
+            visible,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 

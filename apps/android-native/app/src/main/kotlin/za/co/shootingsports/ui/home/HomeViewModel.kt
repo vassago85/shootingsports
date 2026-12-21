@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import za.co.shootingsports.data.ServiceLocator
 import za.co.shootingsports.data.dto.EventCardDto
+import za.co.shootingsports.data.dto.FeedReasonDto
 import za.co.shootingsports.data.dto.asEventCard
 import za.co.shootingsports.data.net.ApiException
 import za.co.shootingsports.data.preferences.UserPreferences
@@ -29,6 +30,10 @@ data class HomeUiState(
     val thisWeekend: List<EventCardDto> = emptyList(),
     val nearYou: List<EventCardDto> = emptyList(),
     val next30Days: List<EventCardDto> = emptyList(),
+    /** Per-event personalisation reasons from GET /me/feed, keyed by
+     *  event id. Fed into MatchRow so the shooter sees WHY a match is
+     *  on their Home ("Handgun — your sport", "25 km away"). */
+    val reasonsByEventId: Map<Int, List<FeedReasonDto>> = emptyMap(),
     val hasFollows: Boolean = false,
     val needsProvince: Boolean = false,
     val error: String? = null,
@@ -81,6 +86,9 @@ class HomeViewModel(
                     val weekend = feed.data.thisWeekend.map { it.asEventCard() }
                     val near = feed.data.nearYou.map { it.asEventCard() }
                     val next = feed.data.next30Days.map { it.asEventCard() }
+                    val reasons = (feed.data.thisWeekend + feed.data.nearYou + feed.data.next30Days)
+                        .filter { it.reasons.isNotEmpty() }
+                        .associate { it.id to it.reasons }
                     val personalEmpty = saved.isEmpty() && weekend.isEmpty() && near.isEmpty() && next.isEmpty()
                     // When the shooter has no saved matches, follows or
                     // personalised sections yet, Home falls back to the
@@ -108,6 +116,7 @@ class HomeViewModel(
                         nearYou = near,
                         next30Days = next,
                         events = fallback,
+                        reasonsByEventId = reasons,
                         hasFollows = feed.meta.hasFollows,
                         needsProvince = feed.meta.needsProvince,
                         shooterName = name,
@@ -129,6 +138,7 @@ class HomeViewModel(
                         thisWeekend = emptyList(),
                         nearYou = emptyList(),
                         next30Days = emptyList(),
+                        reasonsByEventId = emptyMap(),
                         shooterName = null,
                         error = null
                     )

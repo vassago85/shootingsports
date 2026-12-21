@@ -65,3 +65,24 @@ val TintNight = Color(0xFF1C3A32)
 val ErrorRedNight = Color(0xFFE78B85)
 val ErrorBgNight = Color(0xFF3A1A18)
 val ErrorBorderNight = Color(0xFF55282A)
+
+// ---- Sport accents ----
+// One accent per discipline family (DisciplineFamily enum on the
+// backend). Used on pins, date tiles and chips so a shooter can read
+// the sport at a glance (Muuvlink pattern).
+val SportHandgun = Color(0xFFD97706)
+val SportRifle = Color(0xFF2563EB)
+val SportShotgun = Color(0xFFB91C1C)
+val SportAirgun = Color(0xFF0D9488)
+val SportMulti = Color(0xFF7C3AED)
+
+fun sportColour(family: String?): Color = when (family?.lowercase()) {
+    "handgun" -> SportHandgun
+    "rifle" -> SportRifle
+    "shotgun" -> SportShotgun
+    "airgun" -> SportAirgun
+    "multi" -> SportMulti
+    else -> Forest
+}
+
+fun sportTint(family: String?): Color = sportColour(family).copy(alpha = 0.14f)

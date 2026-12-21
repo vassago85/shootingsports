@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -39,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import za.co.shootingsports.R
 import za.co.shootingsports.data.dto.EventCardDto
+import za.co.shootingsports.data.dto.FeedReasonDto
 import za.co.shootingsports.domain.Interest
 import za.co.shootingsports.domain.Provinces
 import za.co.shootingsports.ui.components.BrandFilterChip
@@ -47,6 +49,7 @@ import za.co.shootingsports.ui.components.ErrorRow
 import za.co.shootingsports.ui.components.GhostButton
 import za.co.shootingsports.ui.components.HeroBand
 import za.co.shootingsports.ui.components.LoadingIndicator
+import za.co.shootingsports.ui.components.MatchHeroCard
 import za.co.shootingsports.ui.components.MatchRow
 import za.co.shootingsports.ui.components.PrimaryButton
 import za.co.shootingsports.ui.components.SectionTitle
@@ -152,17 +155,50 @@ private fun androidx.compose.foundation.lazy.LazyListScope.signedInFeed(
             )
         }
     }
-    eventSection("Saved", state.saved, expandedSections, eventCap, onOpenMatch) {
-        onExpandSection("Saved")
+    if (state.saved.isNotEmpty()) {
+        item { SectionTitle(text = "Saved", modifier = Modifier.padding(horizontal = 16.dp)) }
+        item { SavedCarousel(saved = state.saved, onOpenMatch = onOpenMatch) }
     }
-    eventSection("This weekend", state.thisWeekend, expandedSections, eventCap, onOpenMatch) {
-        onExpandSection("This weekend")
-    }
-    eventSection("Events happening near you", state.nearYou, expandedSections, eventCap, onOpenMatch) {
-        onExpandSection("Events happening near you")
-    }
-    eventSection("Next 30 days", state.next30Days, expandedSections, eventCap, onOpenMatch) {
-        onExpandSection("Next 30 days")
+    eventSectionWithHero(
+        "This weekend",
+        state.thisWeekend,
+        state.reasonsByEventId,
+        expandedSections,
+        eventCap,
+        onOpenMatch
+    ) { onExpandSection("This weekend") }
+    eventSectionWithHero(
+        "Events happening near you",
+        state.nearYou,
+        state.reasonsByEventId,
+        expandedSections,
+        eventCap,
+        onOpenMatch
+    ) { onExpandSection("Events happening near you") }
+    eventSectionWithHero(
+        "Next 30 days",
+        state.next30Days,
+        state.reasonsByEventId,
+        expandedSections,
+        eventCap,
+        onOpenMatch
+    ) { onExpandSection("Next 30 days") }
+}
+
+@Composable
+private fun SavedCarousel(saved: List<EventCardDto>, onOpenMatch: (String) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        saved.take(8).forEach { event ->
+            Box(modifier = Modifier.width(280.dp)) {
+                MatchHeroCard(event = event, onClick = { onOpenMatch(event.slug) })
+            }
+        }
     }
 }
 
@@ -343,6 +379,51 @@ private fun androidx.compose.foundation.lazy.LazyListScope.eventSection(
             event = event,
             onClick = { onOpenMatch(event.slug) },
             modifier = Modifier.padding(horizontal = 16.dp)
+        )
+    }
+    if (events.size > eventCap && title !in expandedSections) {
+        item {
+            GhostButton(
+                label = "See more",
+                onClick = onSeeMore,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
+        }
+    }
+}
+
+/** Same layout as [eventSection], but the lead card is rendered as a
+ *  tall poster-style [MatchHeroCard] and every row below shows its
+ *  personalisation reasons. */
+private fun androidx.compose.foundation.lazy.LazyListScope.eventSectionWithHero(
+    title: String,
+    events: List<EventCardDto>,
+    reasonsByEventId: Map<Int, List<FeedReasonDto>>,
+    expandedSections: Set<String>,
+    eventCap: Int,
+    onOpenMatch: (String) -> Unit,
+    onSeeMore: () -> Unit
+) {
+    if (events.isEmpty()) return
+    val visible = if (title in expandedSections) events else events.take(eventCap)
+    item {
+        SectionTitle(text = title, modifier = Modifier.padding(horizontal = 16.dp))
+    }
+    item(key = "$title-hero-${visible.first().id}") {
+        MatchHeroCard(
+            event = visible.first(),
+            onClick = { onOpenMatch(visible.first().slug) },
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+    }
+    items(visible.drop(1), key = { "$title-${it.id}" }) { event ->
+        MatchRow(
+            event = event,
+            onClick = { onOpenMatch(event.slug) },
+            modifier = Modifier.padding(horizontal = 16.dp),
+            reasons = reasonsByEventId[event.id].orEmpty()
         )
     }
     if (events.size > eventCap && title !in expandedSections) {

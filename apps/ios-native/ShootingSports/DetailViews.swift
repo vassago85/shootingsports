@@ -21,7 +21,8 @@ struct MatchDetailView: View {
                         subtitle: detail.locationLabel,
                         imageURL: detail.photoURL
                     )
-                    detailLine("Date", formattedDate(detail.startsAt))
+                    statBand(detail)
+                    difficultyTag(detail)
                     detailLine("Range", detail.venue?.name ?? detail.locationLabel)
                     if let province = detail.venue?.province, !province.isEmpty {
                         detailLine("Province", province)
@@ -30,7 +31,7 @@ struct MatchDetailView: View {
                         detailLine("Host", host)
                     }
                     if let description = detail.description, !description.isEmpty {
-                        Text(description).font(Brand.body(15)).foregroundStyle(Brand.ink).padding(.horizontal, 20)
+                        collapsibleAbout(description)
                     }
                     if session.isSignedIn {
                         PrimaryButton(title: saved ? "Saved" : "Save match") {
@@ -89,11 +90,15 @@ struct MatchDetailView: View {
         )) { payload in
             ShareSheet(items: [payload.text])
         }
-        .alert("Save to calendar is a Pro feature", isPresented: $showCalendarPaywall) {
-            Button("See Pro") { browserURL = URL(string: "https://shootingsports.co.za/pro") }
-            Button("Not now", role: .cancel) {}
-        } message: {
-            Text("Pro shooters can push any match straight to their phone calendar, with reminders and travel time.")
+        .sheet(isPresented: $showCalendarPaywall) {
+            ProUpsellSheet(
+                onSeePro: {
+                    showCalendarPaywall = false
+                    browserURL = URL(string: "https://shootingsports.co.za/pro")
+                },
+                onDismiss: { showCalendarPaywall = false }
+            )
+            .presentationDetents([.medium, .large])
         }
     }
 
@@ -111,6 +116,100 @@ struct MatchDetailView: View {
         let host = APIClient.shared.baseURL.host ?? "shootingsports.co.za"
         guard let url = URL(string: "webcal://\(host)/events/\(detail.slug)/calendar.ics") else { return }
         UIApplication.shared.open(url)
+    }
+
+    @ViewBuilder
+    private func statBand(_ detail: EventDetail) -> some View {
+        let stats: [(String, String)] = [
+            ("Date", EventBucketing.dayMonth(detail.startsAt).day + " " + EventBucketing.dayMonth(detail.startsAt).month),
+            ("Level", detail.level?.capitalized ?? "—"),
+            ("Entry", detail.entryFeeCents.map { "R\($0 / 100)" } ?? "—"),
+            ("Stages", detail.stageCount.map { String($0) } ?? "—")
+        ]
+        HStack(spacing: 0) {
+            ForEach(stats.indices, id: \.self) { index in
+                VStack(spacing: 4) {
+                    Text(stats[index].1)
+                        .font(Brand.display(20))
+                        .foregroundStyle(Brand.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(stats[index].0.uppercased())
+                        .font(Brand.mono(10, semibold: true))
+                        .foregroundStyle(Brand.muted)
+                }
+                .frame(maxWidth: .infinity)
+                if index < stats.count - 1 {
+                    Rectangle().fill(Brand.rule).frame(width: 1, height: 36)
+                }
+            }
+        }
+        .padding(.vertical, 14)
+        .background(Brand.card)
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.rule, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .padding(.horizontal, 20)
+    }
+
+    @ViewBuilder
+    private func difficultyTag(_ detail: EventDetail) -> some View {
+        let (label, prose) = difficultyLabel(for: detail)
+        if let label {
+            HStack(spacing: 10) {
+                Text(label.uppercased())
+                    .font(Brand.mono(11, semibold: true))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(difficultyColour(label))
+                    .clipShape(Capsule())
+                Text(prose)
+                    .font(Brand.body(14))
+                    .foregroundStyle(Brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 20)
+        }
+    }
+
+    private func difficultyLabel(for detail: EventDetail) -> (String?, String) {
+        if detail.noviceFriendly == true {
+            return ("Beginner-friendly", "First-timers welcome — gear and coaching are usually sorted.")
+        }
+        switch detail.level?.lowercased() {
+        case "regional": return ("Regional", "Serious competitors, often on a provincial qualifier.")
+        case "national": return ("National", "Top South African shooters compete at this level.")
+        case "international": return ("International", "World-level event with travelling competitors.")
+        case "club": return ("Club", "A relaxed club fixture, most skill levels welcome.")
+        case nil: return (nil, "")
+        default: return (detail.level?.capitalized, "")
+        }
+    }
+
+    private func difficultyColour(_ label: String) -> Color {
+        switch label.lowercased() {
+        case "beginner-friendly", "club": return Color(red: 46 / 255, green: 125 / 255, blue: 50 / 255)
+        case "regional": return Color(red: 2 / 255, green: 119 / 255, blue: 189 / 255)
+        case "national": return Color(red: 230 / 255, green: 81 / 255, blue: 0 / 255)
+        case "international": return Color(red: 136 / 255, green: 14 / 255, blue: 79 / 255)
+        default: return Brand.forest
+        }
+    }
+
+    @ViewBuilder
+    private func collapsibleAbout(_ description: String) -> some View {
+        DisclosureGroup {
+            Text(description)
+                .font(Brand.body(15))
+                .foregroundStyle(Brand.ink)
+                .padding(.top, 8)
+        } label: {
+            Text("ABOUT THIS MATCH")
+                .font(Brand.mono(12, semibold: true))
+                .foregroundStyle(Brand.muted)
+        }
+        .tint(Brand.link)
+        .padding(.horizontal, 20)
     }
 
     private func formattedDate(_ value: String?) -> String {
