@@ -17,7 +17,9 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if session.user == nil {
-                    signedOutLanding
+                    interestLanding(showSignIn: true)
+                } else if signedInFeedIsEmpty {
+                    interestLanding(showSignIn: false)
                 } else {
                     signedInHome
                 }
@@ -29,7 +31,21 @@ struct HomeView: View {
         .task(id: "\(session.user?.id ?? 0)-\(interest.slug ?? "")-\(homeProvince ?? "")") { await load() }
     }
 
-    private var signedOutLanding: some View {
+    /// Home for a signed-in user with no saved matches, no follows and
+    /// no personalised sections yet looks like the signed-out landing
+    /// so they land on the interest picker, not a stripped-down copy of
+    /// the calendar. The sign-in prompt is hidden in that case.
+    private var signedInFeedIsEmpty: Bool {
+        guard session.user != nil else { return false }
+        guard let feed else { return false }
+        return feed.saved.isEmpty
+            && feed.thisWeekend.isEmpty
+            && feed.nearYou.isEmpty
+            && feed.next30Days.isEmpty
+    }
+
+    @ViewBuilder
+    private func interestLanding(showSignIn: Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HeroBand(
                 eyebrow: "The SA register",
@@ -39,10 +55,12 @@ struct HomeView: View {
                 photoOpacity: 0.72
             )
 
-            PrimaryButton(title: "Sign in") {
-                session.showLogin = true
+            if showSignIn {
+                PrimaryButton(title: "Sign in") {
+                    session.showLogin = true
+                }
+                .padding(.horizontal, 20)
             }
-            .padding(.horizontal, 20)
 
             Text("WHAT ARE YOU INTERESTED IN?")
                 .font(Brand.display(22))
@@ -125,19 +143,10 @@ struct HomeView: View {
                     ErrorRow(message: "Set your home province on the website so sport follows can show matches near you.")
                         .padding(.horizontal, 20)
                 }
-                if feedMeta?.hasFollows == false && feed.saved.isEmpty {
-                    Text("Follow a club or sport, or save a match, and those events will show here.")
-                        .font(Brand.body(15))
-                        .foregroundStyle(Brand.muted)
-                        .padding(.horizontal, 20)
-                }
                 eventSection("Saved", feed.saved)
                 eventSection("This weekend", feed.thisWeekend)
                 eventSection("Events happening near you", feed.nearYou)
                 eventSection("Next 30 days", feed.next30Days)
-                if feed.saved.isEmpty && feed.thisWeekend.isEmpty && feed.nearYou.isEmpty && feed.next30Days.isEmpty {
-                    eventsBlock(title: "Upcoming matches")
-                }
             }
 
             GhostButton(title: "Browse the full calendar") {

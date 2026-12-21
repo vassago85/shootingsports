@@ -9,6 +9,7 @@ struct MatchDetailView: View {
     @State private var error: String?
     @State private var browserURL: URL?
     @State private var shareText: String?
+    @State private var showCalendarPaywall = false
 
     var body: some View {
         ScrollView {
@@ -57,8 +58,14 @@ struct MatchDetailView: View {
                         browserURL = URL(string: detail.url)
                     }
                     .padding(.horizontal, 20)
-                    GhostButton(title: "Share") {
-                        shareText = "\(detail.title)\n\(detail.url)"
+                    if session.isSignedIn {
+                        GhostButton(title: "Save to my calendar") {
+                            saveToCalendar(detail: detail)
+                        }
+                        .padding(.horizontal, 20)
+                    }
+                    GhostButton(title: "Invite a friend") {
+                        shareText = inviteMessage(for: detail)
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 24)
@@ -82,6 +89,28 @@ struct MatchDetailView: View {
         )) { payload in
             ShareSheet(items: [payload.text])
         }
+        .alert("Save to calendar is a Pro feature", isPresented: $showCalendarPaywall) {
+            Button("See Pro") { browserURL = URL(string: "https://shootingsports.co.za/pro") }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text("Pro shooters can push any match straight to their phone calendar, with reminders and travel time.")
+        }
+    }
+
+    private func inviteMessage(for detail: EventDetail) -> String {
+        let date = formattedDate(detail.startsAt)
+        let venue = detail.venue?.name ?? detail.locationLabel
+        return "Come shoot \(detail.title) with me on \(date) at \(venue).\n\n\(detail.url)"
+    }
+
+    private func saveToCalendar(detail: EventDetail) {
+        guard session.isPremium else {
+            showCalendarPaywall = true
+            return
+        }
+        let host = APIClient.shared.baseURL.host ?? "shootingsports.co.za"
+        guard let url = URL(string: "webcal://\(host)/events/\(detail.slug)/calendar.ics") else { return }
+        UIApplication.shared.open(url)
     }
 
     private func formattedDate(_ value: String?) -> String {

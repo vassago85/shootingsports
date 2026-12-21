@@ -61,10 +61,19 @@ enum KeychainStore {
 @MainActor
 final class Session: ObservableObject {
     @Published var user: StoredUser?
+    @Published var profile: MeProfile?
     @Published var showLogin = false
     @Published var pendingSaveEventId: Int?
 
     var isSignedIn: Bool { KeychainStore.token() != nil }
+
+    /// "Premium" for in-app paid features: a paying Pro user or a
+    /// shooter on their free Pro trial. Save-to-phone-calendar and
+    /// other paid shooter tools gate on this.
+    var isPremium: Bool {
+        guard let profile else { return false }
+        return profile.isPro || profile.onTrial
+    }
 
     init() {
         user = KeychainStore.user()
@@ -74,6 +83,9 @@ final class Session: ObservableObject {
                 self?.clearLocalSession()
             }
         }
+        if isSignedIn {
+            Task { await refreshProfile() }
+        }
     }
 
     func signIn(email: String, password: String) async throws {
@@ -82,6 +94,7 @@ final class Session: ObservableObject {
         KeychainStore.save(token: response.token, user: stored)
         user = stored
         showLogin = false
+        Task { await refreshProfile() }
     }
 
     func signOut() async {
@@ -92,5 +105,13 @@ final class Session: ObservableObject {
     func clearLocalSession() {
         KeychainStore.clear()
         user = nil
+        profile = nil
+    }
+
+    func refreshProfile() async {
+        guard isSignedIn else { return }
+        if let fresh = try? await ShootingSportsAPI.me() {
+            profile = fresh
+        }
     }
 }

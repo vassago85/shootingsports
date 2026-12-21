@@ -25,14 +25,20 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -57,6 +63,7 @@ import za.co.shootingsports.ui.theme.Forest
 import za.co.shootingsports.ui.theme.OnForest
 import za.co.shootingsports.ui.util.openMaps
 import za.co.shootingsports.ui.util.openUrl
+import za.co.shootingsports.ui.util.saveToPhoneCalendar
 import za.co.shootingsports.ui.util.shareText
 
 /**
@@ -103,6 +110,7 @@ fun MatchDetailScreen(
             detail = state.detail!!,
             saved = state.saved,
             signedIn = state.signedIn,
+            isPremium = state.isPremium,
             busySaving = state.busySaving,
             error = state.error,
             onBack = onBack,
@@ -118,8 +126,25 @@ fun MatchDetailScreen(
                     openMaps(context, lat, lng, v.name, v.address)
                 }
             },
-            onShare = { detail ->
-                shareText(context, detail.title, "${detail.title}\n${detail.url}")
+            onSaveToCalendar = { detail ->
+                saveToPhoneCalendar(
+                    context = context,
+                    title = detail.title,
+                    description = detail.url,
+                    location = detail.venue?.address
+                        ?: listOfNotNull(detail.venue?.name, detail.locationLabel.takeIf { it.isNotBlank() })
+                            .joinToString(" · ")
+                            .takeIf { it.isNotBlank() },
+                    startsAtIso = detail.startsAt,
+                    endsAtIso = detail.endsAt
+                )
+            },
+            onInvite = { detail ->
+                shareText(
+                    context,
+                    detail.title,
+                    "Come shoot ${detail.title} with me.\n\n${detail.url}"
+                )
             }
         )
     }
@@ -131,6 +156,7 @@ private fun DetailBody(
     detail: EventDetailDto,
     saved: Boolean,
     signedIn: Boolean,
+    isPremium: Boolean,
     busySaving: Boolean,
     error: String?,
     onBack: () -> Unit,
@@ -140,8 +166,31 @@ private fun DetailBody(
     onOpenClub: (slug: String) -> Unit,
     onOpenRange: (slug: String) -> Unit,
     onDirections: (za.co.shootingsports.data.dto.EventVenueDto) -> Unit,
-    onShare: (EventDetailDto) -> Unit
+    onSaveToCalendar: (EventDetailDto) -> Unit,
+    onInvite: (EventDetailDto) -> Unit
 ) {
+    var showCalendarPaywall by remember { mutableStateOf(false) }
+    if (showCalendarPaywall) {
+        AlertDialog(
+            onDismissRequest = { showCalendarPaywall = false },
+            icon = { Icon(Icons.Outlined.WorkspacePremium, contentDescription = null) },
+            title = { Text("Save to calendar is a Pro feature") },
+            text = {
+                Text(
+                    "Pro shooters can push any match straight to their phone calendar, with reminders and travel time."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCalendarPaywall = false
+                    onOpenUrl("https://shootingsports.co.za/pro")
+                }) { Text("See Pro") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCalendarPaywall = false }) { Text("Not now") }
+            }
+        )
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 32.dp)
@@ -247,10 +296,24 @@ private fun DetailBody(
                     trailingIcon = Icons.Outlined.OpenInNew,
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (signedIn) {
+                    GhostButton(
+                        label = "Save to my calendar",
+                        onClick = {
+                            if (isPremium) {
+                                onSaveToCalendar(detail)
+                            } else {
+                                showCalendarPaywall = true
+                            }
+                        },
+                        leadingIcon = Icons.Outlined.CalendarMonth,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 GhostButton(
-                    label = "Share",
-                    onClick = { onShare(detail) },
-                    leadingIcon = Icons.Outlined.Share,
+                    label = "Invite a friend",
+                    onClick = { onInvite(detail) },
+                    leadingIcon = Icons.Outlined.PersonAdd,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -395,5 +458,3 @@ private fun LinkRow(label: String, onClick: () -> Unit) {
     }
 }
 
-@Suppress("unused")
-private val IconsSentinel = Icons.Outlined.CalendarMonth

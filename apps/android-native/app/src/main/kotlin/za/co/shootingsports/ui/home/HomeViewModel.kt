@@ -82,8 +82,21 @@ class HomeViewModel(
                     val near = feed.data.nearYou.map { it.asEventCard() }
                     val next = feed.data.next30Days.map { it.asEventCard() }
                     val personalEmpty = saved.isEmpty() && weekend.isEmpty() && near.isEmpty() && next.isEmpty()
+                    // When the shooter has no saved matches, follows or
+                    // personalised sections yet, Home falls back to the
+                    // interest-picker landing. Load the same public
+                    // events list the signed-out landing uses so the
+                    // "Events happening near you" section has content
+                    // that respects the tile they picked.
                     val fallback = if (personalEmpty) {
-                        events.list(EventFilters(limit = 60, province = province)).events
+                        events.list(
+                            EventFilters(
+                                limit = 60,
+                                province = province,
+                                family = interest?.queryFamily,
+                                discipline = interest?.queryDiscipline
+                            )
+                        ).events
                     } else {
                         emptyList()
                     }

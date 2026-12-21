@@ -4,9 +4,13 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.CalendarContract
 import android.util.Log
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.util.concurrent.TimeUnit
 import za.co.shootingsports.ui.theme.Forest
 import za.co.shootingsports.ui.theme.OnForest
 
@@ -169,6 +173,55 @@ fun shareText(context: Context, title: String, text: String) {
     }
     runCatching { context.startActivity(chooser) }
         .onFailure { Log.w(TAG, "Share chooser failed", it) }
+}
+
+/**
+ * Open the user's default calendar app on a pre-filled "new event"
+ * form. Uses ACTION_INSERT against CalendarContract so we never need
+ * the WRITE_CALENDAR permission — the shooter still taps Save in their
+ * own calendar app, which is the behaviour the spec calls for.
+ *
+ * [startsAtIso] / [endsAtIso] accept the ISO-8601 strings the backend
+ * ships on EventDetailDto. Unparseable values skip the time range and
+ * the calendar app opens with just the title and location, which the
+ * shooter can fix in two taps.
+ */
+fun saveToPhoneCalendar(
+    context: Context,
+    title: String,
+    description: String?,
+    location: String?,
+    startsAtIso: String?,
+    endsAtIso: String?
+) {
+    val intent = Intent(Intent.ACTION_INSERT).apply {
+        data = CalendarContract.Events.CONTENT_URI
+        putExtra(CalendarContract.Events.TITLE, title)
+        if (!description.isNullOrBlank()) {
+            putExtra(CalendarContract.Events.DESCRIPTION, description)
+        }
+        if (!location.isNullOrBlank()) {
+            putExtra(CalendarContract.Events.EVENT_LOCATION, location)
+        }
+        val start = parseInstantMillis(startsAtIso)
+        val end = parseInstantMillis(endsAtIso) ?: start?.plus(TimeUnit.HOURS.toMillis(2))
+        if (start != null) {
+            putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
+            if (end != null) {
+                putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
+            }
+        }
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+    }
+    runCatching { context.startActivity(intent) }
+        .onFailure { Log.w(TAG, "No calendar app installed", it) }
+}
+
+private fun parseInstantMillis(iso: String?): Long? {
+    if (iso.isNullOrBlank()) return null
+    return runCatching { OffsetDateTime.parse(iso).toInstant().toEpochMilli() }
+        .recoverCatching { Instant.parse(iso).toEpochMilli() }
+        .getOrNull()
 }
 
 /** Compose-friendly Color → ARGB int. */

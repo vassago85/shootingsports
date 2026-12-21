@@ -65,160 +65,42 @@ fun HomeScreen(
     var expandedSections by remember { mutableStateOf(setOf<String>()) }
     val eventCap = 10
 
+    val signedInFeedEmpty = state.signedIn
+        && state.saved.isEmpty()
+        && state.thisWeekend.isEmpty()
+        && state.nearYou.isEmpty()
+        && state.next30Days.isEmpty()
+        && !state.loading
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        if (state.signedIn) {
-            item {
-                HeroBand(
-                    eyebrow = "Your matches",
-                    title = state.shooterName ?: "Home",
-                    subtitle = "Saved matches, clubs and sports you follow, and events near you.",
-                    heroImageRes = R.drawable.hero_home,
-                    photoAlpha = 0.55f
-                )
-            }
-            if (state.loading && state.saved.isEmpty() && state.events.isEmpty()) {
-                item { LoadingIndicator("Loading your matches") }
-            } else if (state.error != null && state.saved.isEmpty() && state.events.isEmpty() && state.nearYou.isEmpty()) {
-                item {
-                    ErrorRow(
-                        "Couldn't load your matches. Pull to refresh.",
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-            } else {
-                if (state.needsProvince) {
-                    item {
-                        ErrorRow(
-                            "Set your home province on the website so sport follows can show matches near you.",
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                    }
-                }
-                if (!state.hasFollows && state.saved.isEmpty()) {
-                    item {
-                        Text(
-                            "Follow a club or sport, or save a match, and those events will show here.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                    }
-                }
-                eventSection("Saved", state.saved, expandedSections, eventCap, onOpenMatch) {
-                    expandedSections = expandedSections + "Saved"
-                }
-                eventSection("This weekend", state.thisWeekend, expandedSections, eventCap, onOpenMatch) {
-                    expandedSections = expandedSections + "This weekend"
-                }
-                eventSection("Events happening near you", state.nearYou, expandedSections, eventCap, onOpenMatch) {
-                    expandedSections = expandedSections + "Events happening near you"
-                }
-                eventSection("Next 30 days", state.next30Days, expandedSections, eventCap, onOpenMatch) {
-                    expandedSections = expandedSections + "Next 30 days"
-                }
-                if (state.saved.isEmpty() && state.thisWeekend.isEmpty() && state.nearYou.isEmpty() && state.next30Days.isEmpty()) {
-                    eventSection("Upcoming matches", state.events, expandedSections, eventCap, onOpenMatch) {
-                        expandedSections = expandedSections + "Upcoming matches"
-                    }
-                }
-            }
-        } else {
-            item {
-                HeroBand(
-                    eyebrow = "The SA register",
-                    title = "South Africa's shooting calendar",
-                    subtitle = "Matches, clubs and ranges from trap to PRS, in one place.",
-                    heroImageRes = R.drawable.hero_home,
-                    photoAlpha = 0.72f
-                )
-            }
-            item {
-                PrimaryButton(
-                    label = "Sign in",
-                    onClick = onSignIn,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-            item {
-                SectionTitle(
-                    text = "What are you interested in?",
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-            items(Interest.entries, key = { it.slug }) { interest ->
-                InterestCard(
-                    interest = interest,
-                    selected = state.interest == interest,
-                    onClick = { vm.chooseInterest(interest) }
-                )
-            }
-            item {
-                Row(
-                    modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    BrandFilterChip(
-                        label = "All provinces",
-                        selected = state.homeProvince == null,
-                        onClick = { vm.setHomeProvince(null) }
-                    )
-                    Provinces.ALL.forEach { province ->
-                        BrandFilterChip(
-                            label = province.name,
-                            selected = state.homeProvince == province.slug,
-                            onClick = { vm.setHomeProvince(province.slug) }
-                        )
-                    }
-                }
-            }
-            item {
-                SectionTitle(
-                    text = "Events happening near you",
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-            when {
-                state.loading && state.events.isEmpty() -> item { LoadingIndicator("Loading matches") }
-                state.error != null && state.events.isEmpty() -> item {
-                    ErrorRow(
-                        "Couldn't load matches. Pull to refresh, or open the full calendar.",
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-                state.events.isEmpty() -> item {
-                    EmptyState(
-                        icon = Icons.Outlined.CalendarMonth,
-                        message = "No upcoming matches yet. Pull to refresh."
-                    )
-                }
-                else -> {
-                    val nearbyTitle = "Events happening near you"
-                    val visible = if (nearbyTitle in expandedSections) state.events else state.events.take(eventCap)
-                    items(visible, key = { it.id }) { event ->
-                        MatchRow(
-                            event = event,
-                            onClick = { onOpenMatch(event.slug) },
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                    }
-                    if (state.events.size > eventCap && nearbyTitle !in expandedSections) {
-                        item {
-                            GhostButton(
-                                label = "See more",
-                                onClick = { expandedSections = expandedSections + nearbyTitle },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
-                            )
-                        }
-                    }
-                }
-            }
+        when {
+            // A signed-in shooter with saved matches, follows or a
+            // personalised feed sees their Home feed.
+            state.signedIn && !signedInFeedEmpty -> signedInFeed(
+                state = state,
+                expandedSections = expandedSections,
+                eventCap = eventCap,
+                onOpenMatch = onOpenMatch,
+                onExpandSection = { title -> expandedSections = expandedSections + title }
+            )
+            // Everyone else — signed-out, or signed-in with an empty
+            // feed — lands on the interest-picker landing so Home
+            // doesn't look like a stripped-down copy of the calendar.
+            else -> landingContent(
+                state = state,
+                expandedSections = expandedSections,
+                eventCap = eventCap,
+                showSignIn = !state.signedIn,
+                onOpenMatch = onOpenMatch,
+                onSignIn = onSignIn,
+                onChooseInterest = vm::chooseInterest,
+                onSetProvince = vm::setHomeProvince,
+                onExpandSection = { title -> expandedSections = expandedSections + title }
+            )
         }
 
         item {
@@ -229,6 +111,165 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
             )
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.signedInFeed(
+    state: HomeUiState,
+    expandedSections: Set<String>,
+    eventCap: Int,
+    onOpenMatch: (String) -> Unit,
+    onExpandSection: (String) -> Unit
+) {
+    item {
+        HeroBand(
+            eyebrow = "Your matches",
+            title = state.shooterName ?: "Home",
+            subtitle = "Saved matches, clubs and sports you follow, and events near you.",
+            heroImageRes = R.drawable.hero_home,
+            photoAlpha = 0.55f
+        )
+    }
+    if (state.loading && state.saved.isEmpty() && state.events.isEmpty()) {
+        item { LoadingIndicator("Loading your matches") }
+        return
+    }
+    if (state.error != null && state.saved.isEmpty() && state.events.isEmpty() && state.nearYou.isEmpty()) {
+        item {
+            ErrorRow(
+                "Couldn't load your matches. Pull to refresh.",
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+        return
+    }
+    if (state.needsProvince) {
+        item {
+            ErrorRow(
+                "Set your home province on the website so sport follows can show matches near you.",
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+    }
+    eventSection("Saved", state.saved, expandedSections, eventCap, onOpenMatch) {
+        onExpandSection("Saved")
+    }
+    eventSection("This weekend", state.thisWeekend, expandedSections, eventCap, onOpenMatch) {
+        onExpandSection("This weekend")
+    }
+    eventSection("Events happening near you", state.nearYou, expandedSections, eventCap, onOpenMatch) {
+        onExpandSection("Events happening near you")
+    }
+    eventSection("Next 30 days", state.next30Days, expandedSections, eventCap, onOpenMatch) {
+        onExpandSection("Next 30 days")
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.landingContent(
+    state: HomeUiState,
+    expandedSections: Set<String>,
+    eventCap: Int,
+    showSignIn: Boolean,
+    onOpenMatch: (String) -> Unit,
+    onSignIn: () -> Unit,
+    onChooseInterest: (Interest) -> Unit,
+    onSetProvince: (String?) -> Unit,
+    onExpandSection: (String) -> Unit
+) {
+    item {
+        HeroBand(
+            eyebrow = "The SA register",
+            title = "South Africa's shooting calendar",
+            subtitle = "Matches, clubs and ranges from trap to PRS, in one place.",
+            heroImageRes = R.drawable.hero_home,
+            photoAlpha = 0.72f
+        )
+    }
+    if (showSignIn) {
+        item {
+            PrimaryButton(
+                label = "Sign in",
+                onClick = onSignIn,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+    }
+    item {
+        SectionTitle(
+            text = "What are you interested in?",
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+    }
+    items(Interest.entries, key = { it.slug }) { interest ->
+        InterestCard(
+            interest = interest,
+            selected = state.interest == interest,
+            onClick = { onChooseInterest(interest) }
+        )
+    }
+    item {
+        Row(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            BrandFilterChip(
+                label = "All provinces",
+                selected = state.homeProvince == null,
+                onClick = { onSetProvince(null) }
+            )
+            Provinces.ALL.forEach { province ->
+                BrandFilterChip(
+                    label = province.name,
+                    selected = state.homeProvince == province.slug,
+                    onClick = { onSetProvince(province.slug) }
+                )
+            }
+        }
+    }
+    item {
+        SectionTitle(
+            text = "Events happening near you",
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+    }
+    val nearbyTitle = "Events happening near you"
+    when {
+        state.loading && state.events.isEmpty() -> item { LoadingIndicator("Loading matches") }
+        state.error != null && state.events.isEmpty() -> item {
+            ErrorRow(
+                "Couldn't load matches. Pull to refresh, or open the full calendar.",
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+        state.events.isEmpty() -> item {
+            EmptyState(
+                icon = Icons.Outlined.CalendarMonth,
+                message = "No upcoming matches yet. Pull to refresh."
+            )
+        }
+        else -> {
+            val visible = if (nearbyTitle in expandedSections) state.events else state.events.take(eventCap)
+            items(visible, key = { it.id }) { event ->
+                MatchRow(
+                    event = event,
+                    onClick = { onOpenMatch(event.slug) },
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+            if (state.events.size > eventCap && nearbyTitle !in expandedSections) {
+                item {
+                    GhostButton(
+                        label = "See more",
+                        onClick = { onExpandSection(nearbyTitle) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                    )
+                }
+            }
         }
     }
 }

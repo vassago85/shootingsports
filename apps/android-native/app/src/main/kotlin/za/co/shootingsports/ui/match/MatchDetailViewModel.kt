@@ -25,6 +25,7 @@ data class MatchDetailUiState(
     val detail: EventDetailDto? = null,
     val saved: Boolean = false,
     val signedIn: Boolean = false,
+    val isPremium: Boolean = false,
     val busySaving: Boolean = false,
     val error: String? = null
 )
@@ -42,11 +43,24 @@ class MatchDetailViewModel(
     init {
         viewModelScope.launch {
             auth.tokenFlow.collect { token ->
-                _state.update { it.copy(signedIn = token != null) }
-                if (token != null) refreshSavedState()
+                val nowSignedIn = token != null
+                _state.update { it.copy(signedIn = nowSignedIn, isPremium = if (!nowSignedIn) false else it.isPremium) }
+                if (nowSignedIn) {
+                    refreshSavedState()
+                    refreshPremiumState()
+                }
             }
         }
         viewModelScope.launch { load() }
+    }
+
+    private fun refreshPremiumState() {
+        viewModelScope.launch {
+            runCatching { me.profile() }
+                .onSuccess { profile ->
+                    _state.update { it.copy(isPremium = profile.isPro || profile.onTrial) }
+                }
+        }
     }
 
     fun retry() {
