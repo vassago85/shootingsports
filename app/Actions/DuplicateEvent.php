@@ -114,6 +114,16 @@ class DuplicateEvent
             'import_notes',
             'entries_taken',
             'deleted_at',
+            // On-site entry toggles follow the platform-fee flag: the
+            // fee is paid per event, so the draft starts with on-site
+            // entries off. Otherwise {@see \App\Observers\EventObserver::saving}
+            // throws a validation error on a free-plan host whose
+            // source match had its toggles unlocked by the stripped
+            // once-off fee — the real-world "I get an error message
+            // when duplicating" bug organisers hit in production.
+            'entry_collection',
+            'accepts_platform_entries',
+            'accepts_team_entries',
         ]);
 
         $draft->fill([
