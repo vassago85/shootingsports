@@ -213,6 +213,33 @@ it('resets the on-site entry toggles so a free-plan host can duplicate a once-of
         ->and($draft->entry_payment_instructions)->toBe('Pay the club the day of the match.');
 });
 
+it('preserves the on-site entry toggles when the host has a Club subscription', function (): void {
+    // The toggle strip only applies to hosts that rely on the
+    // once-off platform fee to unlock on-site entries. A Club-plan
+    // host has those features year-round from their subscription,
+    // so duplicates must carry Paystack / platform / team entries
+    // forward — the EventObserver's fee gate passes for them.
+    $host = Organisation::factory()->clubPlan()->create();
+    $organiser = User::factory()->create();
+    $organiser->organisations()->attach($host->id, ['role' => OrganisationUserRole::MatchDirector->value]);
+
+    $event = Event::factory()->confirmed()->create([
+        'host_organisation_id' => $host->id,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'accepts_team_entries' => true,
+        'team_size' => 4,
+    ]);
+
+    $draft = app(DuplicateEvent::class)($event, $organiser);
+
+    expect($draft->status)->toBe(EventStatus::Draft)
+        ->and($draft->accepts_platform_entries)->toBeTrue()
+        ->and($draft->entry_collection)->toBe(EntryCollection::Paystack)
+        ->and($draft->accepts_team_entries)->toBeTrue()
+        ->and($draft->team_size)->toBe(4);
+});
+
 it('resets the on-site entry toggles on every date in a multi-date duplicate', function (): void {
     $host = Organisation::factory()->create();
     $organiser = User::factory()->create();

@@ -96,7 +96,7 @@ class DuplicateEvent
      */
     private function buildDraft(Event $event, User $actor, ?Carbon $startsAt): Event
     {
-        $draft = $event->replicate([
+        $except = [
             // These never come along: they are per-run data.
             'slug',
             'confirmed_at',
@@ -114,16 +114,6 @@ class DuplicateEvent
             'import_notes',
             'entries_taken',
             'deleted_at',
-            // On-site entry toggles follow the platform-fee flag: the
-            // fee is paid per event, so the draft starts with on-site
-            // entries off. Otherwise {@see \App\Observers\EventObserver::saving}
-            // throws a validation error on a free-plan host whose
-            // source match had its toggles unlocked by the stripped
-            // once-off fee — the real-world "I get an error message
-            // when duplicating" bug organisers hit in production.
-            'entry_collection',
-            'accepts_platform_entries',
-            'accepts_team_entries',
             // Postgres-generated column (see
             // database/migrations/2026_09_09_100014_add_search_indexes.php):
             // `tsvector GENERATED ALWAYS AS (…) STORED`. Postgres
@@ -134,7 +124,26 @@ class DuplicateEvent
             // GENERATED column added to events in future belongs on
             // this list for the same reason.
             'search_vector',
-        ]);
+        ];
+
+        // On-site entry toggles follow the platform-fee flag: the fee
+        // is paid per event, so on a host that relies on the once-off
+        // fee (not the Club subscription) the draft must start with
+        // the toggles off. Without this,
+        // {@see \App\Observers\EventObserver::saving} throws
+        // "On-site entries are part of the club subscription …" on
+        // the first save of the duplicate, which is the "I get an
+        // error message when duplicating" bug organisers hit in
+        // production. A host whose Club subscription already unlocks
+        // on-site entries keeps the toggles so club duplicates still
+        // carry Paystack, platform entries and team entries forward.
+        if (! (bool) $event->hostOrganisation?->allowsClubFeature('on_site_entries')) {
+            $except[] = 'entry_collection';
+            $except[] = 'accepts_platform_entries';
+            $except[] = 'accepts_team_entries';
+        }
+
+        $draft = $event->replicate($except);
 
         $draft->fill([
             'slug' => $this->uniqueSlug($event->title, $startsAt),
