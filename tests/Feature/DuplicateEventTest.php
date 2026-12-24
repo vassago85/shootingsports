@@ -2,16 +2,23 @@
 
 use App\Actions\ApproveSubmittedMatch;
 use App\Actions\DuplicateEvent;
+use App\Enums\EntryCollection;
 use App\Enums\EventPublication;
 use App\Enums\EventStatus;
+use App\Enums\ListingStatus;
+use App\Enums\OrganisationType;
 use App\Enums\OrganisationUserRole;
+use App\Filament\Desk\Resources\Events\Pages\EditEvent as DeskEditEvent;
 use App\Models\Discipline;
 use App\Models\Event;
 use App\Models\Organisation;
 use App\Models\User;
 use App\Models\Venue;
+use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 
 beforeEach(function (): void {
     config()->set('coming-soon.enabled', false);
@@ -130,6 +137,211 @@ it('copies the DeadCenter opt-in and leaves the paid fee behind', function (): v
         ->and($draft->deadcenter_support_paid_at)->toBeNull()
         ->and($draft->deadcenter_support_reference)->toBeNull()
         ->and($draft->deadcenter_support_amount_cents)->toBeNull()
+        ->and($draft->platform_fee_paid_at)->toBeNull();
+});
+
+it('does not carry the Postgres-generated search_vector column into the draft insert', function (): void {
+    // Production regression (Perry's "WP22ELR Event 1", 2026-12-24 12:30:04,
+    // user 14): the events.search_vector column is a Postgres
+    // `tsvector GENERATED ALWAYS AS (…) STORED` column. Eloquent's
+    // replicate() copies raw attributes, including search_vector loaded
+    // off the source row, and the resulting INSERT then trips
+    // `SQLSTATE[428C9]: cannot insert a non-DEFAULT value into column
+    // "search_vector"`. SQLite allows a VIRTUAL generated column via
+    // ALTER TABLE and rejects an explicit INSERT value with the same
+    // error shape ("cannot INSERT into generated column"), so the
+    // regression bites locally too once the column is added.
+    DB::statement('ALTER TABLE events ADD COLUMN search_vector TEXT GENERATED ALWAYS AS (title) VIRTUAL');
+
+    $host = Organisation::factory()->clubPlan()->create();
+    $organiser = User::factory()->create();
+    $organiser->organisations()->attach($host->id, ['role' => OrganisationUserRole::MatchDirector->value]);
+
+    $source = Event::factory()->confirmed()->create([
+        'title' => 'WP22ELR Event 1',
+        'host_organisation_id' => $host->id,
+    ]);
+
+    // Refetch so the generated column lands in $attributes, mirroring
+    // how Filament's EditEvent page loads the record before the
+    // duplicate action fires in production.
+    $event = Event::query()->findOrFail($source->id);
+
+    expect($event->getAttributes())->toHaveKey('search_vector');
+
+    $draft = app(DuplicateEvent::class)($event, $organiser);
+
+    expect($draft->id)->not->toBe($event->id)
+        ->and($draft->status)->toBe(EventStatus::Draft);
+});
+
+it('resets the on-site entry toggles so a free-plan host can duplicate a once-off-fee-paid match', function (): void {
+    // Production regression (enquiry #22): a Free-plan organiser
+    // paid the one-off platform fee to enable Paystack entries on
+    // the source match. Duplicate stripped the fee flag but kept the
+    // toggles, and the EventObserver fee gate then rejected the save
+    // with "On-site entries are part of the club subscription …".
+    // Stripping the toggles keeps the draft legal; the organiser
+    // re-pays the fee and re-ticks on the Edit screen.
+    $host = Organisation::factory()->create();
+    $organiser = User::factory()->create();
+    $organiser->organisations()->attach($host->id, ['role' => OrganisationUserRole::MatchDirector->value]);
+
+    $event = Event::factory()->confirmed()->create([
+        'host_organisation_id' => $host->id,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'accepts_team_entries' => true,
+        'team_size' => 4,
+        'entry_payment_instructions' => 'Pay the club the day of the match.',
+        'platform_fee_paid_at' => now(),
+        'platform_fee_reference' => 'evt-fee-paid',
+        'platform_fee_amount_cents' => 100000,
+    ]);
+
+    $draft = app(DuplicateEvent::class)($event, $organiser);
+
+    expect($draft->status)->toBe(EventStatus::Draft)
+        ->and($draft->accepts_platform_entries)->toBeFalse()
+        ->and($draft->entry_collection)->toBe(EntryCollection::External)
+        ->and($draft->accepts_team_entries)->toBeFalse()
+        ->and($draft->platform_fee_paid_at)->toBeNull()
+        // Configuration that is cheap to reuse stays on the draft so
+        // the organiser does not have to re-type bank details or team
+        // size when they re-enable the toggle.
+        ->and($draft->team_size)->toBe(4)
+        ->and($draft->entry_payment_instructions)->toBe('Pay the club the day of the match.');
+});
+
+it('preserves the on-site entry toggles when the host has a Club subscription', function (): void {
+    // The toggle strip only applies to hosts that rely on the
+    // once-off platform fee to unlock on-site entries. A Club-plan
+    // host has those features year-round from their subscription,
+    // so duplicates must carry Paystack / platform / team entries
+    // forward — the EventObserver's fee gate passes for them.
+    $host = Organisation::factory()->clubPlan()->create();
+    $organiser = User::factory()->create();
+    $organiser->organisations()->attach($host->id, ['role' => OrganisationUserRole::MatchDirector->value]);
+
+    $event = Event::factory()->confirmed()->create([
+        'host_organisation_id' => $host->id,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'accepts_team_entries' => true,
+        'team_size' => 4,
+    ]);
+
+    $draft = app(DuplicateEvent::class)($event, $organiser);
+
+    expect($draft->status)->toBe(EventStatus::Draft)
+        ->and($draft->accepts_platform_entries)->toBeTrue()
+        ->and($draft->entry_collection)->toBe(EntryCollection::Paystack)
+        ->and($draft->accepts_team_entries)->toBeTrue()
+        ->and($draft->team_size)->toBe(4);
+});
+
+it('preserves the on-site entry toggles on every date in a Club-plan multi-date duplicate', function (): void {
+    $host = Organisation::factory()->clubPlan()->create();
+    $organiser = User::factory()->create();
+    $organiser->organisations()->attach($host->id, ['role' => OrganisationUserRole::MatchDirector->value]);
+
+    $event = Event::factory()->confirmed()->create([
+        'host_organisation_id' => $host->id,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'accepts_team_entries' => true,
+        'team_size' => 4,
+    ]);
+
+    $drafts = app(DuplicateEvent::class)->forDates($event, $organiser, [
+        Carbon::parse('2027-03-14'),
+        Carbon::parse('2027-04-11'),
+    ]);
+
+    expect($drafts)->toHaveCount(2);
+
+    foreach ($drafts as $draft) {
+        expect($draft->status)->toBe(EventStatus::Draft)
+            ->and($draft->accepts_platform_entries)->toBeTrue()
+            ->and($draft->entry_collection)->toBe(EntryCollection::Paystack)
+            ->and($draft->accepts_team_entries)->toBeTrue()
+            ->and($draft->team_size)->toBe(4);
+    }
+});
+
+it('resets the on-site entry toggles on every date in a multi-date duplicate', function (): void {
+    $host = Organisation::factory()->create();
+    $organiser = User::factory()->create();
+    $organiser->organisations()->attach($host->id, ['role' => OrganisationUserRole::MatchDirector->value]);
+
+    $event = Event::factory()->confirmed()->create([
+        'host_organisation_id' => $host->id,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'accepts_team_entries' => true,
+        'team_size' => 3,
+        'platform_fee_paid_at' => now(),
+    ]);
+
+    $drafts = app(DuplicateEvent::class)->forDates($event, $organiser, [
+        Carbon::parse('2027-03-14'),
+        Carbon::parse('2027-04-11'),
+    ]);
+
+    expect($drafts)->toHaveCount(2);
+
+    foreach ($drafts as $draft) {
+        expect($draft->status)->toBe(EventStatus::Draft)
+            ->and($draft->accepts_platform_entries)->toBeFalse()
+            ->and($draft->entry_collection)->toBe(EntryCollection::External)
+            ->and($draft->accepts_team_entries)->toBeFalse();
+    }
+});
+
+it('duplicates through the Desk EditEvent action for a free-plan host that had paid the once-off fee', function (): void {
+    // End-to-end regression against the real click path Perry
+    // reported: open an event in the Desk EditEvent screen and
+    // invoke the "Duplicate event" header action without picking
+    // any dates (the classic clone-then-date flow).
+    $host = Organisation::factory()->create([
+        'type' => OrganisationType::Club,
+        'status' => ListingStatus::Published,
+    ]);
+    $director = User::factory()->matchDirector()->create(['is_staff' => false]);
+    $host->users()->attach($director->id, [
+        'role' => OrganisationUserRole::MatchDirector,
+        'granted_at' => now(),
+    ]);
+    $event = Event::factory()->confirmed()->create([
+        'title' => 'Spring Steel',
+        'host_organisation_id' => $host->id,
+        'created_by' => $director->id,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'accepts_team_entries' => true,
+        'team_size' => 4,
+        'platform_fee_paid_at' => now(),
+        'platform_fee_reference' => 'evt-fee-paid',
+        'platform_fee_amount_cents' => 100000,
+    ]);
+
+    Filament::setCurrentPanel(Filament::getPanel('desk'));
+
+    Livewire::actingAs($director)
+        ->test(DeskEditEvent::class, ['record' => $event->getRouteKey()])
+        ->assertActionVisible('duplicate')
+        ->callAction('duplicate')
+        ->assertHasNoActionErrors()
+        ->assertNotified();
+
+    $draft = Event::query()->where('id', '!=', $event->id)->first();
+
+    expect($draft)->not->toBeNull()
+        ->and($draft->status)->toBe(EventStatus::Draft)
+        ->and($draft->publication)->toBe(EventPublication::Draft)
+        ->and($draft->accepts_platform_entries)->toBeFalse()
+        ->and($draft->accepts_team_entries)->toBeFalse()
+        ->and($draft->entry_collection)->toBe(EntryCollection::External)
         ->and($draft->platform_fee_paid_at)->toBeNull();
 });
 
