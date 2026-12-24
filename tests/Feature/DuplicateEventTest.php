@@ -240,6 +240,35 @@ it('preserves the on-site entry toggles when the host has a Club subscription', 
         ->and($draft->team_size)->toBe(4);
 });
 
+it('preserves the on-site entry toggles on every date in a Club-plan multi-date duplicate', function (): void {
+    $host = Organisation::factory()->clubPlan()->create();
+    $organiser = User::factory()->create();
+    $organiser->organisations()->attach($host->id, ['role' => OrganisationUserRole::MatchDirector->value]);
+
+    $event = Event::factory()->confirmed()->create([
+        'host_organisation_id' => $host->id,
+        'accepts_platform_entries' => true,
+        'entry_collection' => EntryCollection::Paystack,
+        'accepts_team_entries' => true,
+        'team_size' => 4,
+    ]);
+
+    $drafts = app(DuplicateEvent::class)->forDates($event, $organiser, [
+        Carbon::parse('2027-03-14'),
+        Carbon::parse('2027-04-11'),
+    ]);
+
+    expect($drafts)->toHaveCount(2);
+
+    foreach ($drafts as $draft) {
+        expect($draft->status)->toBe(EventStatus::Draft)
+            ->and($draft->accepts_platform_entries)->toBeTrue()
+            ->and($draft->entry_collection)->toBe(EntryCollection::Paystack)
+            ->and($draft->accepts_team_entries)->toBeTrue()
+            ->and($draft->team_size)->toBe(4);
+    }
+});
+
 it('resets the on-site entry toggles on every date in a multi-date duplicate', function (): void {
     $host = Organisation::factory()->create();
     $organiser = User::factory()->create();

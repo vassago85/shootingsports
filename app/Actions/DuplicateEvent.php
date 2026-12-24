@@ -96,6 +96,8 @@ class DuplicateEvent
      */
     private function buildDraft(Event $event, User $actor, ?Carbon $startsAt): Event
     {
+        $event->loadMissing('hostOrganisation');
+
         $except = [
             // These never come along: they are per-run data.
             'slug',
