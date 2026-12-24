@@ -17,6 +17,7 @@ use App\Models\Venue;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -137,6 +138,41 @@ it('copies the DeadCenter opt-in and leaves the paid fee behind', function (): v
         ->and($draft->deadcenter_support_reference)->toBeNull()
         ->and($draft->deadcenter_support_amount_cents)->toBeNull()
         ->and($draft->platform_fee_paid_at)->toBeNull();
+});
+
+it('does not carry the Postgres-generated search_vector column into the draft insert', function (): void {
+    // Production regression (Perry's "WP22ELR Event 1", 2026-12-24 12:30:04,
+    // user 14): the events.search_vector column is a Postgres
+    // `tsvector GENERATED ALWAYS AS (…) STORED` column. Eloquent's
+    // replicate() copies raw attributes, including search_vector loaded
+    // off the source row, and the resulting INSERT then trips
+    // `SQLSTATE[428C9]: cannot insert a non-DEFAULT value into column
+    // "search_vector"`. SQLite allows a VIRTUAL generated column via
+    // ALTER TABLE and rejects an explicit INSERT value with the same
+    // error shape ("cannot INSERT into generated column"), so the
+    // regression bites locally too once the column is added.
+    DB::statement('ALTER TABLE events ADD COLUMN search_vector TEXT GENERATED ALWAYS AS (title) VIRTUAL');
+
+    $host = Organisation::factory()->clubPlan()->create();
+    $organiser = User::factory()->create();
+    $organiser->organisations()->attach($host->id, ['role' => OrganisationUserRole::MatchDirector->value]);
+
+    $source = Event::factory()->confirmed()->create([
+        'title' => 'WP22ELR Event 1',
+        'host_organisation_id' => $host->id,
+    ]);
+
+    // Refetch so the generated column lands in $attributes, mirroring
+    // how Filament's EditEvent page loads the record before the
+    // duplicate action fires in production.
+    $event = Event::query()->findOrFail($source->id);
+
+    expect($event->getAttributes())->toHaveKey('search_vector');
+
+    $draft = app(DuplicateEvent::class)($event, $organiser);
+
+    expect($draft->id)->not->toBe($event->id)
+        ->and($draft->status)->toBe(EventStatus::Draft);
 });
 
 it('resets the on-site entry toggles so a free-plan host can duplicate a once-off-fee-paid match', function (): void {

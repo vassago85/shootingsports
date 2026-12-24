@@ -124,6 +124,16 @@ class DuplicateEvent
             'entry_collection',
             'accepts_platform_entries',
             'accepts_team_entries',
+            // Postgres-generated column (see
+            // database/migrations/2026_09_09_100014_add_search_indexes.php):
+            // `tsvector GENERATED ALWAYS AS (…) STORED`. Postgres
+            // rejects an explicit value — "SQLSTATE[428C9]: cannot
+            // insert a non-DEFAULT value into column search_vector"
+            // — so it must be stripped before the draft insert so
+            // the column repopulates itself on write. Any other
+            // GENERATED column added to events in future belongs on
+            // this list for the same reason.
+            'search_vector',
         ]);
 
         $draft->fill([
